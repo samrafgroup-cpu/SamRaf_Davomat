@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />A
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SamRaf Davomat" />
-  <link id="pwaManifestLink" rel="manifest" />
+  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22SamRaf%20Davomat%22%2C%22short_name%22%3A%22SamRaf%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%23059669%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%2523059669%27%2F%253E%253Ccircle%2520cx%3D%27256%27%2520cy%3D%27256%27%2520r%3D%27150%27%2520fill%3D%27none%27%2520stroke%3D%27%2523ffffff%27%2520stroke-width%3D%2728%27%2F%253E%253Cpath%2520d%3D%27M256%2520165v95l65%252040%27%2520fill%3D%27none%27%2520stroke%3D%27%2523ffffff%27%2520stroke-width%3D%2728%27%2520stroke-linecap%3D%27round%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%3D%22512x512%22%2C%22type%3D%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <title>SamRaf Davomat — Ish Vaqti va Oylik Nazorati</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1139,11 +1140,19 @@
       if (window.__cloudSync && window.__cloudSync.enabled) {
         return cloudWorkersCache;
       }
-      return DEFAULT_WORKERS_DIRECTORY;
+      try {
+        const raw = localStorage.getItem(STORAGE_WORKERS_KEY);
+        return raw ? JSON.parse(raw) : DEFAULT_WORKERS_DIRECTORY;
+      } catch (e) {
+        return DEFAULT_WORKERS_DIRECTORY;
+      }
     }
 
     function saveWorkersList(list) {
       cloudWorkersCache = list;
+      try {
+        localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(list));
+      } catch (e) {}
       if (window.__cloudSync && window.__cloudSync.enabled) {
         list.forEach(w => window.__cloudSync.saveWorker(w));
       }
@@ -1153,11 +1162,19 @@
       if (window.__cloudSync && window.__cloudSync.enabled) {
         return cloudAdvancesCache;
       }
-      return [];
+      try {
+        const raw = localStorage.getItem(STORAGE_ADVANCES_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
     }
 
     function saveAdvancesList(list) {
       cloudAdvancesCache = list;
+      try {
+        localStorage.setItem(STORAGE_ADVANCES_KEY, JSON.stringify(list));
+      } catch (e) {}
       if (window.__cloudSync && window.__cloudSync.enabled) {
         list.forEach(a => window.__cloudSync.saveAdvance(a));
       }
@@ -1253,11 +1270,19 @@
       if (window.__cloudSync && window.__cloudSync.enabled) {
         return cloudRecordsCache;
       }
-      return {};
+      try {
+        const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
     }
 
     function saveRecordsMap(map) {
       cloudRecordsCache = map;
+      try {
+        localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(map));
+      } catch (e) {}
       if (window.__cloudSync && window.__cloudSync.enabled) {
         Object.entries(map).forEach(([k, v]) => {
           window.__cloudSync.saveRecord(k, v);
@@ -1715,7 +1740,7 @@
         );
       } else {
         const filtered = advances.filter(a => a.id !== advId);
-        cloudAdvancesCache = filtered;
+        saveAdvancesList(filtered);
         if (window.__cloudSync && window.__cloudSync.enabled) {
           window.__cloudSync.deleteAdvance(advId);
         }
@@ -1734,7 +1759,7 @@
 
     function deleteAdvanceItem(advId) {
       const advances = loadAdvancesList().filter(a => a.id !== advId);
-      cloudAdvancesCache = advances;
+      saveAdvancesList(advances);
       if (window.__cloudSync && window.__cloudSync.enabled) {
         window.__cloudSync.deleteAdvance(advId);
       }
@@ -2358,7 +2383,7 @@
 
     function handleDeleteWorker(workerId) {
       const workers = getWorkersList().filter(w => w.id !== workerId);
-      cloudWorkersCache = workers;
+      saveWorkersList(workers);
       if (window.__cloudSync && window.__cloudSync.enabled) {
         window.__cloudSync.deleteWorker(workerId);
       }
@@ -2406,43 +2431,56 @@
     // ==================== ILOVA YUKLANGANDA ISHGA TUSHIRISH ====================
     let deferredInstallPrompt = null;
 
-    function setupPWAManifest() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="28"/><path d="M256 165v95l65 40" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/></svg>`;
-      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-      const manifest = {
-        name: "SamRaf Davomat",
-        short_name: "SamRaf",
-        start_url: "./index.html",
-        display: "standalone",
-        background_color: "#0f172a",
-        theme_color: "#059669",
-        icons: [
-          { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
-          { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      const manifestEl = document.getElementById("pwaManifestLink");
-      if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+    function registerPWAServiceWorker() {
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => self.clients.claim());
+          self.addEventListener('fetch', (e) => {});
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (err) {}
+      }
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+      const btn = document.getElementById("installAppBtn");
+      if (btn) btn.textContent = "📲 Telefonga ilova qilib o‘rnatish (Tayyor!)";
     });
 
     async function handleInstallPWA() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          showToast("✅ Ilova telefoningizga o‘rnatilmoqda!");
+        }
         deferredInstallPrompt = null;
       } else {
-        showToast("📲 Brauzer menyusidan (⋮ yoki Ulashish) «Bosh ekranga qo‘shish» tugmasini bosing!");
+        showToast("📲 Avval havolani Google Chrome brauzerida oching, so‘ng menyudan (⋮) «Bosh ekranga qo‘shish / Install app» ni bosing!");
       }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      setupPWAManifest();
+      registerPWAServiceWorker();
+      try {
+        const savedUserRaw = localStorage.getItem(STORAGE_USER_KEY);
+        if (savedUserRaw) {
+          const parsedUser = JSON.parse(savedUserRaw);
+          if (parsedUser.role === "admin") {
+            currentUser = parsedUser;
+            enterAdminApp();
+          } else if (parsedUser.role === "worker") {
+            currentUser = parsedUser;
+            enterApp();
+          }
+        }
+      } catch (e) {}
     });
   </script>
 </body>
