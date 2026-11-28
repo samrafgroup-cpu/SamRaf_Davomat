@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SamRaf — Ishchilar Davomati</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 48px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .user-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .user-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .question-text {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      color: #fff;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-blue {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border-left: 4px solid var(--accent);
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .clock-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .clock-time {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .clock-date {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .today-meta {
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .log-sub {
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    input {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="user-name" id="displayUserName">Ishchi</div>
+        <div class="user-sub" id="displayUserId">ID: aniqlanmoqda...</div>
+      </div>
+      <div class="badge" id="roleBadge">SamRaf</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabWorkerBtn" onclick="switchTab('worker')">🕒 Davomat</button>
+      <button class="tab-btn" id="tabAdminBtn" onclick="switchTab('admin')">👑 Boshliq paneli</button>
+    </div>
+
+    <!-- ISHCHI OYNASI -->
+    <div id="workerView">
+      <!-- Ertalabki so'rovnoma -->
+      <div class="card">
+        <div class="card-title">
+          <span>🌅 Bugungi reja</span>
+          <span style="font-size: 12px; color: var(--muted);" id="planBadge">Javob berilmagan</span>
+        </div>
+        <div class="question-text">Bugun ishga chiqasizmi?</div>
+        <div class="btn-row">
+          <button class="btn-green" onclick="setPlan('yes')">✅ Ha, chiqaman</button>
+          <button class="btn-red" onclick="setPlan('no')">❌ Yo‘q, chiqmayman</button>
+        </div>
+        <div class="status-banner" id="planReplyBanner"></div>
+      </div>
+
+      <!-- Keldi / Ketdi -->
+      <div class="card">
+        <div class="card-title">
+          <span>⏱ Keldi-ketdi qaydnomasi</span>
+        </div>
+        <div class="clock-box">
+          <div>
+            <div class="clock-time" id="liveClock">--:--:--</div>
+            <div class="clock-date" id="liveDate">----.--.--</div>
+          </div>
+          <div class="today-meta" id="todaySummary">
+            Keldi: <b>—</b><br />
+            Ketdi: <b>—</b>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-green" onclick="checkIn()">🟢 Ishga keldim</button>
+          <button class="btn-red" onclick="checkOut()">🔴 Ishdan ketdim</button>
+        </div>
+        <div class="status-banner" id="attReplyBanner"></div>
+      </div>
+
+      <!-- Mening davomatim -->
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Mening davomatim</span>
+          <span style="font-size: 12px; color: var(--muted);" id="currentMonthLabel"></span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-val" id="myDaysCount">0</div>
+            <div class="stat-lbl">Kelgan kun</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val" id="myHoursSum">0.0</div>
+            <div class="stat-lbl">Jami soat</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val" id="myPaySum">0</div>
+            <div class="stat-lbl">Hisob (so'm)</div>
+          </div>
+        </div>
+        <div class="log-list" id="myLogsList"></div>
+      </div>
+    </div>
+
+    <!-- BOSHLIG PANELI -->
+    <div id="adminView" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Bugungi hisobot</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-val" id="admGoingCount">0</div>
+            <div class="stat-lbl">Chiqaman degan</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val" id="admNotGoingCount">0</div>
+            <div class="stat-lbl">Chiqmayman degan</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val" id="admActiveCount">0</div>
+            <div class="stat-lbl">Hozir ishda</div>
+          </div>
+        </div>
+        <div class="log-list" id="adminTodayList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⚙️ Soatbay stavka va baza ulanishi</span>
+        </div>
+        <label for="hourlyRateInput">Soatbay maosh stavkasi (so'm / soat)</label>
+        <input type="number" id="hourlyRateInput" value="15000" min="0" step="500" />
+
+        <label for="syncUrlInput">Google Apps Script Web App URL (ixtiyoriy bulut sinxronizatsiya)</label>
+        <input type="text" id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+
+        <button class="btn-blue" style="width: 100%;" onclick="saveSettings()">💾 Sozlamalarni saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.expand();
+    }
+
+    const STORAGE_KEY = "samraf_davomat_v1";
+
+    function getTodayStr() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getMonthStr() {
+      return getTodayStr().slice(0, 7);
+    }
+
+    function getNowTimeStr() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function detectCurrentUser() {
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      if (tgUser) {
+        const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Ishchi";
+        return {
+          id: String(tgUser.id),
+          name: fullName
+        };
+      }
+      const savedUser = JSON.parse(localStorage.getItem("samraf_demo_user") || "null");
+      if (savedUser) return savedUser;
+      const demo = { id: "local_worker_1", name: "Ishchi (Sinov)" };
+      localStorage.setItem("samraf_demo_user", JSON.stringify(demo));
+      return demo;
+    }
+
+    const currentUser = detectCurrentUser();
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch (e) {}
+      }
+      return {
+        hourlyRate: 15000,
+        syncUrl: "",
+        records: {}
+      };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function pushToCloud(payload) {
+      if (!state.syncUrl) return;
+      try {
+        await fetch(state.syncUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn("Cloud sync error:", e);
+      }
+    }
+
+    function getRecord(dateStr, userId) {
+      const key = `${dateStr}_${userId}`;
+      if (!state.records[key]) {
+        state.records[key] = {
+          date: dateStr,
+          userId: userId,
+          userName: currentUser.name,
+          plan: "",
+          checkIn: "",
+          checkOut: "",
+          hours: 0
+        };
+      }
+      return state.records[key];
+    }
+
+    function calcHours(inStr, outStr) {
+      if (!inStr || !outStr) return 0;
+      const [inH, inM] = inStr.split(":").map(Number);
+      const [outH, outM] = outStr.split(":").map(Number);
+      const diff = (outH * 60 + outM) - (inH * 60 + inM);
+      if (diff <= 0) return 0;
+      return Number((diff / 60).toFixed(2));
+    }
+
+    function setPlan(choice) {
+      const today = getTodayStr();
+      const rec = getRecord(today, currentUser.id);
+      rec.userName = currentUser.name;
+
+      const banner = document.getElementById("planReplyBanner");
+      banner.classList.add("show");
+
+      if (choice === "yes") {
+        rec.plan = "Chiqadi";
+        banner.style.borderLeftColor = "#22c55e";
+        banner.textContent = "Ajoyib! Bugungi kuningiz unumli va barakali o‘tsin. Ish joyida kutamiz! 🤝";
+      } else {
+        rec.plan = "Chiqmaydi";
+        banner.style.borderLeftColor = "#f59e0b";
+        banner.textContent = "Albatta, bu sizning qaroringiz. Yaxshi dam oling, keyingi ish kunlarida ko‘rishguncha! 😊";
+      }
+
+      saveState();
+      pushToCloud({ action: "plan", record: rec });
+      renderAll();
+    }
+
+    function checkIn() {
+      const today = getTodayStr();
+      const nowTime = getNowTimeStr();
+      const rec = getRecord(today, currentUser.id);
+      rec.userName = currentUser.name;
+
+      const banner = document.getElementById("attReplyBanner");
+      banner.classList.add("show");
+
+      if (rec.checkIn) {
+        banner.style.borderLeftColor = "#38bdf8";
+        banner.textContent = `Siz bugun soat ${rec.checkIn} da ishga kelganingizni allaqachon qayd etgansiz.`;
+        return;
+      }
+
+      rec.checkIn = nowTime;
+      if (!rec.plan) rec.plan = "Chiqadi";
+      saveState();
+      pushToCloud({ action: "check_in", record: rec });
+
+      banner.style.borderLeftColor = "#22c55e";
+      banner.textContent = `🟢 Ishga kelganingiz qayd etildi: ${nowTime}. Kuningiz xayrli o‘tsin!`;
+      renderAll();
+    }
+
+    function checkOut() {
+      const today = getTodayStr();
+      const nowTime = getNowTimeStr();
+      const rec = getRecord(today, currentUser.id);
+      rec.userName = currentUser.name;
+
+      const banner = document.getElementById("attReplyBanner");
+      banner.classList.add("show");
+
+      if (!rec.checkIn) {
+        banner.style.borderLeftColor = "#ef4444";
+        banner.textContent = "Avval «🟢 Ishga keldim» tugmasini bosing.";
+        return;
+      }
+
+      rec.checkOut = nowTime;
+      rec.hours = calcHours(rec.checkIn, rec.checkOut);
+      saveState();
+      pushToCloud({ action: "check_out", record: rec });
+
+      banner.style.borderLeftColor = "#ef4444";
+      banner.textContent = `🔴 Ishdan ketishingiz qayd etildi: ${nowTime}. Bugungi ishlangan vaqt: ${rec.hours} soat.`;
+      renderAll();
+    }
+
+    function saveSettings() {
+      const rateVal = Number(document.getElementById("hourlyRateInput").value);
+      const urlVal = document.getElementById("syncUrlInput").value.trim();
+      state.hourlyRate = rateVal >= 0 ? rateVal : 0;
+      state.syncUrl = urlVal;
+      saveState();
+      renderAll();
+      alert("Sozlamalar saqlandi!");
+    }
+
+    function switchTab(tab) {
+      const workerView = document.getElementById("workerView");
+      const adminView = document.getElementById("adminView");
+      const tabWorkerBtn = document.getElementById("tabWorkerBtn");
+      const tabAdminBtn = document.getElementById("tabAdminBtn");
+
+      if (tab === "worker") {
+        workerView.classList.remove("hidden");
+        adminView.classList.add("hidden");
+        tabWorkerBtn.classList.add("active");
+        tabAdminBtn.classList.remove("active");
+      } else {
+        workerView.classList.add("hidden");
+        adminView.classList.remove("hidden");
+        tabWorkerBtn.classList.remove("active");
+        tabAdminBtn.classList.add("active");
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      const today = getTodayStr();
+      const month = getMonthStr();
+      const todayRec = getRecord(today, currentUser.id);
+
+      document.getElementById("displayUserName").textContent = currentUser.name;
+      document.getElementById("displayUserId").textContent = `ID: ${currentUser.id}`;
+      document.getElementById("planBadge").textContent = todayRec.plan || "Javob berilmagan";
+      document.getElementById("currentMonthLabel").textContent = month;
+
+      document.getElementById("todaySummary").innerHTML =
+        `Keldi: <b>${todayRec.checkIn || "—"}</b><br />Ketdi: <b>${todayRec.checkOut || "—"}</b>`;
+
+      const allRecs = Object.values(state.records);
+      const myMonthRecs = allRecs
+        .filter((r) => r.userId === currentUser.id && r.date.startsWith(month) && (r.checkIn || r.hours > 0))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const daysCount = myMonthRecs.length;
+      const hoursSum = Number(myMonthRecs.reduce((acc, r) => acc + (Number(r.hours) || 0), 0).toFixed(2));
+      const paySum = Math.round(hoursSum * state.hourlyRate);
+
+      document.getElementById("myDaysCount").textContent = daysCount;
+      document.getElementById("myHoursSum").textContent = hoursSum;
+      document.getElementById("myPaySum").textContent = paySum.toLocaleString("en-US");
+
+      const myLogsList = document.getElementById("myLogsList");
+      if (myMonthRecs.length === 0) {
+        myLogsList.innerHTML = `<div class="log-item"><span style="color: var(--muted);">Bu oyda hali qayd etilgan kunlar yo‘q.</span></div>`;
+      } else {
+        myLogsList.innerHTML = myMonthRecs
+          .map(
+            (r) => `
+          <div class="log-item">
+            <div>
+              <div><b>${r.date}</b></div>
+              <div class="log-sub">${r.checkIn || "—"} dan ${r.checkOut || "—"} gacha</div>
+            </div>
+            <div style="text-align: right;">
+              <b style="color: var(--accent);">${r.hours || 0} soat</b>
+              <div class="log-sub">${Math.round((r.hours || 0) * state.hourlyRate).toLocaleString("en-US")} so'm</div>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      const todayAll = allRecs.filter((r) => r.date === today);
+      const goingList = todayAll.filter((r) => r.plan === "Chiqadi");
+      const notGoingList = todayAll.filter((r) => r.plan === "Chiqmaydi");
+      const activeList = todayAll.filter((r) => r.checkIn && !r.checkOut);
+
+      document.getElementById("admGoingCount").textContent = goingList.length;
+      document.getElementById("admNotGoingCount").textContent = notGoingList.length;
+      document.getElementById("admActiveCount").textContent = activeList.length;
+
+      document.getElementById("hourlyRateInput").value = state.hourlyRate;
+      document.getElementById("syncUrlInput").value = state.syncUrl;
+
+      const admListEl = document.getElementById("adminTodayList");
+      if (todayAll.length === 0) {
+        admListEl.innerHTML = `<div class="log-item"><span style="color: var(--muted);">Bugun hali hech kim belgi qo‘ymagan.</span></div>`;
+      } else {
+        admListEl.innerHTML = todayAll
+          .map(
+            (r) => `
+          <div class="log-item">
+            <div>
+              <div><b>${r.userName}</b> <span style="color: var(--muted); font-size: 11px;">(${r.plan || "Reja yo‘q"})</span></div>
+              <div class="log-sub">Keldi: ${r.checkIn || "—"} | Ketdi: ${r.checkOut || "—"}</div>
+            </div>
+            <div style="text-align: right;">
+              <b style="color: var(--accent);">${r.hours || 0} soat</b>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+    }
+
+    function tickClock() {
+      const d = new Date();
+      document.getElementById("liveClock").textContent = d.toTimeString().slice(0, 8);
+      document.getElementById("liveDate").textContent = getTodayStr();
+    }
+
+    setInterval(tickClock, 1000);
+    tickClock();
+    renderAll();
+  </script>
+</body>
+</html>
