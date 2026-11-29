@@ -25,7 +25,16 @@
 
     (async function initCloudSync() {
       try {
-        const rawCfg = typeof __firebase_config !== "undefined" ? __firebase_config : null;
+        const defaultFirebaseConfig = {
+          apiKey: "AIzaSyDw-jmD0lRwlg5wxOkbt2BRF7hdf2GgwDQ",
+          authDomain: "samraf-davomat.firebaseapp.com",
+          projectId: "samraf-davomat",
+          storageBucket: "samraf-davomat.firebasestorage.app",
+          messagingSenderId: "535173189941",
+          appId: "1:535173189941:web:f3e7ca2d953f8dee78fc7c",
+          measurementId: "G-4SBQHPGTX7"
+        };
+        const rawCfg = typeof __firebase_config !== "undefined" ? __firebase_config : defaultFirebaseConfig;
         const appId = typeof __app_id !== "undefined" ? __app_id : "samraf-davomat-prod";
         if (!rawCfg) return;
 
