@@ -1208,23 +1208,30 @@
     }
 
     function buildAppInviteMessage(worker) {
-      const link = APP_PUBLIC_URL;
       if (worker) {
+        const encodedPayload = btoa(unescape(encodeURIComponent(JSON.stringify({
+          id: worker.id,
+          login: worker.login,
+          password: worker.password,
+          fullName: worker.fullName,
+          hourlyRate: worker.hourlyRate
+        }))));
+        const directWorkerLink = `${APP_PUBLIC_URL}?w=${encodeURIComponent(encodedPayload)}`;
         return (
           `👋 Salom, ${worker.fullName}!\n` +
           `«SamRaf Davomat» ish vaqti va oylik hisob-kitob ilovasiga kiring:\n\n` +
-          `🔗 Ilova havolasi: ${link}\n` +
+          `🔗 Shaxsiy kirish havolangiz (bir bosishda ochiladi):\n${directWorkerLink}\n\n` +
           `👤 Login: ${worker.login}\n` +
           `🔑 Bir martalik parol: ${worker.password}\n\n` +
           `📲 Telefonga ilova qilib o‘rnatish:\n` +
-          `• Android (Chrome): Havolani Chrome'da oching → «📲 Ilovani o‘rnatish» (yoki ⋮ → Bosh ekranga qo‘shish).\n` +
+          `• Android (Chrome): Havolani Chrome'da oching → «📲 Ilovani o‘rnatish».\n` +
           `• iPhone (Safari): Havolani Safari'da oching → Ulashish (⬆️) → «На экран „Домой“».\n` +
           `⚠️ Kirgach o‘zingiz uchun shaxsiy parol yarating va eslab qoling!`
         );
       }
       return (
         `📲 «SamRaf Davomat» ish vaqti va oylik hisob-kitob ilovasi:\n` +
-        `🔗 Havola: ${link}\n\n` +
+        `🔗 Havola: ${APP_PUBLIC_URL}\n\n` +
         `• Android (Chrome): Havolani Chrome'da ochib «📲 Ilovani o‘rnatish» ni bosing.\n` +
         `• iPhone (Safari): Havolani Safari'da ochib Ulashish (⬆️) → «На экран „Домой“» ni bosing.`
       );
@@ -1233,17 +1240,26 @@
     function shareAppToWorker(workerId) {
       const worker = workerId ? getWorkersList().find((w) => w.id === workerId) : null;
       const shareText = buildAppInviteMessage(worker);
+      const targetUrl = worker
+        ? `${APP_PUBLIC_URL}?w=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({
+            id: worker.id,
+            login: worker.login,
+            password: worker.password,
+            fullName: worker.fullName,
+            hourlyRate: worker.hourlyRate
+          })))))}`
+        : APP_PUBLIC_URL;
 
       if (navigator.share) {
         navigator.share({
           title: "SamRaf Davomat",
           text: shareText,
-          url: APP_PUBLIC_URL
+          url: targetUrl
         }).catch(() => {});
         return;
       }
 
-      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(APP_PUBLIC_URL)}&text=${encodeURIComponent(shareText)}`;
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${encodeURIComponent(shareText)}`;
       window.open(tgShareUrl, "_blank");
     }
 
@@ -1860,9 +1876,38 @@
     }
 
     // ==================== LOGIN / SHAXSIY PAROL / LOGOUT ====================
+    function importWorkerFromInviteUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const wParam = params.get("w");
+        if (!wParam) return;
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(wParam))));
+        if (!decoded || !decoded.login || !decoded.password) return;
+
+        const workers = getWorkersList();
+        const existingIdx = workers.findIndex((w) => w.login.toLowerCase() === String(decoded.login).toLowerCase());
+        if (existingIdx === -1) {
+          workers.push({
+            id: decoded.id || `worker_${Date.now()}`,
+            login: String(decoded.login).trim().toLowerCase(),
+            password: String(decoded.password).trim(),
+            personalPasswordSet: false,
+            fullName: decoded.fullName || decoded.login,
+            hourlyRate: Number(decoded.hourlyRate) || 20000
+          });
+          saveWorkersList(workers);
+        }
+
+        const loginInput = document.getElementById("loginInput");
+        const passInput = document.getElementById("passwordInput");
+        if (loginInput && !loginInput.value) loginInput.value = decoded.login;
+        if (passInput && !passInput.value) passInput.value = decoded.password;
+      } catch (e) {}
+    }
+
     function handleLoginSubmit(event) {
       event.preventDefault();
-      const loginVal = document.getElementById("loginInput").value.trim().toLowerCase();
+      const loginVal = document.getElementById("loginInput").value.trim().toLowerCase().replace(/\s+/g, "");
       const passVal = document.getElementById("passwordInput").value.trim();
       const errorBox = document.getElementById("loginErrorBox");
 
@@ -1876,11 +1921,11 @@
 
       const workers = getWorkersList();
       const found = workers.find(
-        (w) => w.login.toLowerCase() === loginVal && w.password === passVal
+        (w) => String(w.login || "").trim().toLowerCase().replace(/\s+/g, "") === loginVal && String(w.password || "").trim() === passVal
       );
 
       if (!found) {
-        errorBox.textContent = "❌ Login yoki parol noto‘g‘ri! Qayta tekshirib kiriting.";
+        errorBox.textContent = "❌ Login yoki parol noto‘g‘ri! Rahbar yuborgan shaxsiy havola orqali kiring yoki login/parolni tekshiring.";
         errorBox.classList.remove("hidden");
         return;
       }
@@ -2999,6 +3044,7 @@
 
     // ==================== STARTUP ====================
     (function initApp() {
+      importWorkerFromInviteUrl();
       updateInstallButtonVisibility();
       const savedUserRaw = localStorage.getItem(STORAGE_USER_KEY);
       if (savedUserRaw) {
