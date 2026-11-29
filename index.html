@@ -63,6 +63,7 @@
           saveWorker: (w) => setDoc(doc(workersCol, w.id), w),
           deleteWorker: (id) => deleteDoc(doc(workersCol, id)),
           saveRecord: (key, rec) => setDoc(doc(recordsCol, key), rec),
+          deleteRecord: (key) => deleteDoc(doc(recordsCol, key)),
           saveAdvance: (adv) => setDoc(doc(advancesCol, adv.id), adv),
           deleteAdvance: (id) => deleteDoc(doc(advancesCol, id)),
           saveWorkplace: (wp) => setDoc(settingsDoc, wp)
@@ -658,15 +659,14 @@
       border-radius: 15px;
       padding: 12px 14px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      align-items: center;
     }
 
     .hist-date {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
-      color: #f8fafc;
+      color: #ffffff;
     }
 
     .hist-times {
@@ -677,7 +677,6 @@
 
     .hist-right {
       text-align: right;
-      flex-shrink: 0;
     }
 
     .hist-pay {
@@ -688,7 +687,7 @@
 
     .hist-hours {
       font-size: 11.5px;
-      color: #cbd5e1;
+      color: #94a3b8;
       margin-top: 2px;
     }
 
@@ -698,7 +697,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 24px);
-      max-width: 460px;
+      max-width: 436px;
       background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(148, 163, 184, 0.22);
@@ -707,24 +706,19 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
-      z-index: 50;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      z-index: 40;
     }
 
     .nav-btn {
       background: transparent;
-      border: none;
       color: #94a3b8;
+      border: none;
       border-radius: 15px;
-      padding: 11px 10px;
+      padding: 11px 8px;
       font-size: 13.5px;
       font-weight: 700;
-      font-family: inherit;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
       transition: all 0.2s ease;
     }
 
@@ -752,10 +746,88 @@
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
       z-index: 100;
     }
+
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .confirm-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(30, 41, 59, 0.98);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .confirm-modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .confirm-modal-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .confirm-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .confirm-btn-yes {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
+      border: none;
+      border-radius: 13px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .confirm-btn-cancel {
+      background: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 13px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div id="toastBanner" class="toast-banner hidden"></div>
+
+  <div id="deleteWorkerConfirmModal" class="confirm-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="confirm-modal-card">
+      <div class="confirm-modal-title">🗑️ Aniq o‘chirilsinmi?</div>
+      <div id="deleteWorkerConfirmDesc" class="confirm-modal-desc">
+        Ishchining login, paroli va barcha ma’lumotlari butunlay o‘chiriladi.
+      </div>
+      <div class="confirm-modal-actions">
+        <button id="confirmDeleteYesBtn" type="button" class="confirm-btn-yes">Ha</button>
+        <button id="confirmDeleteCancelBtn" type="button" class="confirm-btn-cancel">Otmena</button>
+      </div>
+    </div>
+  </div>
 
   <div class="app-shell">
     <!-- ==================== LOGIN VIEW ==================== -->
@@ -1159,6 +1231,11 @@
         } catch (e) {}
         return true;
       }
+      try {
+        if (localStorage.getItem(STORAGE_PWA_INSTALLED_KEY) === "1") {
+          return true;
+        }
+      } catch (e) {}
       return false;
     }
 
@@ -1170,11 +1247,7 @@
       const installed = isAppAlreadyInstalled();
 
       if (installBtn && grid) {
-        if (installed) {
-          installBtn.classList.add("hidden");
-        } else {
-          installBtn.classList.remove("hidden");
-        }
+        installBtn.classList.toggle("hidden", installed);
         grid.style.gridTemplateColumns = "1fr";
       }
       if (workerHeaderBtn) {
@@ -1503,8 +1576,27 @@
     }
 
     window.__onCloudWorkersUpdate = (list) => {
-      cloudWorkersCache = list;
-      localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(list));
+      cloudWorkersCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(cloudWorkersCache));
+
+      if (currentUser && currentUser.role === "worker") {
+        const stillExists = cloudWorkersCache.some((w) => w.id === currentUser.id);
+        if (!stillExists) {
+          purgeWorkerLocalData(currentUser.id);
+          currentUser = null;
+          pendingFirstLoginWorker = null;
+          if (clockIntervalId) clearInterval(clockIntervalId);
+          if (window._geoTrackerId) clearInterval(window._geoTrackerId);
+          document.getElementById("mainAppView").classList.add("hidden");
+          document.getElementById("adminAppView").classList.add("hidden");
+          document.getElementById("setPersonalPassView").classList.add("hidden");
+          document.getElementById("loginView").classList.remove("hidden");
+          updateInstallButtonVisibility();
+          showToast("ℹ️ Sizning hisobingiz Boshqaruvchi tomonidan o‘chirildi.", 5000);
+          return;
+        }
+      }
+
       if (currentUser && currentUser.role === "admin") {
         renderAdminDashboard();
       }
@@ -3167,13 +3259,92 @@
       const workers = getWorkersList();
       const target = workers.find((w) => w.id === workerId);
       if (!target) return;
-      const updated = workers.filter((w) => w.id !== workerId);
-      saveWorkersList(updated);
-      if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteWorker) {
-        window.__cloudSync.deleteWorker(workerId).catch(() => {});
+
+      const modal = document.getElementById("deleteWorkerConfirmModal");
+      const descEl = document.getElementById("deleteWorkerConfirmDesc");
+      const yesBtn = document.getElementById("confirmDeleteYesBtn");
+      const cancelBtn = document.getElementById("confirmDeleteCancelBtn");
+
+      if (!modal || !yesBtn || !cancelBtn) return;
+
+      if (descEl) {
+        descEl.innerHTML = `<b>${target.fullName}</b> (${target.login}) ning login, paroli, davomat va avans ma’lumotlari butunlay o‘chirilsinmi?`;
       }
-      renderAdminDashboard();
-      showToast(`🗑️ ${target.fullName} ro‘yxatdan o‘chirildi.`);
+
+      const closeModal = () => {
+        modal.classList.add("hidden");
+        yesBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = closeModal;
+
+      yesBtn.onclick = () => {
+        closeModal();
+        const updated = getWorkersList().filter((w) => w.id !== workerId);
+        saveWorkersList(updated);
+        purgeWorkerLocalData(workerId);
+
+        if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteWorker) {
+          window.__cloudSync.deleteWorker(workerId).catch(() => {});
+        }
+
+        renderAdminDashboard();
+        showToast(`🗑️ ${target.fullName} ning barcha ma’lumotlari o‘chirildi.`);
+      };
+
+      modal.classList.remove("hidden");
+    }
+
+    function purgeWorkerLocalData(workerId) {
+      try {
+        const rawWorkers = localStorage.getItem(STORAGE_WORKERS_KEY);
+        if (rawWorkers) {
+          const parsedWorkers = JSON.parse(rawWorkers);
+          if (Array.isArray(parsedWorkers)) {
+            const leftWorkers = parsedWorkers.filter((w) => w && w.id !== workerId);
+            localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(leftWorkers));
+          }
+        }
+      } catch (e) {}
+
+      const currentRecords = loadRecordsMap();
+      const filteredRecords = {};
+      Object.keys(currentRecords).forEach((k) => {
+        const rec = currentRecords[k];
+        const belongsToWorker = (rec && rec.workerId === workerId) || String(k).startsWith(`${workerId}__`);
+        if (belongsToWorker) {
+          if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteRecord) {
+            window.__cloudSync.deleteRecord(k).catch(() => {});
+          }
+        } else {
+          filteredRecords[k] = rec;
+        }
+      });
+      saveRecordsMap(filteredRecords);
+
+      const allAdvances = loadAdvancesList();
+      const filteredAdvances = [];
+      allAdvances.forEach((a) => {
+        if (a && a.workerId === workerId) {
+          if (a.id && window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteAdvance) {
+            window.__cloudSync.deleteAdvance(a.id).catch(() => {});
+          }
+        } else {
+          filteredAdvances.push(a);
+        }
+      });
+      saveAdvancesList(filteredAdvances);
+
+      try {
+        const savedUserRaw = localStorage.getItem(STORAGE_USER_KEY);
+        if (savedUserRaw) {
+          const parsedUser = JSON.parse(savedUserRaw);
+          if (parsedUser && parsedUser.id === workerId) {
+            localStorage.removeItem(STORAGE_USER_KEY);
+          }
+        }
+      } catch (e) {}
     }
 
     function sendAdminMonthlyReportToTelegram() {
