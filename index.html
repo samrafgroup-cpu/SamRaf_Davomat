@@ -780,12 +780,9 @@
         <button type="submit" class="primary-btn">🔐 Tizimga kirish</button>
       </form>
 
-      <div id="loginActionButtonsGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
+      <div id="loginActionButtonsGrid" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px;">
         <button id="installAppBtn" type="button" onclick="handleInstallPWA()" style="background:rgba(56,189,248,0.14); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35); border-radius:14px; padding:11px 8px; font-size:12.5px; font-weight:700; cursor:pointer;">
           📲 Ilovani o‘rnatish
-        </button>
-        <button id="shareAppLoginBtn" type="button" onclick="shareAppToWorker()" style="background:rgba(16,185,129,0.14); color:#6ee7b7; border:1px solid rgba(16,185,129,0.35); border-radius:14px; padding:11px 8px; font-size:12.5px; font-weight:700; cursor:pointer;">
-          📤 Ilovani yuborish
         </button>
       </div>
     </div>
@@ -828,7 +825,10 @@
             <div id="workerRateDisplay" class="brand-subtitle">Ish vaqti: 08:00 – 18:00</div>
           </div>
         </div>
-        <button type="button" class="logout-btn" onclick="handleLogout()">Chiqish</button>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button id="workerHeaderInstallBtn" type="button" onclick="handleInstallPWA()" style="background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:8px 10px; font-size:12px; font-weight:700; cursor:pointer;">📲 O‘rnatish</button>
+          <button type="button" class="logout-btn" onclick="handleLogout()">Chiqish</button>
+        </div>
       </header>
 
       <!-- TAB 1: DAVOMAT -->
@@ -958,7 +958,10 @@
             <div class="brand-subtitle">Barcha ishchilar nazorati va oylik hisob</div>
           </div>
         </div>
-        <button type="button" class="logout-btn" onclick="handleLogout()">Chiqish</button>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button id="adminHeaderInstallBtn" type="button" onclick="handleInstallPWA()" style="background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:8px 10px; font-size:12px; font-weight:700; cursor:pointer;">📲 O‘rnatish</button>
+          <button type="button" class="logout-btn" onclick="handleLogout()">Chiqish</button>
+        </div>
       </header>
 
       <!-- Admin Tab 1: Jonli holat va oylik hisob -->
@@ -1054,7 +1057,7 @@
       <!-- Admin Tab 3: Ishchi qo'shish va ilovani yuborish -->
       <section id="adminTabWorkers" class="card hidden" style="margin-top: 14px;">
         <div style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px; padding: 13px 14px; margin-bottom: 16px;">
-          <div style="font-size: 14.5px; font-weight: 800; color: #7dd3fc;">📲 Ilovani ishchilar telefoniga yuborish</div>
+          <div style="font-size: 14.5px; font-weight: 800; color: #7dd3fc;">📲 Ilovani ishchilar telefoniga yuborish (Faqat Rahbar uchun)</div>
           <div style="font-size: 12px; color: #cbd5e1; margin-top: 4px; line-height: 1.45;">
             Ishchilarga tayyor ilova havolasini yuboring — ular bir bosishda telefon ekraniga o‘rnatib oladi:
           </div>
@@ -1156,20 +1159,29 @@
         } catch (e) {}
         return true;
       }
-      return localStorage.getItem(STORAGE_PWA_INSTALLED_KEY) === "1";
+      return false;
     }
 
     function updateInstallButtonVisibility() {
       const installBtn = document.getElementById("installAppBtn");
       const grid = document.getElementById("loginActionButtonsGrid");
-      if (!installBtn || !grid) return;
+      const workerHeaderBtn = document.getElementById("workerHeaderInstallBtn");
+      const adminHeaderBtn = document.getElementById("adminHeaderInstallBtn");
+      const installed = isAppAlreadyInstalled();
 
-      if (isAppAlreadyInstalled()) {
-        installBtn.classList.add("hidden");
+      if (installBtn && grid) {
+        if (installed) {
+          installBtn.classList.add("hidden");
+        } else {
+          installBtn.classList.remove("hidden");
+        }
         grid.style.gridTemplateColumns = "1fr";
-      } else {
-        installBtn.classList.remove("hidden");
-        grid.style.gridTemplateColumns = "1fr 1fr";
+      }
+      if (workerHeaderBtn) {
+        workerHeaderBtn.classList.toggle("hidden", installed);
+      }
+      if (adminHeaderBtn) {
+        adminHeaderBtn.classList.toggle("hidden", installed);
       }
     }
 
@@ -1216,6 +1228,10 @@
       }
     }
 
+    function isBossAuthorized() {
+      return Boolean(currentUser && currentUser.role === "admin");
+    }
+
     function buildPersonalWorkerUrl(worker) {
       const wp = getSavedWorkplace();
       const payload = {
@@ -1254,6 +1270,10 @@
     }
 
     function shareAppToWorker(workerId) {
+      if (!isBossAuthorized()) {
+        showToast("⛔ Ilovani yuborish faqat Boshqaruvchi (xo‘jayin) tomonidan amalga oshiriladi!");
+        return;
+      }
       const worker = workerId ? getWorkersList().find((w) => w.id === workerId) : null;
       const shareText = buildAppInviteMessage(worker);
       const targetUrl = worker ? buildPersonalWorkerUrl(worker) : APP_PUBLIC_URL;
@@ -1272,6 +1292,10 @@
     }
 
     function copyAppLinkToClipboard(workerId) {
+      if (!isBossAuthorized()) {
+        showToast("⛔ Havolani yuborish faqat Boshqaruvchi (xo‘jayin) uchun ochiq!");
+        return;
+      }
       const worker = workerId ? getWorkersList().find((w) => w.id === workerId) : null;
       const textToCopy = worker ? buildAppInviteMessage(worker) : APP_PUBLIC_URL;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1344,24 +1368,28 @@
     }
 
     function formatMoney(amount) {
-      return `${Math.round(amount).toLocaleString("ru-RU")} so'm`;
+      const num = Math.round(Number(amount) || 0);
+      const formatted = num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return `${formatted} so'm`;
     }
 
-    function showToast(text, duration = 4200) {
-      const banner = document.getElementById("toastBanner");
-      banner.textContent = text;
-      banner.classList.remove("hidden");
-      clearTimeout(banner._hideTimer);
-      banner._hideTimer = setTimeout(() => {
-        banner.classList.add("hidden");
-      }, duration);
+    let toastTimeoutId = null;
+    function showToast(message, durationMs = 3800) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove("hidden");
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        el.classList.add("hidden");
+      }, durationMs);
     }
 
-    function triggerWorkerPhoneAlert(toastText) {
-      showToast(toastText, 5500);
+    function triggerWorkerPhoneAlert(toastText, spokenMessage) {
+      showToast(toastText, 6500);
       try {
         if (navigator.vibrate) {
-          navigator.vibrate([220, 120, 220]);
+          navigator.vibrate([300, 150, 300, 150, 400]);
         }
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) {
@@ -1369,13 +1397,26 @@
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(740, ctx.currentTime);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.frequency.setValueAtTime(780, ctx.currentTime);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start();
-          osc.stop(ctx.currentTime + 0.35);
+          osc.stop(ctx.currentTime + 0.45);
+        }
+        if (spokenMessage && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(spokenMessage);
+          utterance.lang = "uz-UZ";
+          utterance.rate = 0.96;
+          utterance.pitch = 1.05;
+          utterance.volume = 1.0;
+          setTimeout(() => {
+            try {
+              window.speechSynthesis.speak(utterance);
+            } catch (err) {}
+          }, 480);
         }
       } catch (e) {}
     }
@@ -1516,11 +1557,26 @@
           checkOutTs: null,
           checkOutStr: null,
           workedSeconds: 0,
+          isPausedOutside: false,
+          pauseStartedTs: null,
+          pausedTotalSeconds: 0,
           autoClosed: false,
           reminder18Shown: false
         };
       }
       return recordsMap[key];
+    }
+
+    function getEffectiveWorkedSeconds(rec, nowMs) {
+      if (!rec || !rec.checkInTs) return 0;
+      const basePaused = Number(rec.pausedTotalSeconds || 0);
+      if (rec.checkOutTs) {
+        return Math.max(0, Math.floor((rec.checkOutTs - rec.checkInTs) / 1000) - basePaused);
+      }
+      if (rec.isPausedOutside && rec.pauseStartedTs) {
+        return Math.max(0, Math.floor((rec.pauseStartedTs - rec.checkInTs) / 1000) - basePaused);
+      }
+      return Math.max(0, Math.floor((nowMs - rec.checkInTs) / 1000) - basePaused);
     }
 
     // ==================== ISHXONA (ZAKAZ) GEOLOKATSIYA VA JONLI XARITA ====================
@@ -1851,6 +1907,58 @@
         const latestMap = loadRecordsMap();
         const latestRec = getOrCreateRecord(latestMap, currentUser.id, todayISO);
         latestRec.lastGeo = geo;
+
+        const wp = getSavedWorkplace();
+        const distInfo = buildWorkplaceDistanceNote(geo);
+        const nowMs = getCurrentNow().getTime();
+        const timeHM = getLocalTimeHM(getCurrentNow());
+
+        if (wp && !distInfo.isInside) {
+          if (!latestRec.isPausedOutside) {
+            latestRec.isPausedOutside = true;
+            latestRec.pauseStartedTs = nowMs;
+            saveRecordsMap(latestMap);
+            syncRecordToCloud(getRecordKey(currentUser.id, todayISO), latestRec);
+            renderApp();
+            triggerWorkerPhoneAlert(
+              `⏸️ Siz ish hududidan (${formatDistanceText(distInfo.distanceMeters)}) chiqdingiz — vaqt va pul hisobi pauzada!`,
+              `Diqqat ${currentUser.fullName}! Siz ish hududidan chiqdingiz, vaqt va pul hisobi vaqtincha pauza qilindi.`
+            );
+            sendTelegramNotification(
+              `⏸️ <b>HUDUDDAN CHIQDI (PAUZA)</b>\n` +
+              `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
+              `📅 <b>Sana:</b> ${todayISO}\n` +
+              `⏰ <b>Chiqgan vaqt:</b> ${timeHM}\n` +
+              `📍 <b>Masofa:</b> ${distInfo.statusLine}\n` +
+              `⏱️ <i>Ish vaqti va pul hisobi pauza qilindi.</i>`
+            );
+            return;
+          }
+        } else if (wp && distInfo.isInside && latestRec.isPausedOutside) {
+          const pauseDurationSec = latestRec.pauseStartedTs
+            ? Math.max(0, Math.floor((nowMs - latestRec.pauseStartedTs) / 1000))
+            : 0;
+          latestRec.pausedTotalSeconds = Number(latestRec.pausedTotalSeconds || 0) + pauseDurationSec;
+          latestRec.isPausedOutside = false;
+          latestRec.pauseStartedTs = null;
+          saveRecordsMap(latestMap);
+          syncRecordToCloud(getRecordKey(currentUser.id, todayISO), latestRec);
+          renderApp();
+          triggerWorkerPhoneAlert(
+            `▶️ Siz ish hududiga qaytdingiz — vaqt va pul hisobi davomidan hisoblanmoqda!`,
+            `Xush kelibsiz ${currentUser.fullName}! Siz ish hududiga qaytdingiz, ish vaqti va pul hisobi davomidan hisoblanmoqda.`
+          );
+          sendTelegramNotification(
+            `▶️ <b>ISH HUDUDIGA QAYTDI (DAVOM ETMOQDA)</b>\n` +
+            `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
+            `📅 <b>Sana:</b> ${todayISO}\n` +
+            `⏰ <b>Qaytgan vaqt:</b> ${timeHM}\n` +
+            `📍 <b>Holat:</b> ${distInfo.statusLine}\n` +
+            `⏱️ <i>Ish vaqti va pul hisobi davomidan hisoblanmoqda.</i>`
+          );
+          return;
+        }
+
         saveRecordsMap(latestMap);
         syncRecordToCloud(getRecordKey(currentUser.id, todayISO), latestRec);
       });
@@ -2027,6 +2135,7 @@
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("adminAppView").classList.add("hidden");
       document.getElementById("mainAppView").classList.remove("hidden");
+      updateInstallButtonVisibility();
       checkAutoShiftClosure(getCurrentNow());
       populateMonthOptions();
       renderApp();
@@ -2048,6 +2157,7 @@
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("mainAppView").classList.add("hidden");
       document.getElementById("adminAppView").classList.remove("hidden");
+      updateInstallButtonVisibility();
       if (clockIntervalId) clearInterval(clockIntervalId);
       populateAdminMonthOptions();
       renderAdminDashboard();
@@ -2197,12 +2307,18 @@
         const pressNow = getCurrentNow();
         const timeStr = getLocalTimeHM(pressNow);
         const latestMap = loadRecordsMap();
+        const isFirstWorkerToday = !Object.values(latestMap).some(
+          (r) => r && r.date === todayISO && r.checkInTs
+        );
         const latestRec = getOrCreateRecord(latestMap, currentUser.id, todayISO);
         latestRec.planStatus = "working";
         latestRec.checkInTs = pressNow.getTime();
         latestRec.checkInStr = timeStr;
         latestRec.checkOutTs = null;
         latestRec.checkOutStr = null;
+        latestRec.isPausedOutside = false;
+        latestRec.pauseStartedTs = null;
+        latestRec.pausedTotalSeconds = 0;
         latestRec.autoClosed = false;
         latestRec.checkInGeo = geo;
         latestRec.lastGeo = geo;
@@ -2221,7 +2337,11 @@
         showToast(`✅ Ish boshlandi (${timeStr}). Unumli ish kuni tilaymiz!`);
 
         const mapLink = `https://maps.google.com/?q=${geo.lat},${geo.lng}`;
+        const dayStartedBanner = isFirstWorkerToday
+          ? `🌅 <b>BUGUNGI ISH BOSHLANDI (${todayISO})</b>\n`
+          : "";
         sendTelegramNotification(
+          dayStartedBanner +
           `🟢 <b>ISHGA KELDI</b>\n` +
           `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
           `📅 <b>Sana:</b> ${todayISO}\n` +
@@ -2244,17 +2364,25 @@
       }
 
       const timeStr = getLocalTimeHM(now);
-      const totalSeconds = Math.max(0, Math.floor((now.getTime() - rec.checkInTs) / 1000));
+      const totalSeconds = getEffectiveWorkedSeconds(rec, now.getTime());
       const hoursDecimal = totalSeconds / 3600;
       const earnedMoney = Math.round(hoursDecimal * currentUser.hourlyRate);
 
       rec.checkOutTs = now.getTime();
       rec.checkOutStr = timeStr;
       rec.workedSeconds = totalSeconds;
+      rec.isPausedOutside = false;
+      rec.pauseStartedTs = null;
       rec.autoClosed = false;
 
       saveRecordsMap(recordsMap);
       syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
+
+      const hasAnyActiveWorkerLeft = Object.values(recordsMap).some(
+        (r) => r && r.date === todayISO && r.checkInTs && !r.checkOutTs
+      );
+      const isLastWorkerFinishingToday = !hasAnyActiveWorkerLeft;
+
       renderApp();
       showToast(`🔴 Ish yakunlandi (${timeStr}). Yaxshi dam oling!`);
 
@@ -2288,6 +2416,10 @@
           ? `\n📍 <b>Joylashuv:</b> ${distInfo.statusLine}\n🗺️ <a href="https://maps.google.com/?q=${geo.lat},${geo.lng}">Xaritada ko‘rish</a>`
           : `\n📍 <b>Joylashuv:</b> ⚠️ Ishchi telefonida GPS o‘chiq!`;
 
+        const dayFinishedBanner = isLastWorkerFinishingToday
+          ? `\n\n🌇 <b>BUGUNGI ISH TUGATILDI (${todayISO})</b>`
+          : "";
+
         sendTelegramNotification(
           `🔴 <b>ISHDAN KETDI</b>\n` +
           `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
@@ -2295,7 +2427,8 @@
           `⏰ <b>Ketgan vaqti:</b> ${timeStr}\n` +
           `⏱️ <b>Ishlangan vaqt:</b> ${hoursDecimal.toFixed(2)} soat (${formatDurationHMS(totalSeconds)})\n` +
           `💰 <b>Bugungi hisob:</b> ${formatMoney(earnedMoney)}` +
-          geoLine
+          geoLine +
+          dayFinishedBanner
         );
       });
     }
@@ -2312,10 +2445,12 @@
         const autoEndDeadline = new Date(y, m - 1, d + 1, AUTO_END_NEXT_DAY_HOUR, AUTO_END_MINUTE, 0);
 
         if (now.getTime() >= autoEndDeadline.getTime()) {
-          const totalSeconds = Math.max(0, Math.floor((autoEndDeadline.getTime() - rec.checkInTs) / 1000));
+          const totalSeconds = getEffectiveWorkedSeconds(rec, autoEndDeadline.getTime());
           rec.checkOutTs = autoEndDeadline.getTime();
           rec.checkOutStr = `${pad2(AUTO_END_NEXT_DAY_HOUR)}:${pad2(AUTO_END_MINUTE)}`;
           rec.workedSeconds = totalSeconds;
+          rec.isPausedOutside = false;
+          rec.pauseStartedTs = null;
           rec.autoClosed = true;
           changed = true;
           syncRecordToCloud(getRecordKey(rec.workerId, rec.date), rec);
@@ -2412,25 +2547,44 @@
       const friendlyStatus = document.getElementById("workerFriendlyStatus");
 
       if (rec.checkInTs && !rec.checkOutTs) {
-        const elapsedSec = Math.max(0, Math.floor((now.getTime() - rec.checkInTs) / 1000));
+        const elapsedSec = getEffectiveWorkedSeconds(rec, now.getTime());
         const earned = Math.round((elapsedSec / 3600) * currentUser.hourlyRate);
 
-        statusPill.textContent = `🟢 Ish jarayonida • Keldi: ${rec.checkInStr}`;
-        statusPill.style.background = "rgba(16, 185, 129, 0.2)";
-        statusPill.style.color = "#6ee7b7";
+        if (rec.isPausedOutside) {
+          const pauseStartStr = rec.pauseStartedTs ? getLocalTimeHM(new Date(rec.pauseStartedTs)) : getLocalTimeHM(now);
+          statusPill.textContent = `⏸️ Pauzada (${pauseStartStr} dan)`;
+          statusPill.style.background = "rgba(245, 158, 11, 0.22)";
+          statusPill.style.color = "#fde68a";
+        } else {
+          statusPill.textContent = `🟢 Ish jarayonida • Keldi: ${rec.checkInStr}`;
+          statusPill.style.background = "rgba(16, 185, 129, 0.2)";
+          statusPill.style.color = "#6ee7b7";
+        }
 
         durationEl.textContent = formatDurationHMS(elapsedSec);
         earnedEl.textContent = formatMoney(earned);
 
-        if (now.getHours() >= SHIFT_END_REMINDER_HOUR) {
+        if (rec.isPausedOutside) {
+          reminder18Box.classList.add("hidden");
+          friendlyStatus.textContent = "⏸️ Siz belgilangan ish hududidan chiqdingiz — ish vaqti va pul hisobi pauzada. Hududga qaytsangiz davomidan hisoblanadi.";
+        } else if (now.getHours() >= SHIFT_END_REMINDER_HOUR) {
           reminder18Box.classList.remove("hidden");
-          friendlyStatus.textContent = "⏰ Asosiy ish vaqti (18:00) tugadi — ishni yakunlasangiz «🔴 Ishdan ketdim» tugmasini bosing.";
+          friendlyStatus.textContent = "🔔 Asosiy ish vaqti (18:00) yakunlandi! Ishingiz tugagan bo‘lsa, «🔴 Ishdan ketdim» tugmasini bosing.";
           if (!rec.reminder18Shown) {
             rec.reminder18Shown = true;
             recordsMap[getRecordKey(currentUser.id, todayISO)] = rec;
             saveRecordsMap(recordsMap);
             syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
-            triggerWorkerPhoneAlert("🔔 Eslatma (18:00): Asosiy ish vaqti tugadi! Ishingiz tugagan bo‘lsa «Ishdan ketdim» tugmasini bosing.");
+            triggerWorkerPhoneAlert(
+              "🔔 18:00 bo‘ldi! Ovozli xabar: Asosiy ish vaqti yakunlandi, ishingiz tugasa «Ishdan ketdim» ni bosing!",
+              `Diqqat ${currentUser.fullName}! Soat 18:00 bo‘ldi, asosiy ish vaqti yakunlandi. Ishingiz tugagan bo‘lsa, ishdan ketdim tugmasini bosing.`
+            );
+            sendTelegramNotification(
+              `🔔 <b>18:00 ISH VAQTI ESLATMASI (OVOZLI SMS)</b>\n` +
+              `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
+              `📅 <b>Sana:</b> ${todayISO}\n` +
+              `⏰ <b>Eslatma:</b> Asosiy ish vaqti (18:00) tugadi — «Ishdan ketdim» tugmasini bosish eslatildi.`
+            );
           }
         } else {
           reminder18Box.classList.add("hidden");
@@ -2555,7 +2709,7 @@
           const sec = rec.checkOutTs
             ? rec.workedSeconds
             : rec.date === todayISO
-              ? Math.max(0, Math.floor((now.getTime() - rec.checkInTs) / 1000))
+              ? getEffectiveWorkedSeconds(rec, now.getTime())
               : rec.workedSeconds;
           totalSecondsAll += sec;
           const pay = Math.round((sec / 3600) * currentUser.hourlyRate);
@@ -2714,8 +2868,10 @@
 
         if (recToday && recToday.checkInTs && !recToday.checkOutTs) {
           activeNowCount += 1;
-          const liveSec = Math.max(0, Math.floor((now.getTime() - recToday.checkInTs) / 1000));
-          statusChip = `<span class="status-chip chip-working">🟢 Ishda (${recToday.checkInStr})</span>`;
+          const liveSec = getEffectiveWorkedSeconds(recToday, now.getTime());
+          statusChip = recToday.isPausedOutside
+            ? `<span class="status-chip" style="background:rgba(245,158,11,0.22); color:#fde68a; border:1px solid rgba(245,158,11,0.45);">⏸️ Hududdan chiqdi (Pauza)</span>`
+            : `<span class="status-chip chip-working">🟢 Ishda (${recToday.checkInStr})</span>`;
           todayDetail = `Bugun: <b>${formatDurationHMS(liveSec)}</b> (${formatMoney(Math.round((liveSec / 3600) * w.hourlyRate))})`;
         } else if (recToday && recToday.checkInTs && recToday.checkOutTs) {
           statusChip = `<span class="status-chip chip-done">✅ Tugatdi (${recToday.checkInStr}–${recToday.checkOutStr})</span>`;
@@ -2757,7 +2913,7 @@
           wSec += r.checkOutTs
             ? r.workedSeconds
             : r.date === todayISO
-              ? Math.max(0, Math.floor((now.getTime() - r.checkInTs) / 1000))
+              ? getEffectiveWorkedSeconds(r, now.getTime())
               : r.workedSeconds;
         });
         const wEarned = Math.round((wSec / 3600) * w.hourlyRate);
@@ -3041,7 +3197,7 @@
           wSec += r.checkOutTs
             ? r.workedSeconds
             : r.date === todayISO
-              ? Math.max(0, Math.floor((now.getTime() - r.checkInTs) / 1000))
+              ? getEffectiveWorkedSeconds(r, now.getTime())
               : r.workedSeconds;
         });
         const wEarned = Math.round((wSec / 3600) * w.hourlyRate);
