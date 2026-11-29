@@ -1207,16 +1207,23 @@
       }
     }
 
+    function buildPersonalWorkerUrl(worker) {
+      const wp = getSavedWorkplace();
+      const payload = {
+        id: worker.id,
+        login: worker.login,
+        password: worker.password,
+        fullName: worker.fullName,
+        hourlyRate: worker.hourlyRate,
+        wp: wp ? { lat: wp.lat, lng: wp.lng, radius: wp.radius || WORKPLACE_RADIUS_METERS, title: wp.title || "Joriy zakaz joyi" } : null
+      };
+      const encodedPayload = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      return `${APP_PUBLIC_URL}?w=${encodeURIComponent(encodedPayload)}`;
+    }
+
     function buildAppInviteMessage(worker) {
       if (worker) {
-        const encodedPayload = btoa(unescape(encodeURIComponent(JSON.stringify({
-          id: worker.id,
-          login: worker.login,
-          password: worker.password,
-          fullName: worker.fullName,
-          hourlyRate: worker.hourlyRate
-        }))));
-        const directWorkerLink = `${APP_PUBLIC_URL}?w=${encodeURIComponent(encodedPayload)}`;
+        const directWorkerLink = buildPersonalWorkerUrl(worker);
         return (
           `👋 Salom, ${worker.fullName}!\n` +
           `«SamRaf Davomat» ish vaqti va oylik hisob-kitob ilovasiga kiring:\n\n` +
@@ -1240,15 +1247,7 @@
     function shareAppToWorker(workerId) {
       const worker = workerId ? getWorkersList().find((w) => w.id === workerId) : null;
       const shareText = buildAppInviteMessage(worker);
-      const targetUrl = worker
-        ? `${APP_PUBLIC_URL}?w=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({
-            id: worker.id,
-            login: worker.login,
-            password: worker.password,
-            fullName: worker.fullName,
-            hourlyRate: worker.hourlyRate
-          })))))}`
-        : APP_PUBLIC_URL;
+      const targetUrl = worker ? buildPersonalWorkerUrl(worker) : APP_PUBLIC_URL;
 
       if (navigator.share) {
         navigator.share({
@@ -1884,15 +1883,25 @@
         const decoded = JSON.parse(decodeURIComponent(escape(atob(wParam))));
         if (!decoded || !decoded.login || !decoded.password) return;
 
+        if (decoded.wp && typeof decoded.wp.lat === "number" && typeof decoded.wp.lng === "number") {
+          localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify({
+            lat: decoded.wp.lat,
+            lng: decoded.wp.lng,
+            radius: decoded.wp.radius || WORKPLACE_RADIUS_METERS,
+            title: decoded.wp.title || "Joriy zakaz joyi"
+          }));
+        }
+
+        const cleanLogin = String(decoded.login).trim().toLowerCase().replace(/\s+/g, "");
         const workers = getWorkersList();
-        const existingIdx = workers.findIndex((w) => w.login.toLowerCase() === String(decoded.login).toLowerCase());
+        const existingIdx = workers.findIndex((w) => String(w.login || "").trim().toLowerCase().replace(/\s+/g, "") === cleanLogin);
         if (existingIdx === -1) {
           workers.push({
             id: decoded.id || `worker_${Date.now()}`,
-            login: String(decoded.login).trim().toLowerCase(),
+            login: cleanLogin,
             password: String(decoded.password).trim(),
             personalPasswordSet: false,
-            fullName: decoded.fullName || decoded.login,
+            fullName: decoded.fullName || cleanLogin,
             hourlyRate: Number(decoded.hourlyRate) || 20000
           });
           saveWorkersList(workers);
@@ -1900,8 +1909,8 @@
 
         const loginInput = document.getElementById("loginInput");
         const passInput = document.getElementById("passwordInput");
-        if (loginInput && !loginInput.value) loginInput.value = decoded.login;
-        if (passInput && !passInput.value) passInput.value = decoded.password;
+        if (loginInput && !loginInput.value) loginInput.value = cleanLogin;
+        if (passInput && !passInput.value) passInput.value = String(decoded.password).trim();
       } catch (e) {}
     }
 
@@ -2942,7 +2951,7 @@
     function handleAdminCreateWorker(event) {
       event.preventDefault();
       const fullName = document.getElementById("newWorkerName").value.trim();
-      const login = document.getElementById("newWorkerLogin").value.trim().toLowerCase();
+      const login = document.getElementById("newWorkerLogin").value.trim().toLowerCase().replace(/\s+/g, "");
       const password = document.getElementById("newWorkerPass").value.trim();
       const hourlyRate = Number(document.getElementById("newWorkerRate").value);
 
@@ -2952,7 +2961,7 @@
       }
 
       const workers = getWorkersList();
-      if (login === ADMIN_CREDENTIALS.login || workers.some((w) => w.login.toLowerCase() === login)) {
+      if (login === ADMIN_CREDENTIALS.login || workers.some((w) => String(w.login || "").trim().toLowerCase().replace(/\s+/g, "") === login)) {
         showToast("❌ Bu login band! Boshqa login yozing.");
         return;
       }
@@ -2973,7 +2982,7 @@
       document.getElementById("newWorkerLogin").value = "";
       document.getElementById("newWorkerPass").value = "";
       renderAdminDashboard();
-      showToast(`✅ ${fullName} ro‘yxatga qo‘shildi va «Ishchilar & Oylik» bo‘limiga chiqdi!`);
+      showToast(`✅ ${fullName} ro‘yxatga qo‘shildi! Endi yonidagi «📤 Yuborish» tugmasi orqali unga havola yuboring.`);
     }
 
     function handleResetWorkerPersonalPass(workerId) {
