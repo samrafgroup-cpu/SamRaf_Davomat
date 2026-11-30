@@ -1,4 +1,4 @@
-const CACHE_NAME = "samraf-davomat-v33";
+const CACHE_NAME = "samraf-davomat-v35";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
