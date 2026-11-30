@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -21,7 +22,7 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    window.__cloudSync = { enabled: false, ready: false };
+    window.__cloudSync = { enabled: false, ready: false, initialLoaded: false };
 
     (async function initCloudSync() {
       try {
@@ -63,6 +64,7 @@
         window.__cloudSync = {
           enabled: true,
           ready: true,
+          initialLoaded: false,
           saveWorker: (w) => setDoc(doc(workersCol, w.id), w),
           deleteWorker: (id) => deleteDoc(doc(workersCol, id)),
           saveRecord: (key, rec) => setDoc(doc(recordsCol, key), rec),
@@ -104,6 +106,7 @@
         onSnapshot(workersCol, (snap) => {
           const list = [];
           snap.forEach((d) => list.push(d.data()));
+          window.__cloudSync.initialLoaded = true;
           if (typeof window.__onCloudWorkersUpdate === "function") {
             window.__onCloudWorkersUpdate(list, snap.metadata ? snap.metadata.fromCache : false);
           }
@@ -1028,7 +1031,7 @@
       <div class="login-hero">
         <div class="brand-badge" style="margin: 0 auto; width: 54px; height: 54px; font-size: 26px;">⏱️</div>
         <h1>SamRaf Davomat</h1>
-        <p>Ish vaqti, avans va oylik hisob-kitob tizimi</p>
+        <p>Avval rahbar bergan login va parolni kiriting, so‘ng 4 raqamli PIN-kod o‘rnatasiz</p>
       </div>
 
       <div id="loginErrorBox" class="error-banner hidden"></div>
@@ -1036,13 +1039,13 @@
       <form onsubmit="handleLoginSubmit(event)">
         <div class="form-group">
           <label class="form-label" for="loginInput">Login</label>
-          <input id="loginInput" class="form-input" type="text" placeholder="Loginingizni kiriting" autocomplete="username" required />
+          <input id="loginInput" class="form-input" type="text" placeholder="Loginingizni kiriting" autocomplete="username" autocapitalize="none" autocorrect="off" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="passwordInput">Parol yoki 4 xonali PIN-kod</label>
-          <input id="passwordInput" class="form-input" type="password" placeholder="Parol yoki 4 ta raqamli PIN" autocomplete="current-password" required />
+          <label class="form-label" for="passwordInput">Parol (yoki PIN-kod)</label>
+          <input id="passwordInput" class="form-input" type="password" placeholder="Rahbar bergan parolni kiriting" autocomplete="current-password" required />
         </div>
-        <button type="submit" class="primary-btn">🔐 Tizimga kirish</button>
+        <button id="loginSubmitBtn" type="submit" class="primary-btn">🔐 Tizimga kirish</button>
       </form>
 
       <div id="savedWorkerPinSwitchBox" class="hidden" style="margin-top: 10px;">
@@ -1462,7 +1465,7 @@
         <div style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px; padding: 13px 14px; margin-bottom: 16px;">
           <div style="font-size: 14.5px; font-weight: 800; color: #7dd3fc;">📲 Ilovani ishchilar telefoniga yuborish (Faqat Rahbar uchun)</div>
           <div style="font-size: 12px; color: #cbd5e1; margin-top: 4px; line-height: 1.45;">
-            Ishchilarga tayyor ilova havolasini yuboring — ular kirgach Click/Payme kabi 4 xonali PIN-kod o‘rnatib oladi:
+            Ishchilarga tayyor ilova havolasini yuboring — ular avval siz bergan login-parolni kiritadi, so‘ng Click/Payme kabi 4 xonali PIN-kod o‘rnatib oladi:
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
             <button type="button" onclick="shareAppToWorker()" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; border-radius: 12px; padding: 10px 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
@@ -1490,7 +1493,7 @@
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
             <div class="form-group">
               <label class="form-label">Login</label>
-              <input id="newWorkerLogin" class="form-input" type="text" placeholder="Masalan: sardor101" required />
+              <input id="newWorkerLogin" class="form-input" type="text" placeholder="Masalan: sardor101" autocapitalize="none" required />
             </div>
             <div class="form-group">
               <label class="form-label">Bir martalik parol</label>
@@ -1911,13 +1914,13 @@
         return (
           `👋 Salom, ${worker.fullName}!\n` +
           `«SamRaf Davomat» ish vaqti va oylik hisob-kitob ilovasiga kiring:\n\n` +
-          `🔗 Shaxsiy kirish havolangiz (bir bosishda ochiladi):\n${directWorkerLink}\n\n` +
+          `🔗 Shaxsiy kirish havolangiz:\n${directWorkerLink}\n\n` +
           `👤 Login: ${worker.login}\n` +
-          `🔑 Bir martalik parol: ${worker.password}\n\n` +
+          `🔑 Parol: ${worker.password}\n\n` +
           `📲 Telefonga ilova qilib o‘rnatish:\n` +
           `• Android (Chrome): Havolani Chrome'da oching → «📲 Ilovani o‘rnatish».\n` +
           `• iPhone (Safari): Havolani Safari'da oching → Ulashish (⬆️) → «На экран „Домой“».\n` +
-          `🔢 Kirgach o‘zingiz uchun 4 raqamli PIN-kod yarating (Click / Payme kabi) va eslab qoling!`
+          `🔢 Avval shu login va parol bilan kiring, keyin o‘zingiz uchun 4 raqamli PIN-kod o‘rnating!`
         );
       }
       return (
@@ -2575,9 +2578,4 @@
         } else {
           adminPreview.classList.add("hidden");
           adminClearBtn.classList.add("hidden");
-        }
-      }
-
-      const workerBox = document.getElementById("workerBossAnnouncementBox");
-      const workerTextEl = document.getElementById("workerAnnouncementText");
-      const workerTimeEl = document.getElementById("
+    
