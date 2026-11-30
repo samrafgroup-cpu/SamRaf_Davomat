@@ -169,17 +169,17 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#090d16"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#g1)"/><rect x="116" y="176" width="84" height="13" rx="6.5" fill="#34d399"/><text x="256" y="282" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="104" letter-spacing="-3" text-anchor="middle" fill="#ffffff">SamRaf</text><g transform="translate(256, 334)"><text x="-112" y="11" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="32" letter-spacing="4" text-anchor="middle" fill="#6ee7b7">DA</text><path d="M-76 -6 L-67 8 L-54 -13" fill="none" stroke="#34d399" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-31, 0)"><circle cx="0" cy="0" r="12.5" fill="none" stroke="#6ee7b7" stroke-width="3.4"/><path d="M0 -6.5 V0 L4.5 3" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g><text x="12" y="11" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="32" letter-spacing="2" text-anchor="middle" fill="#6ee7b7">M</text><g transform="translate(50, -1)"><path d="M0 -13 C-7.5 -13 -13 -7.5 -13 0 C-13 9 0 18 0 18 C0 18 13 9 13 0 C13 -7.5 7.5 -13 0 -13 Z" fill="#34d399"/><circle cx="0" cy="-1" r="4.5" fill="#064e3b"/></g><text x="86" y="11" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="32" letter-spacing="2" text-anchor="middle" fill="#6ee7b7">T</text></g></svg>
         </div>
         <h1 style="font-size:20px; font-weight:800; color:#fff;">SamRaf Davomat</h1>
-        <p style="font-size:12px; color:#94a3b8; margin-top:3px;">Tizimga kirish uchun login va parolni kiriting</p>
+        <p style="font-size:12px; color:#94a3b8; margin-top:3px;">Boshliq bergan login va parolni kiriting</p>
       </div>
 
       <form id="loginForm" onsubmit="handleLoginSubmit(event)">
         <div class="input-group">
           <label class="input-label">Login</label>
-          <input type="text" id="loginInput" class="text-input" placeholder="Masalan: hikmatillo" autocomplete="username" required />
+          <input type="text" id="loginInput" class="text-input" placeholder="Boshliq bergan loginni kiriting" autocomplete="username" autocapitalize="none" required />
         </div>
         <div class="input-group">
           <label class="input-label">Parol</label>
-          <input type="password" id="passwordInput" class="text-input" placeholder="••••••" autocomplete="current-password" required />
+          <input type="password" id="passwordInput" class="text-input" placeholder="Boshliq bergan parolni kiriting" autocomplete="current-password" required />
         </div>
         <button type="submit" class="btn-primary">🔐 Tizimga kirish</button>
       </form>
@@ -602,7 +602,7 @@
     const WORKPLACE_RADIUS_METERS = 250;
 
     const DEFAULT_WORKERS = [
-      { id: "w_hikmatillo", fullName: "Hikmatillo", phone: "+998 90 123 45 67", login: "hikmatillo", password: "123", hourlyRate: 25000, overtimeHourlyRate: 30000, personalPin: "", restDays: [0], assignedObjectId: "" },
+      { id: "w_jasur", fullName: "Jasur", phone: "+998 90 123 45 67", login: "jasur", password: "123", hourlyRate: 25000, overtimeHourlyRate: 30000, personalPin: "", restDays: [0], assignedObjectId: "" },
       { id: "w_sardor", fullName: "Sardor", phone: "+998 91 234 56 78", login: "sardor", password: "123", hourlyRate: 22000, overtimeHourlyRate: 27000, personalPin: "", restDays: [0], assignedObjectId: "" }
     ];
 
@@ -688,7 +688,18 @@
         const raw = localStorage.getItem(STORAGE_WORKERS_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            let changed = false;
+            const migrated = parsed.map((w) => {
+              if (w && (w.id === "w_hikmatillo" || String(w.login || "").toLowerCase() === "hikmatillo")) {
+                changed = true;
+                return { ...w, id: "w_jasur", fullName: "Jasur", login: "jasur", password: w.password || "123" };
+              }
+              return w;
+            });
+            if (changed) saveWorkersList(migrated);
+            return migrated;
+          }
         }
       } catch (e) {}
       localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(DEFAULT_WORKERS));
@@ -884,19 +895,22 @@
     /* LOGIN, PIN VA CHIQISH */
     function handleLoginSubmit(event) {
       event.preventDefault();
-      const login = document.getElementById("loginInput").value.trim().toLowerCase();
-      const pass = document.getElementById("passwordInput").value.trim();
+      const login = String(document.getElementById("loginInput").value || "").trim().toLowerCase();
+      const pass = String(document.getElementById("passwordInput").value || "").trim();
 
-      if (login === ADMIN_CREDENTIALS.login && pass === ADMIN_CREDENTIALS.password) {
+      if (login === ADMIN_CREDENTIALS.login.toLowerCase() && pass === String(ADMIN_CREDENTIALS.password)) {
         currentUser = { ...ADMIN_CREDENTIALS };
         localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
         enterAdminApp();
         return;
       }
 
-      const worker = getWorkersList().find((w) => w.login.toLowerCase() === login && w.password === pass);
+      const workers = getWorkersList();
+      const worker = workers.find(
+        (w) => String(w.login || "").trim().toLowerCase() === login && String(w.password || "").trim() === pass
+      );
       if (!worker) {
-        showToast("❌ Login yoki parol noto‘g‘ri!");
+        showToast("❌ Login yoki parol noto‘g‘ri! (admin / 123 yoki jasur / 123)");
         return;
       }
 
@@ -1545,6 +1559,99 @@
       list[idx].quantity = Math.max(1, Number(list[idx].quantity || 1) + delta);
       saveToolsInventoryList(list);
       renderAdminDashboard();
+    }
+
+    function handleDeleteToolItem(toolId) {
+      saveToolsInventoryList(loadToolsInventoryList().filter((t) => t.id !== toolId));
+      renderAdminDashboard();
+      showToast("🗑️ Asbob ro‘yxatdan o‘chirildi.");
+    }
+
+    function handleAddExpense(sourceRole) {
+      const isWorker = sourceRole === "worker";
+      const category = document.getElementById(isWorker ? "workerExpCategorySelect" : "adminExpCategorySelect").value;
+      const titleInput = document.getElementById(isWorker ? "workerExpTitleInput" : "adminExpTitleInput");
+      const amountInput = document.getElementById(isWorker ? "workerExpAmountInput" : "adminExpAmountInput");
+      const title = titleInput.value.trim();
+      const amount = Number(amountInput.value || 0);
+      if (!title || amount <= 0) {
+        showToast("⚠️ Xarajat nomi va summasini kiriting!");
+        return;
+      }
+      const dateISO = getLocalDateISO(getCurrentNow());
+      const list = loadExpensesList();
+      list.unshift({
+        id: `exp_${Date.now()}`,
+        workerId: currentUser ? currentUser.id : "admin",
+        workerName: currentUser ? currentUser.fullName : "Boshqaruvchi",
+        monthKey: getMonthKey(dateISO),
+        date: dateISO,
+        category,
+        title,
+        amount
+      });
+      saveExpensesList(list);
+      titleInput.value = "";
+      amountInput.value = "";
+      if (isWorker) renderWorkerExpenses();
+      else renderAdminDashboard();
+      showToast(`🧾 Xarajat saqlandi (${formatMoney(amount)})!`);
+      sendTelegramNotification(
+        `🧾 <b>YANGI XARAJAT</b>\n` +
+        `👤 <b>Kim:</b> ${currentUser ? currentUser.fullName : "Boshqaruvchi"}\n` +
+        `📂 <b>Turi:</b> ${category} — ${title}\n` +
+        `💵 <b>Summa:</b> ${formatMoney(amount)}`
+      );
+    }
+
+    function handleDeleteExpense(expId) {
+      saveExpensesList(loadExpensesList().filter((e) => e.id !== expId));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+      else renderWorkerExpenses();
+      showToast("🗑️ Xarajat o‘chirildi.");
+    }
+
+    function renderWorkerExpenses() {
+      if (!currentUser) return;
+      const container = document.getElementById("workerExpensesListContainer");
+      if (!container) return;
+      const myExps = loadExpensesList().filter((e) => e.workerId === currentUser.id);
+      container.innerHTML = myExps.length
+        ? myExps.map((e) => `
+            <div class="advance-item">
+              <div><b>${e.title}</b> [${e.category}]<br/><span style="font-size:11px; color:#94a3b8;">${e.date}</span></div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <b style="color:#38bdf8;">${formatMoney(e.amount)}</b>
+                <button type="button" onclick="handleDeleteExpense('${e.id}')" style="background:none; border:none; color:#f87171; cursor:pointer;">🗑️</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div style="text-align:center; color:#94a3b8; font-size:12px;">Hali xarajatlar yozilmagan</div>`;
+    }
+
+    function handleAddClientPayment() {
+      const amountInput = document.getElementById("clientPaymentAmountInput");
+      const noteInput = document.getElementById("clientPaymentNoteInput");
+      const amount = Number(amountInput.value || 0);
+      const note = noteInput.value.trim() || "Mijoz to‘lovi";
+      if (amount <= 0) {
+        showToast("⚠️ Summani kiriting!");
+        return;
+      }
+      const dateISO = getLocalDateISO(getCurrentNow());
+      const list = loadClientPaymentsList();
+      list.unshift({ id: `cp_${Date.now()}`, date: dateISO, amount, note });
+      saveClientPaymentsList(list);
+      amountInput.value = "";
+      noteInput.value = "";
+      renderAdminDashboard();
+      showToast(`💵 Mijoz to‘lovi qo‘shildi (+${formatMoney(amount)})!`);
+    }
+
+    function handleDeleteClientPayment(payId) {
+      saveClientPaymentsList(loadClientPaymentsList().filter((p) => p.id !== payId));
+      renderAdminDashboard();
+      showToast("🗑️ To‘lov o‘chirildi.");
     }
 
     function handleCreateNewWorker() {
