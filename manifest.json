@@ -4,8 +4,8 @@
 "start_url": "./",
 "scope": "./",
 "display": "standalone",
-"background_color": "#0f172a",
-"theme_color": "#059669",
+"background_color": "#090d16",
+"theme_color": "#090d16",
 "icons": [
 {
 "src": "https://placehold.co/192x192/059669/ffffff.png?text=SR",
