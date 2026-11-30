@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -50,14 +51,15 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+        try {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (authErr) {
+          console.warn("Auth ixtiyoriy xatosi (to'g'ridan-to'g'ri Firestore ulanmoqda):", authErr && authErr.code);
         }
-
-        const user = auth.currentUser;
-        if (!user) return;
 
         const workersCol = collection(db, "artifacts", appId, "public", "data", "samraf_workers");
         const recordsCol = collection(db, "artifacts", appId, "public", "data", "samraf_records");
@@ -87,6 +89,10 @@
         };
 
         setCloudStatusText("🟢 Bulutli baza (Firebase) ulandi", true);
+
+        if (typeof window.__onCloudReadyPushLocal === "function") {
+          window.__onCloudReadyPushLocal();
+        }
 
         onSnapshot(settingsDoc, (snap) => {
           if (snap.exists()) {
@@ -165,7 +171,7 @@
         }, (err) => console.warn("Payouts sync xatosi:", err));
       } catch (e) {
         window.__cloudSync.error = e && e.message ? e.message : "init-error";
-        setCloudStatusText("⚠️ Bulutga ulanib bo‘lmadi (internet/Firebase)", false);
+        setCloudStatusText(`⚠️ Bulut xatosi: ${window.__cloudSync.error}`, false);
         console.warn("Bulutli sinxronizatsiya ulanmadi:", e);
       }
     })();
@@ -2116,10 +2122,7 @@
     let cloudExpensesCache = null;
     let cloudPayoutsCache = null;
 
-    function getWorkersList() {
-      if (Array.isArray(cloudWorkersCache)) {
-        return cloudWorkersCache;
-      }
+    function getLocalSavedWorkersOnly() {
       try {
         const raw = localStorage.getItem(STORAGE_WORKERS_KEY);
         if (raw) {
@@ -2127,6 +2130,15 @@
           if (Array.isArray(parsed)) return parsed;
         }
       } catch (e) {}
+      return [];
+    }
+
+    function getWorkersList() {
+      if (Array.isArray(cloudWorkersCache)) {
+        return cloudWorkersCache;
+      }
+      const localList = getLocalSavedWorkersOnly();
+      if (localList.length > 0) return localList;
       localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(DEFAULT_WORKERS_DIRECTORY));
       return [...DEFAULT_WORKERS_DIRECTORY];
     }
@@ -2253,11 +2265,26 @@
       }
     }
 
+    window.__onCloudReadyPushLocal = () => {
+      if (currentUser && currentUser.role === "admin") {
+        const localW = getLocalSavedWorkersOnly();
+        localW.forEach((w) => syncWorkerToCloud(w));
+      }
+    };
+
     window.__onCloudWorkersUpdate = (list, isFromCache) => {
       const incoming = Array.isArray(list) ? list : [];
 
       if (incoming.length === 0 && isFromCache) {
         return;
+      }
+
+      if (incoming.length === 0 && currentUser && currentUser.role === "admin") {
+        const localW = getLocalSavedWorkersOnly();
+        if (localW.length > 0) {
+          localW.forEach((w) => syncWorkerToCloud(w));
+          return;
+        }
       }
 
       if (currentUser && currentUser.role === "worker") {
@@ -2555,24 +2582,4 @@
         createdAt: `${getLocalDateISO(now)} ${getLocalTimeHM(now)}`
       };
 
-      localStorage.setItem(STORAGE_ANNOUNCEMENT_KEY, JSON.stringify(annObj));
-      if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveAnnouncement) {
-        window.__cloudSync.saveAnnouncement(annObj).catch(() => {});
-      }
-
-      if (inputEl) inputEl.value = "";
-      renderBossAnnouncementUI();
-      showToast("📢 E’lon barcha ishchilar telefoniga yuborildi!");
-
-      sendTelegramNotification(
-        `🚨 <b>RAHBARDAN BARCHA ISHCHILARGA E’LON / BUYRUQ</b>\n` +
-        `📢 <b>Xabar:</b> ${text}\n` +
-        `🕒 <b>Vaqt:</b> ${annObj.createdAt}`
-      );
-    }
-
-    function handleClearBossAnnouncement() {
-      if (!isBossAuthorized()) return;
-      const clearedObj = { id: "", text: "", active: false, createdAt: "" };
-      localStorage.setItem(STORAGE_ANNOUNCEMENT_KEY, JSON.stringify(clearedObj));
-      if (window.__cloudSync && window.__cloudSync.enabled &
+      localStorage.setI
