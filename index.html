@@ -691,14 +691,17 @@
           if (Array.isArray(parsed) && parsed.length > 0) {
             let changed = false;
             const migrated = parsed.map((w) => {
-              if (w && (w.id === "w_hikmatillo" || String(w.login || "").toLowerCase() === "hikmatillo")) {
+              if (!w || typeof w !== "object") return null;
+              if (w.id === "w_hikmatillo" || String(w.login || "").toLowerCase() === "hikmatillo") {
                 changed = true;
                 return { ...w, id: "w_jasur", fullName: "Jasur", login: "jasur", password: w.password || "123" };
               }
-              return w;
-            });
-            if (changed) saveWorkersList(migrated);
-            return migrated;
+              return { ...w, login: String(w.login || "").trim(), password: String(w.password || "123").trim() };
+            }).filter(Boolean);
+            if (migrated.length > 0) {
+              if (changed) saveWorkersList(migrated);
+              return migrated;
+            }
           }
         }
       } catch (e) {}
@@ -894,9 +897,16 @@
 
     /* LOGIN, PIN VA CHIQISH */
     function handleLoginSubmit(event) {
-      event.preventDefault();
-      const login = String(document.getElementById("loginInput").value || "").trim().toLowerCase();
-      const pass = String(document.getElementById("passwordInput").value || "").trim();
+      if (event) event.preventDefault();
+      const loginEl = document.getElementById("loginInput");
+      const passEl = document.getElementById("passwordInput");
+      const login = String(loginEl ? loginEl.value : "").trim().toLowerCase();
+      const pass = String(passEl ? passEl.value : "").trim();
+
+      if (!login || !pass) {
+        showToast("⚠️ Login va parolni kiriting!");
+        return;
+      }
 
       if (login === ADMIN_CREDENTIALS.login.toLowerCase() && pass === String(ADMIN_CREDENTIALS.password)) {
         currentUser = { ...ADMIN_CREDENTIALS };
@@ -905,12 +915,24 @@
         return;
       }
 
-      const workers = getWorkersList();
-      const worker = workers.find(
+      let workers = getWorkersList();
+      let worker = workers.find(
         (w) => String(w.login || "").trim().toLowerCase() === login && String(w.password || "").trim() === pass
       );
+
       if (!worker) {
-        showToast("❌ Login yoki parol noto‘g‘ri! (admin / 123 yoki jasur / 123)");
+        const defMatch = DEFAULT_WORKERS.find(
+          (w) => w.login.toLowerCase() === login && String(w.password) === pass
+        );
+        if (defMatch) {
+          workers.push({ ...defMatch });
+          saveWorkersList(workers);
+          worker = defMatch;
+        }
+      }
+
+      if (!worker) {
+        showToast("❌ Login yoki parol noto‘g‘ri!");
         return;
       }
 
