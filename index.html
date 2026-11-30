@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -21,7 +22,14 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    window.__cloudSync = { enabled: false, ready: false, initialLoaded: false };
+    window.__cloudSync = { enabled: false, ready: false, initialLoaded: false, error: "" };
+
+    function setCloudStatusText(msg, isOk) {
+      const el = document.getElementById("loginCloudStatusLabel");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isOk ? "#6ee7b7" : "#fca5a5";
+    }
 
     (async function initCloudSync() {
       try {
@@ -64,6 +72,7 @@
           enabled: true,
           ready: true,
           initialLoaded: false,
+          error: "",
           saveWorker: (w) => setDoc(doc(workersCol, w.id), w),
           deleteWorker: (id) => deleteDoc(doc(workersCol, id)),
           saveRecord: (key, rec) => setDoc(doc(recordsCol, key), rec),
@@ -77,6 +86,8 @@
           saveWorkplace: (wp) => setDoc(settingsDoc, wp),
           saveAnnouncement: (ann) => setDoc(announcementDoc, ann)
         };
+
+        setCloudStatusText("🟢 Bulutli baza (Firebase) ulandi", true);
 
         onSnapshot(settingsDoc, (snap) => {
           if (snap.exists()) {
@@ -106,10 +117,15 @@
           const list = [];
           snap.forEach((d) => list.push(d.data()));
           window.__cloudSync.initialLoaded = true;
+          setCloudStatusText(`🟢 Bulut ulangan (${list.length} ta ishchi topildi)`, true);
           if (typeof window.__onCloudWorkersUpdate === "function") {
             window.__onCloudWorkersUpdate(list, snap.metadata ? snap.metadata.fromCache : false);
           }
-        }, (err) => console.warn("Workers sync xatosi:", err));
+        }, (err) => {
+          window.__cloudSync.error = err && err.code ? err.code : "permission-denied";
+          setCloudStatusText("⚠️ Firebase bazaga ruxsat yo‘q (Rules tekshiring)!", false);
+          console.warn("Workers sync xatosi:", err);
+        });
 
         onSnapshot(recordsCol, (snap) => {
           const map = {};
@@ -149,6 +165,8 @@
           }
         }, (err) => console.warn("Payouts sync xatosi:", err));
       } catch (e) {
+        window.__cloudSync.error = e && e.message ? e.message : "init-error";
+        setCloudStatusText("⚠️ Bulutga ulanib bo‘lmadi (internet/Firebase)", false);
         console.warn("Bulutli sinxronizatsiya ulanmadi:", e);
       }
     })();
@@ -409,6 +427,7 @@
       padding: 10px 12px;
       font-size: 12.5px;
       margin-bottom: 12px;
+      line-height: 1.4;
     }
 
     .boss-announcement-banner {
@@ -1031,6 +1050,7 @@
         <div class="brand-badge" style="margin: 0 auto; width: 54px; height: 54px; font-size: 26px;">⏱️</div>
         <h1>SamRaf Davomat</h1>
         <p>Avval rahbar bergan login va parolni kiriting, so‘ng 4 raqamli PIN-kod o‘rnatasiz</p>
+        <div id="loginCloudStatusLabel" style="font-size: 11px; color: #94a3b8; margin-top: 6px;">⏳ Bulutli bazaga ulanmoqda...</div>
       </div>
 
       <div id="loginErrorBox" class="error-banner hidden"></div>
@@ -1580,7 +1600,6 @@
     let deferredInstallPrompt = null;
     let openedViaPersonalInvite = false;
 
-    // Click/Payme 4-xonali PIN-kod holatlari
     let pinSetupStep = 1;
     let pinSetupFirstBuffer = "";
     let pinSetupCurrentBuffer = "";
@@ -2557,24 +2576,4 @@
       if (!isBossAuthorized()) return;
       const clearedObj = { id: "", text: "", active: false, createdAt: "" };
       localStorage.setItem(STORAGE_ANNOUNCEMENT_KEY, JSON.stringify(clearedObj));
-      if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveAnnouncement) {
-        window.__cloudSync.saveAnnouncement(clearedObj).catch(() => {});
-      }
-      renderBossAnnouncementUI();
-      showToast("🗑️ E’lon olib tashlandi.");
-    }
-
-    function renderBossAnnouncementUI(speakIfNewForWorker = false) {
-      const ann = getSavedBossAnnouncement();
-
-      const adminPreview = document.getElementById("adminCurrentAnnouncementPreview");
-      const adminClearBtn = document.getElementById("adminClearAnnouncementBtn");
-      if (adminPreview && adminClearBtn) {
-        if (ann && ann.active && ann.text) {
-          adminPreview.classList.remove("hidden");
-          adminClearBtn.classList.remove("hidden");
-          adminPreview.innerHTML = `📢 <b>Faol e’lon (${ann.createdAt}):</b> ${ann.text}`;
-        } else {
-          adminPreview.classList.add("hidden");
-          adminClearBtn.classList.add("hidden");
-    
+      if (window.__cloudSync && window.__cloudSync.enabled &
