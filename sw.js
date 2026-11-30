@@ -1,4 +1,3 @@
-```javascript
 const CACHE_NAME = "samraf-davomat-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
