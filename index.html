@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -57,7 +58,7 @@
             await signInAnonymously(auth);
           }
         } catch (authErr) {
-          console.warn("Auth ixtiyoriy xatosi (to'g'ridan-to'g'ri Firestore ulanmoqda):", authErr && authErr.code);
+          console.warn("Auth ixtiyoriy xatosi:", authErr && authErr.code);
         }
 
         const workersCol = collection(db, "artifacts", appId, "public", "data", "samraf_workers");
@@ -2581,4 +2582,4 @@
         createdAt: `${getLocalDateISO(now)} ${getLocalTimeHM(now)}`
       };
 
-      localStorage.setI
+      localStorage.setItem(STORAGE_ANNOUNCEMENT_KEY, JSON.string
