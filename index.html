@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -105,7 +106,7 @@
           const list = [];
           snap.forEach((d) => list.push(d.data()));
           if (typeof window.__onCloudWorkersUpdate === "function") {
-            window.__onCloudWorkersUpdate(list);
+            window.__onCloudWorkersUpdate(list, snap.metadata ? snap.metadata.fromCache : false);
           }
         }, (err) => console.warn("Workers sync xatosi:", err));
 
@@ -284,7 +285,6 @@
       margin-top: 4px;
     }
 
-    /* CLICK / PAYME PIN-PAD STYLES */
     .pin-dots-row {
       display: flex;
       justify-content: center;
@@ -2234,11 +2234,21 @@
       }
     }
 
-    window.__onCloudWorkersUpdate = (list) => {
+    window.__onCloudWorkersUpdate = (list, isFromCache) => {
       const incoming = Array.isArray(list) ? list : [];
-      if (currentUser && currentUser.role === "worker" && currentUser.personalPasswordSet) {
+
+      if (incoming.length === 0 && isFromCache) {
+        return;
+      }
+
+      if (currentUser && currentUser.role === "worker") {
         const matchIdx = incoming.findIndex((w) => w.id === currentUser.id);
-        if (matchIdx !== -1 && !incoming[matchIdx].personalPasswordSet && currentUser.pinCode) {
+        if (matchIdx === -1 && openedViaPersonalInvite && currentUser.personalPasswordSet) {
+          const restoredWorker = { ...currentUser };
+          delete restoredWorker.role;
+          incoming.push(restoredWorker);
+          syncWorkerToCloud(restoredWorker);
+        } else if (matchIdx !== -1 && currentUser.personalPasswordSet && !incoming[matchIdx].personalPasswordSet && currentUser.pinCode) {
           incoming[matchIdx] = {
             ...incoming[matchIdx],
             password: currentUser.pinCode,
@@ -2571,11 +2581,4 @@
 
       const workerBox = document.getElementById("workerBossAnnouncementBox");
       const workerTextEl = document.getElementById("workerAnnouncementText");
-      const workerTimeEl = document.getElementById("workerAnnouncementTime");
-      if (workerBox && workerTextEl) {
-        if (ann && ann.active && ann.text) {
-          workerBox.classList.remove("hidden");
-          workerTextEl.textContent = ann.text;
-          if (workerTimeEl) workerTimeEl.textContent = ann.createdAt || "";
-
-          if (speakIfNewForWorker && currentUser && currentUser.role === "worker" && ann.id) {
+      const workerTimeEl = document.getElementById("
