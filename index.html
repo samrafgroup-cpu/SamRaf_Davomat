@@ -8,6 +8,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SamRaf Davomat" />
+  <title>SamRaf Davomat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link id="dynamicFaviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23065f46%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23090d16%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22120%22%20fill%3D%22url(%23g1)%22%2F%3E%3Crect%20x%3D%22116%22%20y%3D%22176%22%20width%3D%2284%22%20height%3D%2213%22%20rx%3D%226.5%22%20fill%3D%22%2334d399%22%2F%3E%3Ctext%20x%3D%22256%22%20y%3D%22282%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%22104%22%20letter-spacing%3D%22-3%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%3ESamRaf%3C%2Ftext%3E%3Cg%20transform%3D%22translate(256%2C%20334)%22%3E%3Ctext%20x%3D%22-112%22%20y%3D%2211%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2232%22%20letter-spacing%3D%224%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ee7b7%22%3EDA%3C%2Ftext%3E%3Cpath%20d%3D%22M-76%20-6%20L-67%208%20L-54%20-13%22%20fill%3D%22none%22%20stroke%3D%22%2334d399%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cg%20transform%3D%22translate(-31%2C%200)%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2212.5%22%20fill%3D%22none%22%20stroke%3D%22%236ee7b7%22%20stroke-width%3D%223.4%22%2F%3E%3Cpath%20d%3D%22M0%20-6.5%20V0%20L4.5%203%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2212%22%20y%3D%2211%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2232%22%20letter-spacing%3D%222%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ee7b7%22%3EM%3C%2Ftext%3E%3Cg%20transform%3D%22translate(50%2C%20-1)%22%3E%3Cpath%20d%3D%22M0%20-13%20C-7.5%20-13%20-13%20-7.5%20-13%200%20C-13%209%200%2018%200%2018%20C0%2018%2013%209%2013%200%20C13%20-7.5%207.5%20-13%200%20-13%20Z%22%20fill%3D%22%2334d399%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-1%22%20r%3D%224.5%22%20fill%3D%22%23064e3b%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2286%22%20y%3D%2211%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2232%22%20letter-spacing%3D%222%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ee7b7%22%3ET%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <link id="dynamicAppleIconLink" rel="apple-touch-icon" sizes="512x512" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23065f46%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23090d16%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22120%22%20fill%3D%22url(%23g1)%22%2F%3E%3Crect%20x%3D%22116%22%20y%3D%22176%22%20width%3D%2284%22%20height%3D%2213%22%20rx%3D%226.5%22%20fill%3D%22%2334d399%22%2F%3E%3Ctext%20x%3D%22256%22%20y%3D%22282%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%22104%22%20letter-spacing%3D%22-3%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%3ESamRaf%3C%2Ftext%3E%3Cg%20transform%3D%22translate(256%2C%20334)%22%3E%3Ctext%20x%3D%22-112%22%20y%3D%2211%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2232%22%20letter-spacing%3D%224%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ee7b7%22%3EDA%3C%2Ftext%3E%3Cpath%20d%3D%22M-76%20-6%20L-67%208%20L-54%20-13%22%20fill%3D%22none%22%20stroke%3D%22%2334d399%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cg%20transform%3D%22translate(-31%2C%200)%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2212.5%22%20fill%3D%22none%22%20stroke%3D%22%236ee7b7%22%20stroke-width%3D%223.4%22%2F%3E%3Cpath%20d%3D%22M0%20-6.5%20V0%20L4.5%203%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2212%22%20y%3D%2211%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2232%22%20letter-spacing%3D%222%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ee7b7%22%3EM%3C%2Ftext%3E%3Cg%20transform%3D%22translate(50%2C%20-1)%22%3E%3Cpath%20d%3D%22M0%20-13%20C-7.5%20-13%20-13%20-7.5%20-13%200%20C-13%209%200%2018%200%2018%20C0%2018%2013%209%2013%200%20C13%20-7.5%207.5%20-13%200%20-13%20Z%22%20fill%3D%22%2334d399%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-1%22%20r%3D%224.5%22%20fill%3D%22%23064e3b%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2286%22%20y%3D%2211%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2232%22%20letter-spacing%3D%222%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ee7b7%22%3ET%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
@@ -1180,9 +1186,17 @@
         <div class="month-header">
           <div>
             <div style="font-size: 16px; font-weight: 800;">💰 Kunlar & Pul</div>
-            <div style="font-size: 12px; color: #94a3b8;">Oylik ishlangan kunlar, avans va PIN sozlama</div>
+            <div style="font-size: 12px; color: #94a3b8;">Oylik kalendar, ishlangan kunlar, avans va PIN</div>
           </div>
           <select id="monthSelect" class="month-select" onchange="renderHistoryList()"></select>
+        </div>
+
+        <div id="workerMonthlyCalendarBox" style="background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 16px; padding: 12px; margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
+            <span style="font-size: 12.5px; font-weight: 800; color: #e2e8f0;">🗓️ Oylik davomat kalendari</span>
+            <span style="font-size: 10.5px; color: #94a3b8;">🟢 Ishladi • 🔵 Dam oldi • 🔴 Kelmadi</span>
+          </div>
+          <div id="workerCalendarGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center;"></div>
         </div>
 
         <div class="month-summary-box">
@@ -1342,6 +1356,23 @@
             <span style="color: #c7d2fe;">🏦 Zakaz byudjeti: <b id="adminActiveBudgetVal">0 so'm</b></span>
             <span style="color: #6ee7b7;">📈 Sof foyda: <b id="adminNetProfitVal">0 so'm</b></span>
           </div>
+          <div id="adminClientPaymentsSummaryRow" style="margin-top: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px;">
+            <span style="color: #6ee7b7;">💵 Mijoz bergan: <b id="adminClientPaidVal">0 so'm</b></span>
+            <span style="color: #fda4af;">⏳ Mijozdan qolgan: <b id="adminClientRemainingVal">0 so'm</b></span>
+          </div>
+        </div>
+
+        <div id="adminClientPaymentsBox" class="advance-box" style="border-color: rgba(16, 185, 129, 0.35); margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 13.5px; font-weight: 800; color: #6ee7b7;">💵 Mijoz (Zakazchi) to‘lovlari</span>
+            <span id="adminClientPaymentTargetLabel" style="font-size: 11px; color: #94a3b8;">Faol zakaz</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1.1fr auto; gap: 7px;">
+            <input id="clientPaymentAmountInput" class="mini-input" type="number" min="1000" step="10000" placeholder="Berilgan summa" />
+            <input id="clientPaymentNoteInput" class="mini-input" type="text" placeholder="Izoh (1-avans, 2-to‘lov)" />
+            <button type="button" class="mini-btn" style="background: linear-gradient(135deg, #10b981, #059669);" onclick="handleAddClientPayment()">+ Kirim</button>
+          </div>
+          <div id="adminClientPaymentsList"></div>
         </div>
 
         <div id="adminLeaderboardCard" class="hidden" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 16px; padding: 12px; margin-bottom: 14px;">
@@ -1482,75 +1513,64 @@
         <div id="adminExpensesListContainer"></div>
       </section>
 
-      <section id="adminTabWorkers" class="card hidden" style="margin-top: 14px;">
-        <div style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px; padding: 13px 14px; margin-bottom: 16px;">
-          <div style="font-size: 14.5px; font-weight: 800; color: #7dd3fc;">📲 Ilovani ishchilar telefoniga yuborish (Faqat Rahbar uchun)</div>
-          <div style="font-size: 12px; color: #cbd5e1; margin-top: 4px; line-height: 1.45;">
-            Ishchilarga tayyor ilova havolasini yuboring — ular avval siz bergan login-parolni kiritadi, so‘ng Click/Payme kabi 4 xonali PIN-kod o‘rnatib oladi:
+      <section id="adminTabTools" class="card hidden" style="margin-top: 14px;">
+        <div style="font-size: 16px; font-weight: 800; margin-bottom: 4px;">🔧 Asbob-uskunalar (Sklad) nazorati</div>
+        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Perforator, bolgarka, lazer uroven va boshqa asboblar kimda va qaysi zakazda ekanini kuzating</div>
+
+        <div class="advance-box" style="border-color: rgba(245, 158, 11, 0.38);">
+          <div style="font-size: 13.5px; font-weight: 700; color: #fde68a; margin-bottom: 8px;">➕ Yangi asbob qo‘shish</div>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <input id="newToolNameInput" class="mini-input" type="text" placeholder="Asbob nomi (masalan: Perforator Bosch, Lazer uroven)" />
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
-            <button type="button" onclick="shareAppToWorker()" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; border-radius: 12px; padding: 10px 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
-              📤 Telegram / Ulashish
-            </button>
-            <button type="button" onclick="copyAppLinkToClipboard()" style="background: rgba(15, 23, 42, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 12px; padding: 10px 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
-              📋 Havolani nusxalash
-            </button>
+          <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px;">
+            <select id="newToolWorkerSelect" class="mini-input"></select>
+            <select id="newToolObjectSelect" class="mini-input"></select>
+            <button type="button" class="mini-btn" onclick="handleAddToolItem()">+ Qo‘shish</button>
           </div>
         </div>
 
-        <div style="font-size: 16px; font-weight: 800; margin-bottom: 4px;">➕ Yangi ishchi qo‘shish</div>
-        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Ishchi ismi, telefon raqami, login, parol va soatlik stavkalarni kiriting</div>
-        <form onsubmit="handleAdminCreateWorker(event)">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div class="form-group">
-              <label class="form-label">Ishchi ismi</label>
-              <input id="newWorkerName" class="form-input" type="text" placeholder="Masalan: Sardor" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Telefon raqami</label>
-              <input id="newWorkerPhone" class="form-input" type="tel" placeholder="+998 90 123 45 67" required />
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div class="form-group">
-              <label class="form-label">Login</label>
-              <input id="newWorkerLogin" class="form-input" type="text" placeholder="Masalan: sardor101" autocapitalize="none" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Bir martalik parol</label>
-              <input id="newWorkerPass" class="form-input" type="text" placeholder="Masalan: 123456" required />
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div class="form-group">
-              <label class="form-label">Asosiy stavka (10 soatgacha)</label>
-              <input id="newWorkerRate" class="form-input" type="number" min="1000" step="500" value="20000" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">10 soatdan oshganda (so'm/soat)</label>
-              <input id="newWorkerOver10Rate" class="form-input" type="number" min="1000" step="500" placeholder="Masalan: 25000" required />
-            </div>
-          </div>
-          <button type="submit" class="primary-btn">➕ Ishchini ro‘yxatga qo‘shish</button>
-        </form>
-
-        <div style="border-top: 1px solid rgba(148, 163, 184, 0.18); padding-top: 16px; margin-top: 18px;">
-          <div style="font-size: 15px; font-weight: 800; margin-bottom: 8px;">👥 Ishchilar ro‘yxati (Grafik, dam olish kunlari va PIN)</div>
-          <div id="adminManageWorkersList"></div>
-        </div>
+        <div id="adminToolsListContainer"></div>
       </section>
 
-      <nav class="bottom-nav" style="grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px;">
-        <button id="adminNavOverviewBtn" type="button" class="nav-btn active" onclick="switchAdminTab('overview')" style="font-size: 11px; padding: 10px 4px;">
+      <section id="adminTabWorkers" class="card hidden" style="margin-top: 14px;">
+        <div style="font-size: 16px; font-weight: 800; margin-bottom: 4px;">👥 Ishchilar boshqaruvi</div>
+        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Yangi ishchi qo‘shish, stavka belgilash, obyekt va dam olish kunini sozlash</div>
+
+        <form onsubmit="handleAdminCreateWorker(event)" class="advance-box" style="border-color: rgba(16, 185, 129, 0.38);">
+          <div style="font-size: 13.5px; font-weight: 700; color: #6ee7b7; margin-bottom: 8px;">➕ Yangi ishchi qo‘shish</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px;">
+            <input id="newWorkerName" class="mini-input" type="text" placeholder="Ism-familiya" required />
+            <input id="newWorkerPhone" class="mini-input" type="tel" placeholder="Telefon (+998...)" required />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px;">
+            <input id="newWorkerLogin" class="mini-input" type="text" placeholder="Login (kichik harf)" autocapitalize="none" required />
+            <input id="newWorkerPass" class="mini-input" type="text" placeholder="Bir martalik parol" required />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px;">
+            <input id="newWorkerRate" class="mini-input" type="number" min="1000" step="1000" placeholder="Soatlik stavka (so'm)" required />
+            <input id="newWorkerOver10Rate" class="mini-input" type="number" min="1000" step="1000" placeholder="10+ soat stavka (ixtiyoriy)" />
+          </div>
+          <button type="submit" class="primary-btn" style="padding: 11px; font-size: 13.5px;">✅ Ishchini saqlash</button>
+        </form>
+
+        <div style="font-size: 13.5px; font-weight: 800; color: #cbd5e1; margin-bottom: 8px;">📋 Ro‘yxatdagi ishchilar</div>
+        <div id="adminManageWorkersList"></div>
+      </section>
+
+      <nav class="bottom-nav" style="grid-template-columns: repeat(5, 1fr); gap: 3px; padding: 5px;">
+        <button id="adminNavOverviewBtn" type="button" class="nav-btn active" onclick="switchAdminTab('overview')" style="font-size: 10.5px; padding: 10px 2px;">
           📊 Oylik
         </button>
-        <button id="adminNavAdvancesBtn" type="button" class="nav-btn" onclick="switchAdminTab('advances')" style="font-size: 11px; padding: 10px 4px;">
+        <button id="adminNavAdvancesBtn" type="button" class="nav-btn" onclick="switchAdminTab('advances')" style="font-size: 10.5px; padding: 10px 2px;">
           💸 Avans
         </button>
-        <button id="adminNavExpensesBtn" type="button" class="nav-btn" onclick="switchAdminTab('expenses')" style="font-size: 11px; padding: 10px 4px;">
+        <button id="adminNavExpensesBtn" type="button" class="nav-btn" onclick="switchAdminTab('expenses')" style="font-size: 10.5px; padding: 10px 2px;">
           🧾 Xarajat
         </button>
-        <button id="adminNavWorkersBtn" type="button" class="nav-btn" onclick="switchAdminTab('workers')" style="font-size: 11px; padding: 10px 4px;">
+        <button id="adminNavToolsBtn" type="button" class="nav-btn" onclick="switchAdminTab('tools')" style="font-size: 10.5px; padding: 10px 2px;">
+          🔧 Asbob
+        </button>
+        <button id="adminNavWorkersBtn" type="button" class="nav-btn" onclick="switchAdminTab('workers')" style="font-size: 10.5px; padding: 10px 2px;">
           👥 Ishchi
         </button>
       </nav>
@@ -1588,6 +1608,9 @@
     const STORAGE_EXPENSES_KEY = "samraf_expenses_v1";
     const STORAGE_PAYOUTS_KEY = "samraf_payouts_v1";
     const STORAGE_OBJECTS_KEY = "samraf_work_objects_v1";
+    const STORAGE_TOOLS_KEY = "samraf_tools_inventory_v1";
+    const STORAGE_CLIENT_PAYMENTS_KEY = "samraf_client_payments_v1";
+    const STORAGE_OFFLINE_QUEUE_KEY = "samraf_offline_sync_queue_v1";
     const STORAGE_ANNOUNCEMENT_KEY = "samraf_boss_announcement_v1";
     const STORAGE_SEEN_ANN_IDS_KEY = "samraf_seen_announcement_ids_v2";
     const STORAGE_WORKERS_KEY = "samraf_workers_list_v3";
@@ -2274,12 +2297,201 @@
       }
     }
 
-    function getRecordKey(workerId, dateISO) {
-      return `${workerId}__${dateISO}`;
+    function loadToolsInventoryList() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_TOOLS_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToolsInventoryList(list) {
+      localStorage.setItem(STORAGE_TOOLS_KEY, JSON.stringify(list));
+    }
+
+    function loadClientPaymentsList() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_CLIENT_PAYMENTS_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveClientPaymentsList(list) {
+      localStorage.setItem(STORAGE_CLIENT_PAYMENTS_KEY, JSON.stringify(list));
+    }
+
+    function loadOfflineQueue() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_OFFLINE_QUEUE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveOfflineQueue(list) {
+      localStorage.setItem(STORAGE_OFFLINE_QUEUE_KEY, JSON.stringify(list));
+    }
+
+    function enqueueOfflineTask(taskObj) {
+      const q = loadOfflineQueue();
+      q.push({ id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, ...taskObj });
+      saveOfflineQueue(q);
+    }
+
+    async function flushOfflineSyncQueue() {
+      if (!navigator.onLine) return;
+      const queue = loadOfflineQueue();
+      if (!queue.length) return;
+
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          if (item.type === "telegram" && item.text) {
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: CHANNEL_CHAT_ID, text: item.text, parse_mode: "HTML" })
+            });
+            if (!res.ok) remaining.push(item);
+          } else if (item.type === "record" && item.key && item.data) {
+            syncRecordToCloud(item.key, item.data);
+          } else if (item.type === "expense" && item.data) {
+            syncExpenseToCloud(item.data);
+          }
+        } catch (err) {
+          remaining.push(item);
+        }
+      }
+      saveOfflineQueue(remaining);
+      if (remaining.length === 0) {
+        showToast("🌐 Internet ulandi! Oflayn saqlangan ma’lumotlar bulut va Telegramga yuborildi.");
+      }
+    }
+
+    window.addEventListener("online", () => {
+      flushOfflineSyncQueue();
+    });
+
+    function handleAddToolItem() {
+      if (!isBossAuthorized()) return;
+      const nameInput = document.getElementById("newToolNameInput");
+      const workerSel = document.getElementById("newToolWorkerSelect");
+      const objSel = document.getElementById("newToolObjectSelect");
+      const toolName = nameInput ? nameInput.value.trim() : "";
+      if (!toolName) {
+        showToast("⚠️ Asbob nomini kiriting!");
+        return;
+      }
+
+      const workers = getWorkersList();
+      const objs = loadWorkObjectsList();
+      const wId = workerSel ? workerSel.value : "";
+      const oId = objSel ? objSel.value : "";
+      const wObj = workers.find((w) => w.id === wId);
+      const oObj = objs.find((o) => o.id === oId);
+
+      const now = getCurrentNow();
+      const list = loadToolsInventoryList();
+      list.unshift({
+        id: `tool_${Date.now()}`,
+        name: toolName,
+        holderWorkerId: wId,
+        holderName: wObj ? wObj.fullName : "Skladda (Boshqaruvchida)",
+        objectId: oId,
+        objectTitle: oObj ? oObj.title : "Asosiy sklad",
+        updatedAt: `${getLocalDateISO(now)} ${getLocalTimeHM(now)}`
+      });
+      saveToolsInventoryList(list);
+      if (nameInput) nameInput.value = "";
+      renderAdminDashboard();
+      showToast(`🔧 «${toolName}» ro‘yxatga qo‘shildi!`);
+    }
+
+    function handleReassignToolHolder(toolId, newWorkerId) {
+      if (!isBossAuthorized()) return;
+      const list = loadToolsInventoryList();
+      const idx = list.findIndex((t) => t.id === toolId);
+      if (idx === -1) return;
+      const wObj = getWorkersList().find((w) => w.id === newWorkerId);
+      const now = getCurrentNow();
+      list[idx].holderWorkerId = newWorkerId;
+      list[idx].holderName = wObj ? wObj.fullName : "Skladda (Boshqaruvchida)";
+      list[idx].updatedAt = `${getLocalDateISO(now)} ${getLocalTimeHM(now)}`;
+      saveToolsInventoryList(list);
+      renderAdminDashboard();
+      showToast(`🔄 «${list[idx].name}» mas’uli yangilandi.`);
+    }
+
+    function handleReassignToolObject(toolId, newObjectId) {
+      if (!isBossAuthorized()) return;
+      const list = loadToolsInventoryList();
+      const idx = list.findIndex((t) => t.id === toolId);
+      if (idx === -1) return;
+      const oObj = loadWorkObjectsList().find((o) => o.id === newObjectId);
+      const now = getCurrentNow();
+      list[idx].objectId = newObjectId;
+      list[idx].objectTitle = oObj ? oObj.title : "Asosiy sklad";
+      list[idx].updatedAt = `${getLocalDateISO(now)} ${getLocalTimeHM(now)}`;
+      saveToolsInventoryList(list);
+      renderAdminDashboard();
+      showToast(`🏢 «${list[idx].name}» joyi yangilandi.`);
+    }
+
+    function handleDeleteToolItem(toolId) {
+      if (!isBossAuthorized()) return;
+      saveToolsInventoryList(loadToolsInventoryList().filter((t) => t.id !== toolId));
+      renderAdminDashboard();
+      showToast("🗑️ Asbob ro‘yxatdan o‘chirildi.");
+    }
+
+    function handleAddClientPayment() {
+      if (!isBossAuthorized()) return;
+      const amountEl = document.getElementById("clientPaymentAmountInput");
+      const noteEl = document.getElementById("clientPaymentNoteInput");
+      const amount = Number(amountEl ? amountEl.value : 0);
+      const note = (noteEl && noteEl.value.trim()) || "Mijoz to‘lovi";
+      if (!amount || amount <= 0) {
+        showToast("⚠️ Mijoz bergan summani kiriting!");
+        return;
+      }
+
+      const activeWp = getSavedWorkplace();
+      const now = getCurrentNow();
+      const dateISO = getLocalDateISO(now);
+      const list = loadClientPaymentsList();
+      list.unshift({
+        id: `cpay_${Date.now()}`,
+        objectId: activeWp ? activeWp.id : "general",
+        objectTitle: activeWp ? activeWp.title : "Umumiy zakaz",
+        amount,
+        note,
+        date: dateISO
+      });
+      saveClientPaymentsList(list);
+      if (amountEl) amountEl.value = "";
+      if (noteEl) noteEl.value = "";
+      renderAdminDashboard();
+      showToast(`💵 Mijozdan ${formatMoney(amount)} kirim yozildi!`);
+    }
+
+    function handleDeleteClientPayment(payId) {
+      if (!isBossAuthorized()) return;
+      saveClientPaymentsList(loadClientPaymentsList().filter((p) => p.id !== payId));
+      renderAdminDashboard();
+      showToast("🗑️ Mijoz to‘lovi o‘chirildi.");
     }
 
     function getPayoutKey(workerId, monthKey) {
       return `${workerId}__${monthKey}`;
+    }
+
+    function getRecordKey(workerId, dateISO) {
+      return `${workerId}__${dateISO}`;
     }
 
     function getOrCreateRecord(recordsMap, workerId, dateISO) {
@@ -3603,6 +3815,11 @@
         return;
       }
 
+      if (!navigator.onLine) {
+        enqueueOfflineTask({ type: "telegram", text: messageText });
+        return;
+      }
+
       const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
       try {
         const res = await fetch(url, {
@@ -3615,11 +3832,10 @@
           })
         });
         if (!res.ok) {
-          const errData = await res.text();
-          console.error("Telegram xatosi:", errData);
+          enqueueOfflineTask({ type: "telegram", text: messageText });
         }
       } catch (err) {
-        console.error("Telegram tarmoq xatosi:", err);
+        enqueueOfflineTask({ type: "telegram", text: messageText });
       }
     }
 
@@ -4569,6 +4785,49 @@
           }).join("")
         : `<div style="font-size: 11.5px; color: #94a3b8; margin-top: 8px;">Bu oyda avans so‘rovlari yo‘q.</div>`;
 
+      const calGrid = document.getElementById("workerCalendarGrid");
+      if (calGrid) {
+        const [calY, calM] = selectedMonth.split("-").map(Number);
+        const daysInMonth = new Date(calY, calM, 0).getDate();
+        const firstDayWeekday = (new Date(calY, calM - 1, 1).getDay() + 6) % 7;
+        const weekHeaders = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
+          .map((d) => `<div style="font-size:10px; font-weight:700; color:#94a3b8; padding-bottom:2px;">${d}</div>`)
+          .join("");
+        const blanks = Array.from({ length: firstDayWeekday })
+          .map(() => `<div></div>`)
+          .join("");
+
+        let dayCells = "";
+        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+          const dISO = `${calY}-${pad2(calM)}-${pad2(dayNum)}`;
+          const dObj = new Date(calY, calM - 1, dayNum);
+          const recDay = recordsMap[getRecordKey(currentUser.id, dISO)];
+          const isFuture = dISO > todayISO;
+          const isRest = (recDay && recDay.planStatus === "resting") || isScheduledRestDayForWorker(currentUser, dObj);
+
+          let bg = "rgba(30, 41, 59, 0.75)";
+          let border = "rgba(148, 163, 184, 0.2)";
+          let color = "#94a3b8";
+
+          if (recDay && recDay.checkInTs) {
+            bg = "rgba(16, 185, 129, 0.28)";
+            border = "rgba(52, 211, 153, 0.65)";
+            color = "#ecfdf5";
+          } else if (isRest) {
+            bg = "rgba(99, 102, 241, 0.24)";
+            border = "rgba(129, 140, 248, 0.55)";
+            color = "#e0e7ff";
+          } else if (!isFuture && dISO < todayISO) {
+            bg = "rgba(239, 68, 68, 0.22)";
+            border = "rgba(248, 113, 113, 0.5)";
+            color = "#fecaca";
+          }
+
+          dayCells += `<div style="background:${bg}; border:1px solid ${border}; color:${color}; border-radius:9px; padding:6px 0; font-size:11.5px; font-weight:700;">${dayNum}</div>`;
+        }
+        calGrid.innerHTML = weekHeaders + blanks + dayCells;
+      }
+
       container.innerHTML = itemsHTML || `
         <div style="text-align: center; color: #94a3b8; font-size: 13px; padding: 18px 8px;">
           Bu oyda hali ishlangan kunlar qayd etilmagan.
@@ -4604,20 +4863,24 @@
       const tOverview = document.getElementById("adminTabOverview");
       const tAdvances = document.getElementById("adminTabAdvances");
       const tExpenses = document.getElementById("adminTabExpenses");
+      const tTools = document.getElementById("adminTabTools");
       const tWorkers = document.getElementById("adminTabWorkers");
       const bOverview = document.getElementById("adminNavOverviewBtn");
       const bAdvances = document.getElementById("adminNavAdvancesBtn");
       const bExpenses = document.getElementById("adminNavExpensesBtn");
+      const bTools = document.getElementById("adminNavToolsBtn");
       const bWorkers = document.getElementById("adminNavWorkersBtn");
 
       tOverview.classList.toggle("hidden", tabName !== "overview");
       tAdvances.classList.toggle("hidden", tabName !== "advances");
       if (tExpenses) tExpenses.classList.toggle("hidden", tabName !== "expenses");
+      if (tTools) tTools.classList.toggle("hidden", tabName !== "tools");
       tWorkers.classList.toggle("hidden", tabName !== "workers");
 
       bOverview.classList.toggle("active", tabName === "overview");
       bAdvances.classList.toggle("active", tabName === "advances");
       if (bExpenses) bExpenses.classList.toggle("active", tabName === "expenses");
+      if (bTools) bTools.classList.toggle("active", tabName === "tools");
       bWorkers.classList.toggle("active", tabName === "workers");
 
       renderAdminDashboard();
@@ -4905,24 +5168,80 @@
         }
       }
 
-      const adminExpTabTotalEl = document.getElementById("adminExpensesTabTotalVal");
-      const adminExpListEl = document.getElementById("adminExpensesListContainer");
-      if (adminExpTabTotalEl) adminExpTabTotalEl.textContent = formatMoney(totalMonthExpenses);
-      if (adminExpListEl) {
-        adminExpListEl.innerHTML = monthExpenses.length
-          ? monthExpenses.map((e) => `
+      const clientPayments = loadClientPaymentsList().filter(
+        (p) => !activeWp || p.objectId === activeWp.id || p.objectId === "general"
+      );
+      const totalClientPaid = clientPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const clientRemaining = activeBudget > 0 ? Math.max(0, activeBudget - totalClientPaid) : 0;
+      const clientPaidEl = document.getElementById("adminClientPaidVal");
+      const clientRemEl = document.getElementById("adminClientRemainingVal");
+      const clientTargetLbl = document.getElementById("adminClientPaymentTargetLabel");
+      const clientListEl = document.getElementById("adminClientPaymentsList");
+      if (clientPaidEl) clientPaidEl.textContent = formatMoney(totalClientPaid);
+      if (clientRemEl) clientRemEl.textContent = activeBudget > 0 ? formatMoney(clientRemaining) : "—";
+      if (clientTargetLbl) clientTargetLbl.textContent = activeWp ? `🏢 ${activeWp.title}` : "Umumiy";
+      if (clientListEl) {
+        clientListEl.innerHTML = clientPayments.length
+          ? clientPayments.map((p) => `
               <div class="advance-item">
-                <div>
-                  <b>${e.title}</b> <span style="font-size:11px; color:#7dd3fc;">[${e.category}]</span><br/>
-                  <span style="font-size:11px; color:#94a3b8;">👷 ${e.workerName} • 📅 ${e.date} ${e.time || ""}</span>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <b style="color:#38bdf8;">${formatMoney(e.amount)}</b>
-                  <button type="button" onclick="handleDeleteExpense('${e.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
+                <span>📅 ${p.date} • <b>${p.note}</b> <span style="font-size:10.5px; color:#94a3b8;">(${p.objectTitle})</span></span>
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <b style="color:#34d399;">+${formatMoney(p.amount)}</b>
+                  <button type="button" onclick="handleDeleteClientPayment('${p.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:12px;">🗑️</button>
                 </div>
               </div>
             `).join("")
-          : `<div style="text-align:center; color:#94a3b8; font-size:12.5px; padding:14px;">Bu oyda xarajatlar kiritilmagan.</div>`;
+          : `<div style="font-size:11.5px; color:#94a3b8; margin-top:7px;">Mijozdan tushgan to‘lovlar hali yozilmagan.</div>`;
+      }
+
+      const toolWorkerSel = document.getElementById("newToolWorkerSelect");
+      const toolObjSel = document.getElementById("newToolObjectSelect");
+      const savedObjsForTools = loadWorkObjectsList();
+      if (toolWorkerSel) {
+        const prevTW = toolWorkerSel.value;
+        toolWorkerSel.innerHTML =
+          `<option value="">🏠 Skladda (Rahbarda)</option>` +
+          workers.map((w) => `<option value="${w.id}">👷 ${w.fullName}</option>`).join("");
+        if (prevTW) toolWorkerSel.value = prevTW;
+      }
+      if (toolObjSel) {
+        const prevTO = toolObjSel.value;
+        toolObjSel.innerHTML =
+          `<option value="">📦 Asosiy sklad</option>` +
+          savedObjsForTools.map((o) => `<option value="${o.id}">🏢 ${o.title}</option>`).join("");
+        if (prevTO) toolObjSel.value = prevTO;
+      }
+
+      const toolsListEl = document.getElementById("adminToolsListContainer");
+      if (toolsListEl) {
+        const tools = loadToolsInventoryList();
+        toolsListEl.innerHTML = tools.length
+          ? tools.map((t) => {
+              const wOpts = [
+                `<option value="" ${!t.holderWorkerId ? "selected" : ""}>🏠 Skladda</option>`,
+                ...workers.map((w) => `<option value="${w.id}" ${t.holderWorkerId === w.id ? "selected" : ""}>👷 ${w.fullName}</option>`)
+              ].join("");
+              const oOpts = [
+                `<option value="" ${!t.objectId ? "selected" : ""}>📦 Asosiy sklad</option>`,
+                ...savedObjsForTools.map((o) => `<option value="${o.id}" ${t.objectId === o.id ? "selected" : ""}>🏢 ${o.title}</option>`)
+              ].join("");
+              return `
+                <div class="advance-item" style="flex-direction:column; align-items:stretch; gap:7px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                      <b>🔧 ${t.name}</b>
+                      <div style="font-size:11px; color:#94a3b8;">🕒 Yangilandi: ${t.updatedAt || ""}</div>
+                    </div>
+                    <button type="button" onclick="handleDeleteToolItem('${t.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
+                  </div>
+                  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                    <select onchange="handleReassignToolHolder('${t.id}', this.value)" class="mini-input" style="font-size:11px; padding:5px 7px;">${wOpts}</select>
+                    <select onchange="handleReassignToolObject('${t.id}', this.value)" class="mini-input" style="font-size:11px; padding:5px 7px;">${oOpts}</select>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<div style="text-align:center; color:#94a3b8; font-size:12.5px; padding:14px;">Hozircha asbob-uskunalar ro‘yxati bo‘sh.</div>`;
       }
 
       const pendingBox = document.getElementById("adminPendingAdvancesBox");
@@ -4960,6 +5279,26 @@
             </div>
           `).join("")
         : `<div style="font-size: 12px; color: #94a3b8; margin-top: 6px;">Bu oyda tasdiqlangan avanslar yo‘q.</div>`;
+
+      const expTabTotalEl = document.getElementById("adminExpensesTabTotalVal");
+      const adminExpListEl = document.getElementById("adminExpensesListContainer");
+      if (expTabTotalEl) expTabTotalEl.textContent = formatMoney(totalMonthExpenses);
+      if (adminExpListEl) {
+        adminExpListEl.innerHTML = monthExpenses.length
+          ? monthExpenses.map((e) => `
+              <div class="advance-item">
+                <div>
+                  <b>${e.title}</b> <span style="font-size:11px; color:#7dd3fc;">[${e.category}]</span><br/>
+                  <span style="font-size:11px; color:#94a3b8;">👤 ${e.workerName} • 📅 ${e.date} ${e.time || ""}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <b style="color:#38bdf8;">${formatMoney(e.amount)}</b>
+                  <button type="button" onclick="handleDeleteExpense('${e.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
+                </div>
+              </div>
+            `).join("")
+          : `<div style="text-align:center; color:#94a3b8; font-size:12.5px; padding:14px;">Bu oyda xarajatlar kiritilmagan.</div>`;
+      }
 
       const manageListEl = document.getElementById("adminManageWorkersList");
       const allSavedObjects = loadWorkObjectsList();
