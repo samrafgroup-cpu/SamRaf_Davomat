@@ -1763,40 +1763,9 @@
           <div id="adminAttentionAlertsList" style="font-size: 12px; color: #fecaca; line-height: 1.5;"></div>
         </div>
 
-        <!-- 1-BO'LIM: Zakazlar, Topshiriqlar va Jonli Geopozitsiya -->
-        <div style="margin-bottom: 16px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 18px; padding: 13px;">
-          <div style="margin-bottom: 8px;">
-            <div style="font-size: 14.5px; font-weight: 800; color: #7dd3fc;">1. 🏢 Zakazlar, Topshiriqlar va Jonli Geopozitsiya</div>
-            <div id="workplaceStatusLabel" style="font-size: 11.5px; color: #94a3b8; margin-top: 2px;">Zakaz joyi belgilanmagan</div>
-          </div>
-
-          <div id="savedObjectsBar" style="margin-bottom: 9px;"></div>
-
-          <div id="adminOnlineWorkersStrip" style="margin-bottom: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.28); font-size: 12px; color: #a7f3d0;">
-            📡 Onlayn ishchilar yuklanmoqda...
-          </div>
-
-          <div style="background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 14px; padding: 10px; margin-bottom: 9px;">
-            <div style="font-size: 12px; font-weight: 800; color: #7dd3fc; margin-bottom: 6px;">➕ Yangi zakaz yaratish (Xaritadan joyni bosing yoki nomini yozing)</div>
-            <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 6px; margin-bottom: 6px;">
-              <input id="workplaceNameInput" class="mini-input" type="text" placeholder="Zakaz nomi (masalan: 2-zakaz)" style="font-size: 12px; padding: 7px 9px;" />
-              <input id="workplaceBudgetInput" class="mini-input" type="number" min="0" step="10000" placeholder="Zakaz byudjeti (so'm)" style="font-size: 12px; padding: 7px 9px;" />
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr auto; gap: 6px;">
-              <input id="workplaceNewTaskInput" class="mini-input" type="text" placeholder="Zakaz topshirig‘i (nima qilish kerak?)" style="font-size: 12px; padding: 7px 9px;" />
-              <button type="button" onclick="createNewOrderAtMapCenter()" class="mini-btn" style="background: linear-gradient(135deg, #10b981, #059669); padding: 7px 11px; font-size: 11.5px;">+ Zakaz qo‘shish</button>
-            </div>
-          </div>
-
-          <div id="adminLiveMapContainer" style="width: 100%; height: 230px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(148, 163, 184, 0.22); z-index: 1;"></div>
-
-          <div id="allOrdersCardsContainer" style="margin-top: 10px;"></div>
-        </div>
-
-        <!-- 2-BO'LIM: Ishchilar va Oylik -->
-        <div class="month-header" style="margin-top: 4px;">
+        <div class="month-header">
           <div>
-            <div style="font-size: 16px; font-weight: 800;">2. 📊 Ishchilar va Oylik</div>
+            <div style="font-size: 16px; font-weight: 800;">📊 Ishchilar va Oylik</div>
             <div id="adminLiveDateSubtitle" style="font-size: 12px; color: #94a3b8;">Bugungi holat</div>
           </div>
           <select id="adminMonthSelect" class="month-select" onchange="renderAdminDashboard()"></select>
@@ -1830,9 +1799,8 @@
 
         <div id="adminWorkersListContainer"></div>
 
-        <!-- 3-BO'LIM: Davomatni qo'lda kiritish / tuzatish -->
-        <div style="margin-top: 16px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 18px; padding: 13px;">
-          <div style="font-size: 14.5px; font-weight: 800; color: #6ee7b7; margin-bottom: 3px;">3. 📅 Davomatni qo‘lda kiritish / tuzatish</div>
+        <div style="margin-top: 14px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 18px; padding: 13px;">
+          <div style="font-size: 14px; font-weight: 800; color: #6ee7b7; margin-bottom: 3px;">📅 Davomatni qo‘lda kiritish / tuzatish</div>
           <div style="font-size: 11.5px; color: #94a3b8; margin-bottom: 9px;">Internet o‘chgan yoki tugma bosilmagan kun uchun vaqtni qo‘lda belgilang</div>
           <form onsubmit="handleAdminManualAttendanceSave(event)">
             <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 7px; margin-bottom: 7px;">
@@ -1853,6 +1821,35 @@
               ✅ Davomatni saqlash / yangilash
             </button>
           </form>
+        </div>
+
+        <div style="margin-top: 14px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 18px; padding: 13px;">
+          <div style="margin-bottom: 8px;">
+            <div style="font-size: 14px; font-weight: 800; color: #7dd3fc;">🏢 Zakazlar, Topshiriqlar va Jonli Geopozitsiya</div>
+            <div id="workplaceStatusLabel" style="font-size: 11.5px; color: #94a3b8; margin-top: 2px;">Zakaz joyi belgilanmagan</div>
+          </div>
+
+          <div id="savedObjectsBar" style="margin-bottom: 9px;"></div>
+
+          <div id="adminOnlineWorkersStrip" style="margin-bottom: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.28); font-size: 12px; color: #a7f3d0;">
+            📡 Onlayn ishchilar yuklanmoqda...
+          </div>
+
+          <div style="background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 14px; padding: 10px; margin-bottom: 9px;">
+            <div style="font-size: 12px; font-weight: 800; color: #7dd3fc; margin-bottom: 6px;">➕ Yangi zakaz yaratish (Xaritadan joyni bosing yoki nomini yozing)</div>
+            <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 6px; margin-bottom: 6px;">
+              <input id="workplaceNameInput" class="mini-input" type="text" placeholder="Zakaz nomi (masalan: 2-zakaz)" style="font-size: 12px; padding: 7px 9px;" />
+              <input id="workplaceBudgetInput" class="mini-input" type="number" min="0" step="10000" placeholder="Zakaz byudjeti (so'm)" style="font-size: 12px; padding: 7px 9px;" />
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 6px;">
+              <input id="workplaceNewTaskInput" class="mini-input" type="text" placeholder="Zakaz topshirig‘i (nima qilish kerak?)" style="font-size: 12px; padding: 7px 9px;" />
+              <button type="button" onclick="createNewOrderAtMapCenter()" class="mini-btn" style="background: linear-gradient(135deg, #10b981, #059669); padding: 7px 11px; font-size: 11.5px;">+ Zakaz qo‘shish</button>
+            </div>
+          </div>
+
+          <div id="adminLiveMapContainer" style="width: 100%; height: 230px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(148, 163, 184, 0.22); z-index: 1;"></div>
+
+          <div id="allOrdersCardsContainer" style="margin-top: 10px;"></div>
         </div>
       </section>
 
@@ -3533,14 +3530,6 @@
       renderAdminDashboard();
       if (advanceAmount > 0) {
         showToast(`✅ «${targetObj.title}» saqlandi va ${advanceOrder} (${formatMoney(advanceAmount)}) qo‘shildi!`);
-        sendTelegramNotification(
-          `💵 <b>MIJOZDAN AVANS OLINDI</b>\n` +
-          `🏢 <b>Zakaz:</b> ${targetObj.title}\n` +
-          `📌 <b>Bosqich:</b> ${advanceOrder}\n` +
-          `💰 <b>Avans summasi:</b> ${formatMoney(advanceAmount)}\n` +
-          `🏦 <b>Zakaz narxi:</b> ${formatMoney(agreedPrice)}\n` +
-          (extraNote ? `📝 <b>Izoh:</b> ${extraNote}` : "")
-        );
       } else {
         showToast(`✅ «${targetObj.title}» (${formatMoney(agreedPrice)}) saqlandi!`);
       }
@@ -4417,14 +4406,6 @@
       syncRecordToCloud(getRecordKey(worker.id, dateISO), rec);
       renderAdminDashboard();
       showToast(`✅ ${worker.fullName} uchun ${dateISO} davomati saqlandi!`);
-
-      sendTelegramNotification(
-        `📅 <b>DAVOMAT QO‘LDA KIRITILDI (BOSHQARUVCHI)</b>\n` +
-        `👤 <b>Ishchi:</b> ${worker.fullName}\n` +
-        `📆 <b>Sana:</b> ${dateISO}\n` +
-        `🕒 <b>Ish vaqti:</b> ${startHM} – ${endHM} (${(workedSec / 3600).toFixed(2)} soat)\n` +
-        `💰 <b>Kunlik hisob:</b> ${formatMoney(calculateDailyEarningsByTier(workedSec, worker, rec))}`
-      );
     }
 
     function handleMarkMonthPaid(workerId, monthKey) {
@@ -4551,12 +4532,1337 @@
       syncObjectToCloud(objs[idx]);
       renderAdminDashboard();
       showToast(`📢 «${objs[idx].title}» topshirig‘i saqlandi va ishchilarga ko‘rsatildi!`);
+    }
 
-      if (taskText) {
+    function hireWorkerToOrder(orderId) {
+      if (!isBossAuthorized() || !orderId) return;
+      const selEl = document.getElementById(`hireWorkerSelect_${orderId}`);
+      const workerId = selEl ? selEl.value : "";
+      if (!workerId) {
+        showToast("⚠️ Yollash uchun ishchini tanlang!");
+        return;
+      }
+      const workers = getWorkersList();
+      const wIdx = workers.findIndex((w) => w.id === workerId);
+      const orderObj = loadWorkObjectsList().find((o) => o.id === orderId);
+      if (wIdx === -1 || !orderObj) return;
+
+      workers[wIdx].assignedObjectId = orderId;
+      saveWorkersList(workers);
+      syncWorkerToCloud(workers[wIdx]);
+      renderAdminDashboard();
+      showToast(`👷 ${workers[wIdx].fullName} «${orderObj.title}» zakaziga biriktirildi!`);
+    }
+
+    function unassignWorkerFromOrder(workerId) {
+      if (!isBossAuthorized() || !workerId) return;
+      const workers = getWorkersList();
+      const wIdx = workers.findIndex((w) => w.id === workerId);
+      if (wIdx === -1) return;
+      workers[wIdx].assignedObjectId = "";
+      saveWorkersList(workers);
+      syncWorkerToCloud(workers[wIdx]);
+      renderAdminDashboard();
+      showToast(`ℹ️ ${workers[wIdx].fullName} zakazdan bo‘shatildi.`);
+    }
+
+    function createNewOrderAtCoords(lat, lng) {
+      if (!isBossAuthorized()) return;
+      const nameInput = document.getElementById("workplaceNameInput");
+      const budgetInput = document.getElementById("workplaceBudgetInput");
+      const newTaskInput = document.getElementById("workplaceNewTaskInput");
+      const existingObjs = loadWorkObjectsList();
+      const title = (nameInput && nameInput.value.trim()) || `${existingObjs.length + 1}-zakaz`;
+      const budget = Math.max(0, Number(budgetInput?.value || 0));
+      const taskAnnouncement = (newTaskInput && newTaskInput.value.trim()) || "";
+
+      existingObjs.forEach((o) => { o.active = false; });
+      const newObj = {
+        id: `obj_${Date.now()}`,
+        title,
+        createdDate: getLocalDateISO(getCurrentNow()),
+        lat: Number(lat.toFixed(6)),
+        lng: Number(lng.toFixed(6)),
+        radius: WORKPLACE_RADIUS_METERS,
+        budget,
+        taskAnnouncement,
+        active: true
+      };
+      existingObjs.push(newObj);
+      saveWorkObjectsList(existingObjs);
+      existingObjs.forEach((o) => syncObjectToCloud(o));
+      localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(newObj));
+      if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveWorkplace) {
+        window.__cloudSync.saveWorkplace(newObj).catch(() => {});
+      }
+      if (nameInput) nameInput.value = "";
+      if (budgetInput) budgetInput.value = "";
+      if (newTaskInput) newTaskInput.value = "";
+      renderAdminDashboard();
+      showToast(`📍 «${title}» yaratildi va pastga alohida panel bo‘lib qo‘shildi!`);
+    }
+
+    function createNewOrderAtMapCenter() {
+      let lat = 39.6542;
+      let lng = 66.9597;
+      try {
+        if (adminLeafletMap && adminLeafletMap.getContainer() && adminLeafletMap.getContainer().offsetWidth > 0) {
+          const center = adminLeafletMap.getCenter();
+          if (center && Number.isFinite(center.lat) && Number.isFinite(center.lng)) {
+            lat = center.lat;
+            lng = center.lng;
+          }
+        }
+      } catch (e) {}
+      createNewOrderAtCoords(lat, lng);
+    }
+
+    function saveActiveObjectBudget() {
+      if (!isBossAuthorized()) return;
+      const budgetVal = Number(document.getElementById("workplaceBudgetInput")?.value || 0);
+      const objs = loadWorkObjectsList();
+      if (objs.length === 0) {
+        showToast("⚠️ Avval xaritadan zakaz joyini belgilang!");
+        return;
+      }
+      const activeIdx = objs.findIndex((o) => o.active);
+      const targetIdx = activeIdx !== -1 ? activeIdx : 0;
+      objs[targetIdx].budget = Math.max(0, budgetVal);
+      saveWorkObjectsList(objs);
+      syncObjectToCloud(objs[targetIdx]);
+      renderAdminDashboard();
+      showToast(`💰 «${objs[targetIdx].title}» byudjeti saqlandi!`);
+    }
+
+    function selectSavedWorkObject(objId) {
+      const objs = loadWorkObjectsList();
+      let selectedObj = null;
+      objs.forEach((o) => {
+        o.active = o.id === objId;
+        if (o.active) selectedObj = o;
+        syncObjectToCloud(o);
+      });
+      saveWorkObjectsList(objs);
+      if (selectedObj) {
+        localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(selectedObj));
+        if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveWorkplace) {
+          window.__cloudSync.saveWorkplace(selectedObj).catch(() => {});
+        }
+        const budgetEl = document.getElementById("workplaceBudgetInput");
+        if (budgetEl) budgetEl.value = selectedObj.budget || "";
+        const taskEl = document.getElementById("activeOrderTaskInput");
+        if (taskEl) taskEl.value = selectedObj.taskAnnouncement || "";
+        const sLat = Number(selectedObj.lat);
+        const sLng = Number(selectedObj.lng);
+        if (adminLeafletMap && Number.isFinite(sLat) && Number.isFinite(sLng)) {
+          try {
+            adminLeafletMap.invalidateSize();
+            adminLeafletMap.flyTo([sLat, sLng], 16, { duration: 0.8 });
+          } catch (e) {}
+        }
+      }
+      renderAdminDashboard();
+    }
+
+    function deleteSavedWorkObject(objId) {
+      if (!isBossAuthorized()) return;
+      const remaining = loadWorkObjectsList().filter((o) => o.id !== objId);
+      if (remaining.length > 0 && !remaining.some((o) => o.active)) {
+        remaining[0].active = true;
+      }
+      saveWorkObjectsList(remaining);
+      if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteObject) {
+        window.__cloudSync.deleteObject(objId).catch(() => {});
+      }
+
+      if (remaining.length > 0) {
+        const nextActive = remaining.find((o) => o.active) || remaining[0];
+        localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(nextActive));
+        if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveWorkplace) {
+          window.__cloudSync.saveWorkplace(nextActive).catch(() => {});
+        }
+      } else {
+        localStorage.removeItem(STORAGE_WORKPLACE_KEY);
+        if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteWorkplace) {
+          window.__cloudSync.deleteWorkplace().catch(() => {});
+        }
+      }
+      renderAdminDashboard();
+      showToast("🗑️ Zakaz joyi xaritadan o‘chirildi.");
+    }
+
+    let adminLeafletMap = null;
+    let adminMapLayerGroup = null;
+
+    function renderAdminLiveMap(workers, recordsMap, todayISO) {
+      const mapEl = document.getElementById("adminLiveMapContainer");
+      const statusLabel = document.getElementById("workplaceStatusLabel");
+      const savedObjectsBar = document.getElementById("savedObjectsBar");
+      const onlineStrip = document.getElementById("adminOnlineWorkersStrip");
+      const allOrdersContainer = document.getElementById("allOrdersCardsContainer");
+
+      const objectsList = loadWorkObjectsList();
+      const activeWp = getSavedWorkplace();
+
+      if (savedObjectsBar) {
+        if (objectsList.length > 0) {
+          savedObjectsBar.innerHTML = `<div style="display:flex; flex-wrap:wrap; gap:6px;">` + objectsList.map((obj) => {
+            const isAct = activeWp && obj.id === activeWp.id;
+            return `
+              <div style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; font-size:11.5px; font-weight:700; background:${isAct ? "rgba(16,185,129,0.24)" : "rgba(30,41,59,0.9)"}; border:1px solid ${isAct ? "#34d399" : "rgba(148,163,184,0.3)"}; color:${isAct ? "#ecfdf5" : "#cbd5e1"};">
+                <span onclick="selectSavedWorkObject('${obj.id}')" style="cursor:pointer;">${isAct ? "🟢" : "📍"} ${obj.title}</span>
+              </div>
+            `;
+          }).join("") + `</div>`;
+        } else {
+          savedObjectsBar.innerHTML = `<div style="font-size:11.5px; color:#94a3b8;">Hali zakazlar ro‘yxati bo‘sh.</div>`;
+        }
+      }
+
+      if (statusLabel) {
+        statusLabel.textContent = activeWp
+          ? `Faol zakaz: ${activeWp.title} (${WORKPLACE_RADIUS_METERS} m radius)`
+          : "Zakaz joyi belgilanmagan — xaritadan nuqta tanlang";
+      }
+
+      const activeOnSiteWorkers = workers.filter((w) => {
+        const rec = recordsMap[getRecordKey(w.id, todayISO)];
+        return rec && rec.checkInTs && !rec.checkOutTs;
+      });
+
+      if (onlineStrip) {
+        onlineStrip.innerHTML = activeOnSiteWorkers.length > 0
+          ? `📡 Hozir ishda (${activeOnSiteWorkers.length} nafar): <b>${activeOnSiteWorkers.map((w) => w.fullName).join(", ")}</b>`
+          : "📡 Hozircha ishda faol ishchilar yo‘q.";
+      }
+
+      if (allOrdersContainer) {
+        if (objectsList.length > 0) {
+          allOrdersContainer.innerHTML = objectsList.map((obj) => {
+            const isAct = activeWp && obj.id === activeWp.id;
+            const assignedWorkers = workers.filter((w) => w.assignedObjectId === obj.id);
+            const unassignedWorkers = workers.filter((w) => w.assignedObjectId !== obj.id);
+
+            const teamChips = assignedWorkers.length > 0
+              ? assignedWorkers.map((w) => `
+                  <span style="display:inline-flex; align-items:center; gap:4px; background:rgba(16,185,129,0.18); border:1px solid rgba(16,185,129,0.38); color:#6ee7b7; border-radius:8px; padding:3px 7px; font-size:11px; font-weight:700;">
+                    👷 ${w.fullName}
+                    <button type="button" onclick="unassignWorkerFromOrder('${w.id}')" style="background:none; border:none; color:#fca5a5; cursor:pointer; font-weight:800; padding-left:2px;">✕</button>
+                  </span>
+                `).join("")
+              : `<span style="font-size:11px; color:#94a3b8;">Barcha faol ishchilar</span>`;
+
+            const hireOptions = [`<option value="">+ Ishchi biriktirish...</option>`]
+              .concat(unassignedWorkers.map((w) => `<option value="${w.id}">${w.fullName}</option>`))
+              .join("");
+
+            return `
+              <div class="order-item-panel ${isAct ? "active-order-panel" : ""}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <div onclick="selectSavedWorkObject('${obj.id}')" style="cursor:pointer; font-size:14px; font-weight:800; color:#ffffff;">
+                    ${isAct ? "🟢" : "🏢"} ${obj.title}
+                  </div>
+                  <div style="display:flex; align-items:center; gap:5px;">
+                    <button type="button" onclick="openOrderChatById('${obj.id}')" style="background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.45); color:#fde68a; border-radius:8px; padding:4px 8px; font-size:11px; font-weight:800; cursor:pointer;">📷 Chat</button>
+                    <button type="button" onclick="deleteSavedWorkObject('${obj.id}')" style="background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.38); color:#fca5a5; border-radius:8px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer;">🗑️</button>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr auto; gap:6px; margin-bottom:7px;">
+                  <input id="orderTaskInput_${obj.id}" class="mini-input" type="text" value="${String(obj.taskAnnouncement || "").replace(/"/g, "&quot;")}" placeholder="Topshiriq matni..." style="font-size:12px; padding:6px 8px;" />
+                  <button type="button" onclick="saveOrderTaskById('${obj.id}')" class="mini-btn" style="padding:6px 10px; font-size:11px;">Saqlash</button>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px;">${teamChips}</div>
+
+                <div style="display:grid; grid-template-columns:1fr auto; gap:6px;">
+                  <select id="hireWorkerSelect_${obj.id}" class="mini-input" style="font-size:11.5px; padding:6px 8px;">${hireOptions}</select>
+                  <button type="button" onclick="hireWorkerToOrder('${obj.id}')" class="mini-btn" style="background:linear-gradient(135deg,#0284c7,#0369a1); padding:6px 10px; font-size:11px;">Biriktirish</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          allOrdersContainer.innerHTML = "";
+        }
+      }
+
+      if (mapEl && typeof L !== "undefined" && mapEl.offsetWidth > 0) {
+        try {
+          const defaultLat = activeWp ? Number(activeWp.lat) : 39.6542;
+          const defaultLng = activeWp ? Number(activeWp.lng) : 66.9597;
+
+          if (!adminLeafletMap) {
+            adminLeafletMap = L.map(mapEl).setView([defaultLat, defaultLng], 15);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+              maxZoom: 19,
+              attribution: "&copy; OpenStreetMap"
+            }).addTo(adminLeafletMap);
+            adminMapLayerGroup = L.layerGroup().addTo(adminLeafletMap);
+
+            adminLeafletMap.on("click", (e) => {
+              if (e && e.latlng) {
+                createNewOrderAtCoords(e.latlng.lat, e.latlng.lng);
+              }
+            });
+          } else {
+            adminLeafletMap.invalidateSize();
+          }
+
+          if (adminMapLayerGroup) {
+            adminMapLayerGroup.clearLayers();
+
+            objectsList.forEach((obj) => {
+              const lat = Number(obj.lat);
+              const lng = Number(obj.lng);
+              if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+              const isAct = activeWp && obj.id === activeWp.id;
+              const color = isAct ? "#10b981" : "#38bdf8";
+
+              L.circle([lat, lng], {
+                radius: Number(obj.radius) || WORKPLACE_RADIUS_METERS,
+                color,
+                fillColor: color,
+                fillOpacity: 0.16,
+                weight: 2
+              }).addTo(adminMapLayerGroup);
+
+              L.marker([lat, lng])
+                .bindPopup(`<b>🏢 ${obj.title}</b><br/>Radius: ${Number(obj.radius) || WORKPLACE_RADIUS_METERS} m`)
+                .addTo(adminMapLayerGroup);
+            });
+
+            activeOnSiteWorkers.forEach((w) => {
+              const rec = recordsMap[getRecordKey(w.id, todayISO)];
+              if (rec && rec.lastGeo && Number.isFinite(Number(rec.lastGeo.lat)) && Number.isFinite(Number(rec.lastGeo.lng))) {
+                L.circleMarker([Number(rec.lastGeo.lat), Number(rec.lastGeo.lng)], {
+                  radius: 7,
+                  color: "#ffffff",
+                  fillColor: "#f59e0b",
+                  fillOpacity: 1,
+                  weight: 2
+                })
+                  .bindPopup(`<b>👷 ${w.fullName}</b><br/>Yangilandi: ${rec.lastGeo.updatedAt || ""}`)
+                  .addTo(adminMapLayerGroup);
+              }
+            });
+          }
+        } catch (err) {}
+      }
+    }
+
+    function renderBackupOrderReport() {
+      const selectEl = document.getElementById("backupOrderSelect");
+      const contentEl = document.getElementById("backupOrderReportContent");
+      if (!selectEl || !contentEl) return;
+
+      const objectsList = loadWorkObjectsList();
+      const workers = getWorkersList();
+      const recordsMap = loadRecordsMap();
+      const clientPaymentsList = loadClientPaymentsList();
+      const expensesList = loadExpensesList();
+      const now = getCurrentNow();
+      const todayISO = getLocalDateISO(now);
+
+      if (objectsList.length === 0) {
+        selectEl.innerHTML = `<option value="">Zakaz yo‘q</option>`;
+        contentEl.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; padding:10px;">Hali zakazlar yaratilmagan.</div>`;
+        return;
+      }
+
+      const prevSelected = selectEl.value;
+      const activeWp = getSavedWorkplace();
+      selectEl.innerHTML = [`<option value="__ALL__">📊 Barcha zakazlar (${objectsList.length} ta)</option>`]
+        .concat(objectsList.map((o, idx) => `<option value="${o.id}">${idx + 1}. ${o.title}</option>`))
+        .join("");
+
+      if (prevSelected && (prevSelected === "__ALL__" || objectsList.some((o) => o.id === prevSelected))) {
+        selectEl.value = prevSelected;
+      } else if (activeWp && objectsList.some((o) => o.id === activeWp.id)) {
+        selectEl.value = activeWp.id;
+      } else {
+        selectEl.value = "__ALL__";
+      }
+
+      const targetIds = selectEl.value === "__ALL__"
+        ? objectsList.map((o) => o.id)
+        : [selectEl.value];
+
+      const cardsHtml = targetIds.map((orderId) => {
+        const orderObj = objectsList.find((o) => o.id === orderId);
+        if (!orderObj) return "";
+
+        const agreedPrice = Number(orderObj.budget || 0);
+        const orderClientPays = clientPaymentsList.filter((p) => p.objectId === orderId);
+        const totalClientPaid = orderClientPays.reduce((s, p) => s + Number(p.amount || 0), 0);
+        const clientDebt = Math.max(0, agreedPrice - totalClientPaid);
+
+        const orderRecs = Object.values(recordsMap).filter(
+          (r) => r && r.checkInTs && (r.currentSiteId === orderId || (!r.currentSiteId && workers.find((w) => w.id === r.workerId)?.assignedObjectId === orderId))
+        );
+
+        let totalWorkDays = 0;
+        let totalWorkHours = 0;
+        let totalWorkersWage = 0;
+        const workerBreakdownMap = {};
+
+        orderRecs.forEach((r) => {
+          const wObj = workers.find((w) => w.id === r.workerId);
+          if (!wObj) return;
+          const dSec = r.checkOutTs
+            ? Number(r.workedSeconds || 0)
+            : r.date === todayISO
+              ? getEffectiveWorkedSeconds(r, now.getTime())
+              : Number(r.workedSeconds || 0);
+          const dPay = calculateDailyEarningsByTier(dSec, wObj, r);
+          totalWorkDays += 1;
+          totalWorkHours += dSec / 3600;
+          totalWorkersWage += dPay;
+
+          if (!workerBreakdownMap[wObj.id]) {
+            workerBreakdownMap[wObj.id] = { name: wObj.fullName, days: 0, pay: 0 };
+          }
+          workerBreakdownMap[wObj.id].days += 1;
+          workerBreakdownMap[wObj.id].pay += dPay;
+        });
+
+        const orderExpenses = expensesList.filter(
+          (e) => e.objectId === orderId || (orderObj.title && e.title && e.title.toLowerCase().includes(orderObj.title.toLowerCase()))
+        );
+        const totalOrderExp = orderExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+        const netProfit = agreedPrice - totalWorkersWage - totalOrderExp;
+        const cashOnHandProfit = totalClientPaid - totalWorkersWage - totalOrderExp;
+
+        const workersSummaryRows = Object.values(workerBreakdownMap).length > 0
+          ? Object.values(workerBreakdownMap).map((wb) =>
+              `<div style="display:flex; justify-content:space-between; font-size:11.5px; color:#cbd5e1; padding:3px 0; border-bottom:1px dashed rgba(148,163,184,0.14);">
+                <span>👷 ${wb.name} (${wb.days} kun)</span>
+                <b style="color:#fde68a;">${formatMoney(wb.pay)}</b>
+              </div>`
+            ).join("")
+          : `<div style="font-size:11px; color:#94a3b8;">Bu zakazda hali ishlangan kunlar qayd etilmagan</div>`;
+
+        return `
+          <div style="background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 14px; padding: 11px; margin-top: 8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+              <div style="font-size:14px; font-weight:800; color:#ffffff;">🏢 ${orderObj.title}</div>
+              <button type="button" onclick="exportSingleOrderExcel('${orderObj.id}')" style="background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc; border-radius:8px; padding:4px 9px; font-size:11px; font-weight:800; cursor:pointer;">
+                📥 Excel
+              </button>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:8px;">
+              <div class="stat-mini" style="text-align:left; padding:8px 10px;">
+                <div style="font-size:10.5px; color:#94a3b8;">Kelishilgan narx</div>
+                <div style="font-size:13px; font-weight:800; color:#c7d2fe;">${formatMoney(agreedPrice)}</div>
+              </div>
+              <div class="stat-mini" style="text-align:left; padding:8px 10px;">
+                <div style="font-size:10.5px; color:#94a3b8;">Mijoz bergan avans</div>
+                <div style="font-size:13px; font-weight:800; color:#34d399;">${formatMoney(totalClientPaid)}</div>
+              </div>
+              <div class="stat-mini" style="text-align:left; padding:8px 10px;">
+                <div style="font-size:10.5px; color:#94a3b8;">Ishchilar maoshi (${totalWorkDays} kun)</div>
+                <div style="font-size:13px; font-weight:800; color:#fbbf24;">-${formatMoney(totalWorkersWage)}</div>
+              </div>
+              <div class="stat-mini" style="text-align:left; padding:8px 10px;">
+                <div style="font-size:10.5px; color:#94a3b8;">Mijozdan qolgan pul</div>
+                <div style="font-size:13px; font-weight:800; color:#fda4af;">${formatMoney(clientDebt)}</div>
+              </div>
+            </div>
+
+            <div style="background: rgba(30, 41, 59, 0.65); border-radius: 10px; padding: 8px; margin-bottom: 8px;">
+              <div style="font-size:11px; font-weight:800; color:#94a3b8; margin-bottom:4px;">Ishchilar kesimida (${totalWorkHours.toFixed(1)} soat):</div>
+              ${workersSummaryRows}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding-top:6px; border-top:1px solid rgba(148,163,184,0.18); font-size:12px;">
+              <span style="color:#cbd5e1;">💵 Qo‘ldagi kassa qoldig‘i: <b style="color:${cashOnHandProfit >= 0 ? "#6ee7b7" : "#fca5a5"};">${formatMoney(cashOnHandProfit)}</b></span>
+              <span style="color:#cbd5e1;">📈 Umumiy sof foyda: <b style="color:${netProfit >= 0 ? "#34d399" : "#fca5a5"};">${formatMoney(netProfit)}</b></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      contentEl.innerHTML = cardsHtml;
+    }
+
+    function exportSingleOrderExcel(orderId) {
+      const orderObj = loadWorkObjectsList().find((o) => o.id === orderId);
+      if (!orderObj) return;
+      const workers = getWorkersList();
+      const recordsMap = loadRecordsMap();
+      const clientPaymentsList = loadClientPaymentsList();
+      const now = getCurrentNow();
+      const todayISO = getLocalDateISO(now);
+
+      const agreedPrice = Number(orderObj.budget || 0);
+      const pays = clientPaymentsList.filter((p) => p.objectId === orderId);
+      const totalPaid = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const remClient = Math.max(0, agreedPrice - totalPaid);
+
+      const orderRecs = Object.values(recordsMap)
+        .filter((r) => r && r.checkInTs && (r.currentSiteId === orderId || (!r.currentSiteId && workers.find((w) => w.id === r.workerId)?.assignedObjectId === orderId)))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      let totalWage = 0;
+      const workRows = orderRecs.map((r, i) => {
+        const wObj = workers.find((w) => w.id === r.workerId);
+        const dSec = r.checkOutTs ? Number(r.workedSeconds || 0) : (r.date === todayISO ? getEffectiveWorkedSeconds(r, now.getTime()) : Number(r.workedSeconds || 0));
+        const dPay = calculateDailyEarningsByTier(dSec, wObj, r);
+        totalWage += dPay;
+        return `
+          <tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td style="text-align:center;">${r.date}</td>
+            <td><b>${wObj ? wObj.fullName : r.workerId}</b></td>
+            <td style="text-align:center;">${r.checkInStr || ""} – ${r.checkOutStr || "ishda"}</td>
+            <td style="text-align:center;">${(dSec / 3600).toFixed(2)} soat</td>
+            <td style="text-align:right; font-weight:bold;">${formatMoney(dPay)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const payRows = pays.map((p, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td style="text-align:center;">${p.date}</td>
+          <td>${p.advanceOrder || `${i + 1}-avans`}</td>
+          <td>${p.note || ""}</td>
+          <td style="text-align:right; font-weight:bold; color:#065f46;">${formatMoney(p.amount)}</td>
+        </tr>
+      `).join("");
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /><style>
+          body { font-family: Calibri, Arial, sans-serif; }
+          table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+          th, td { border: 1px solid #cbd5e1; padding: 7px 10px; font-size: 11pt; }
+          th { background: #065f46; color: #fff; }
+        </style></head>
+        <body>
+          <table>
+            <tr><th colspan="6" style="background:#090d16; font-size:14pt; text-align:left;">🏢 ZAKAZ HISOBOTI: ${orderObj.title}</th></tr>
+            <tr>
+              <td colspan="2"><b>Kelishilgan narx:</b> ${formatMoney(agreedPrice)}</td>
+              <td colspan="2"><b>Mijoz bergan avans:</b> ${formatMoney(totalPaid)}</td>
+              <td colspan="2"><b>Mijozdan qolgan:</b> ${formatMoney(remClient)}</td>
+            </tr>
+            <tr>
+              <td colspan="3"><b>Ishchilar jami maoshi:</b> ${formatMoney(totalWage)}</td>
+              <td colspan="3"><b>Zakazdan sof foyda:</b> ${formatMoney(agreedPrice - totalWage)}</td>
+            </tr>
+          </table>
+          <table>
+            <tr><th colspan="5" style="background:#0369a1; text-align:left;">💵 MIJOZ BERGAN AVANSLAR</th></tr>
+            <tr><th>T/r</th><th>Sana</th><th>Tartib</th><th>Izoh</th><th>Summa</th></tr>
+            ${payRows || `<tr><td colspan="5" style="text-align:center;">Avans kiritilmagan</td></tr>`}
+          </table>
+          <table>
+            <tr><th colspan="6" style="text-align:left;">👷 ISHLAGAN KUNLAR VA ISHCHILAR MAOSHI</th></tr>
+            <tr><th>T/r</th><th>Sana</th><th>Ishchi</th><th>Vaqt</th><th>Soat</th><th>Hisob</th></tr>
+            ${workRows || `<tr><td colspan="6" style="text-align:center;">Ishlangan kunlar yo‘q</td></tr>`}
+          </table>
+        </body></html>
+      `;
+      const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `SamRaf_Zakaz_${orderObj.title.replace(/\s+/g, "_")}.xls`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`📊 «${orderObj.title}» Excel hisoboti yuklandi!`);
+    }
+
+    function exportMonthlyExcelCSV() {
+      const now = getCurrentNow();
+      const todayISO = getLocalDateISO(now);
+      const selectedMonth = document.getElementById("adminMonthSelect")?.value || getMonthKey(todayISO);
+      const workers = getWorkersList();
+      const recordsMap = loadRecordsMap();
+      const advancesList = loadAdvancesList();
+      const expensesList = loadExpensesList();
+      const payoutsMap = loadPayoutsMap();
+
+      const escHtml = (val) =>
+        String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      let grandDays = 0;
+      let grandHours = 0;
+      let grandLateMins = 0;
+      let grandEarned = 0;
+      let grandAdvance = 0;
+      let grandNet = 0;
+
+      const workerSummaryRows = workers.map((w, idx) => {
+        const wRecs = Object.values(recordsMap).filter(
+          (r) => r.workerId === w.id && r.date && r.date.startsWith(selectedMonth) && r.checkInTs
+        );
+        let days = 0;
+        let sec = 0;
+        let lateMins = 0;
+        let earned = 0;
+
+        wRecs.forEach((r) => {
+          days += 1;
+          const dSec = r.checkOutTs
+            ? Number(r.workedSeconds || 0)
+            : r.date === todayISO
+              ? getEffectiveWorkedSeconds(r, now.getTime())
+              : Number(r.workedSeconds || 0);
+          sec += dSec;
+          lateMins += Number(r.lateMinutes || 0);
+          earned += calculateDailyEarningsByTier(dSec, w, r);
+        });
+
+        const adv = advancesList
+          .filter((a) => a.workerId === w.id && a.monthKey === selectedMonth && a.status !== "pending" && a.status !== "rejected")
+          .reduce((sum, a) => sum + Number(a.amount || 0), 0);
+        const net = earned - adv;
+        const isPaid = Boolean(payoutsMap[getPayoutKey(w.id, selectedMonth)]);
+
+        grandDays += days;
+        grandHours += sec / 3600;
+        grandLateMins += lateMins;
+        grandEarned += earned;
+        grandAdvance += adv;
+        grandNet += net;
+
+        const rowBg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+        return `
+          <tr style="background:${rowBg};">
+            <td style="text-align:center; font-weight:bold;">${idx + 1}</td>
+            <td style="font-weight:bold; color:#0f172a;">${escHtml(w.fullName)}</td>
+            <td style="text-align:center;">${escHtml(w.phone || "—")}</td>
+            <td style="text-align:center;">${formatMoney(getWorkerDailyRate(w))}</td>
+            <td style="text-align:center; font-weight:bold;">${days} kun</td>
+            <td style="text-align:center;">${(sec / 3600).toFixed(2)} soat</td>
+            <td style="text-align:center; color:${lateMins > 0 ? "#dc2626" : "#475569"};">${lateMins > 0 ? formatMinutesReadable(lateMins) : "0"}</td>
+            <td style="text-align:right; font-weight:bold; color:#065f46;">${formatMoney(earned)}</td>
+            <td style="text-align:right; color:#b45309;">-${formatMoney(adv)}</td>
+            <td style="text-align:right; font-weight:bold; color:#047857; background:#ecfdf5;">${formatMoney(net)}</td>
+            <td style="text-align:center; font-weight:bold; color:${isPaid ? "#059669" : "#d97706"};">${isPaid ? "✅ To‘langan" : "⏳ Kutilmoqda"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const monthExpenses = expensesList.filter((e) => e.monthKey === selectedMonth);
+      const totalExp = monthExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const expenseRows = monthExpenses.map((e, i) => `
+        <tr style="background:${i % 2 === 0 ? "#ffffff" : "#f8fafc"};">
+          <td style="text-align:center;">${i + 1}</td>
+          <td style="text-align:center;">${escHtml(e.date)} ${escHtml(e.time || "")}</td>
+          <td>${escHtml(e.workerName)}</td>
+          <td style="text-align:center;">${escHtml(e.category)}</td>
+          <td>${escHtml(e.title)}</td>
+          <td style="text-align:right; font-weight:bold; color:#0369a1;">${formatMoney(e.amount)}</td>
+        </tr>
+      `).join("");
+
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            body { font-family: Calibri, Arial, sans-serif; color: #0f172a; }
+            table { border-collapse: collapse; width: 100%; margin-bottom: 18px; }
+            th, td { border: 1px solid #cbd5e1; padding: 7px 10px; font-size: 11pt; }
+            th { background-color: #065f46; color: #ffffff; font-weight: bold; text-align: center; }
+            .title-banner { background-color: #090d16; color: #ffffff; font-size: 15pt; font-weight: bold; text-align: left; padding: 12px; }
+            .sub-banner { background-color: #ecfdf5; color: #065f46; font-size: 11pt; font-weight: bold; padding: 8px 12px; }
+            .total-row td { background-color: #e2e8f0; font-weight: bold; border-top: 2px solid #475569; }
+          </style>
+        </head>
+        <body>
+          <table>
+            <tr>
+              <td colspan="11" class="title-banner">📊 SamRaf DA✓🕒M📍T — OYLIK DAVOMAT VA MAOSH HISOBOTI</td>
+            </tr>
+            <tr>
+              <td colspan="11" class="sub-banner">
+                📅 Hisobot oyi: ${escHtml(formatMonthTitle(selectedMonth))} &nbsp;&nbsp;|&nbsp;&nbsp; 🕒 Yaratilgan vaqt: ${escHtml(todayISO)} ${escHtml(getLocalTimeHM(now))} &nbsp;&nbsp;|&nbsp;&nbsp; 👷 Jami ishchilar: ${workers.length} nafar
+              </td>
+            </tr>
+            <tr>
+              <th>T/r</th>
+              <th>Ishchi ismi</th>
+              <th>Telefon raqami</th>
+              <th>Kunlik stavka</th>
+              <th>Ishlangan kun</th>
+              <th>Jami soat</th>
+              <th>Kechikish</th>
+              <th>Jami maosh</th>
+              <th>Olingan avans</th>
+              <th>Beriladigan qoldiq</th>
+              <th>Oylik holati</th>
+            </tr>
+            ${workerSummaryRows || `<tr><td colspan="11" style="text-align:center;">Bu oyda ma’lumot topilmadi</td></tr>`}
+            <tr class="total-row">
+              <td colspan="4" style="text-align:right;">JAMI UMUMIY KO‘RSATKICHLAR:</td>
+              <td style="text-align:center;">${grandDays} kun</td>
+              <td style="text-align:center;">${grandHours.toFixed(2)} soat</td>
+              <td style="text-align:center;">${formatMinutesReadable(grandLateMins)}</td>
+              <td style="text-align:right; color:#065f46;">${formatMoney(grandEarned)}</td>
+              <td style="text-align:right; color:#b45309;">-${formatMoney(grandAdvance)}</td>
+              <td style="text-align:right; color:#047857; background:#d1fae5;">${formatMoney(grandNet)}</td>
+              <td style="text-align:center;">—</td>
+            </tr>
+          </table>
+
+          <table>
+            <tr>
+              <th colspan="6" style="background-color:#0369a1; text-align:left; padding:9px 12px;">🧾 OBYEKT / ZAKAZ XARAJATLARI RO‘YXATI (${escHtml(formatMonthTitle(selectedMonth))})</th>
+            </tr>
+            <tr>
+              <th>T/r</th>
+              <th>Sana va vaqt</th>
+              <th>Kiritdi</th>
+              <th>Bo‘lim</th>
+              <th>Xarajat nomi</th>
+              <th>Summa</th>
+            </tr>
+            ${expenseRows || `<tr><td colspan="6" style="text-align:center;">Bu oyda xarajatlar kiritilmagan</td></tr>`}
+            <tr class="total-row">
+              <td colspan="5" style="text-align:right;">JAMI OBYEKT XARAJATLARI:</td>
+              <td style="text-align:right; color:#0369a1;">${formatMoney(totalExp)}</td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\uFEFF" + excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `SamRaf_Hisobot_${selectedMonth}.xls`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("📊 Excel hisobot jadvali yuklab olindi!");
+    }
+
+    function exportFullBackupJSON() {
+      const backup = {
+        exportedAt: getCurrentNow().toISOString(),
+        workers: getWorkersList(),
+        records: loadRecordsMap(),
+        advances: loadAdvancesList(),
+        expenses: loadExpensesList(),
+        payouts: loadPayoutsMap(),
+        objects: loadWorkObjectsList(),
+        tools: loadToolsInventoryList(),
+        clientPayments: loadClientPaymentsList()
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `SamRaf_Backup_${getLocalDateISO(getCurrentNow())}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("💾 Zaxira nusxa (JSON) saqlandi!");
+    }
+
+    function triggerImportBackupJSON() {
+      const fileInput = document.getElementById("backupImportFileInput");
+      if (fileInput) fileInput.click();
+    }
+
+    function handleImportBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.workers)) {
+            saveWorkersList(data.workers);
+            data.workers.forEach((w) => syncWorkerToCloud(w));
+          }
+          if (data.records && typeof data.records === "object") {
+            saveRecordsMap(data.records);
+            Object.keys(data.records).forEach((k) => syncRecordToCloud(k, data.records[k]));
+          }
+          if (Array.isArray(data.advances)) {
+            saveAdvancesList(data.advances);
+            data.advances.forEach((a) => syncAdvanceToCloud(a));
+          }
+          if (Array.isArray(data.expenses)) {
+            saveExpensesList(data.expenses);
+            data.expenses.forEach((ex) => syncExpenseToCloud(ex));
+          }
+          if (data.payouts && typeof data.payouts === "object") {
+            savePayoutsMap(data.payouts);
+            Object.keys(data.payouts).forEach((pk) => syncPayoutToCloud(pk, data.payouts[pk]));
+          }
+          if (Array.isArray(data.objects)) {
+            saveWorkObjectsList(data.objects);
+            data.objects.forEach((o) => syncObjectToCloud(o));
+          }
+          if (Array.isArray(data.tools)) {
+            saveToolsInventoryList(data.tools);
+            data.tools.forEach((t) => syncToolToCloud(t));
+          }
+          if (Array.isArray(data.clientPayments)) {
+            saveClientPaymentsList(data.clientPayments);
+            data.clientPayments.forEach((p) => syncClientPaymentToCloud(p));
+          }
+          renderAdminDashboard();
+          showToast("✅ Zaxira nusxa muvaffaqiyatli tiklandi!");
+        } catch (err) {
+          showToast("❌ Zaxira fayli noto‘g‘ri formatda!");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    window.__onCloudWorkersUpdate = (list) => {
+      cloudWorkersCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(cloudWorkersCache));
+      if (currentUser && currentUser.role === "admin") {
+        renderAdminDashboard();
+      } else if (currentUser && currentUser.role === "worker") {
+        const updatedMe = cloudWorkersCache.find((w) => w.id === currentUser.id);
+        if (updatedMe) {
+          currentUser = { ...updatedMe, role: "worker" };
+          localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
+          renderApp();
+        }
+      }
+    };
+
+    function renderApp() {
+      if (!currentUser || currentUser.role !== "worker") return;
+
+      const workers = getWorkersList();
+      const freshMe = workers.find((w) => w.id === currentUser.id);
+      if (freshMe) {
+        currentUser = { ...freshMe, role: "worker" };
+      }
+
+      const nameEl = document.getElementById("workerNameDisplay");
+      const rateEl = document.getElementById("workerRateDisplay");
+      if (nameEl) nameEl.textContent = currentUser.fullName || "Ishchi";
+      if (rateEl) {
+        const late22 = getWorkerOver10Rate(currentUser);
+        rateEl.textContent = `Kuniga: ${formatMoney(getWorkerDailyRate(currentUser))}${late22 > 0 ? ` • 22:00 gacha: ${formatMoney(late22)}` : ""}`;
+      }
+
+      const now = getCurrentNow();
+      const todayISO = getLocalDateISO(now);
+      const recordsMap = loadRecordsMap();
+      const todayRec = recordsMap[getRecordKey(currentUser.id, todayISO)];
+      const objectsList = loadWorkObjectsList();
+      const activeOrderId = (todayRec && todayRec.currentSiteId) || currentUser.assignedObjectId || (getSavedWorkplace() && getSavedWorkplace().id);
+      const assignedOrder = objectsList.find((o) => o.id === activeOrderId) || getSavedWorkplace();
+
+      const orderCard = document.getElementById("workerAssignedOrderCard");
+      const orderTitleEl = document.getElementById("workerOrderTitleDisplay");
+      const orderTaskEl = document.getElementById("workerOrderTaskDisplay");
+      const orderTeamEl = document.getElementById("workerOrderTeamDisplay");
+
+      if (orderCard && assignedOrder) {
+        orderCard.classList.remove("hidden");
+        if (orderTitleEl) orderTitleEl.textContent = assignedOrder.title || "Joriy zakaz";
+        if (orderTaskEl) {
+          orderTaskEl.textContent = assignedOrder.taskAnnouncement
+            ? `📋 Vazifa: ${assignedOrder.taskAnnouncement}`
+            : "📋 Hozircha alohida yozma topshiriq kiritilmagan.";
+        }
+        if (orderTeamEl) {
+          const teamNames = workers
+            .filter((w) => w.assignedObjectId === assignedOrder.id)
+            .map((w) => w.fullName);
+          orderTeamEl.textContent = teamNames.length > 0
+            ? `👥 Zakaz jamoasi (${teamNames.length} kishi): ${teamNames.join(", ")}`
+            : "👥 Zakaz jamoasi: Barcha faol ishchilar";
+        }
+      } else if (orderCard) {
+        orderCard.classList.add("hidden");
+      }
+
+      renderBossAnnouncementUI(true);
+      updateWorkerChatUnreadBadges();
+      updateGroupChatUnreadBadges();
+      updateClockAndLiveShift();
+    }
+
+    window.__onCloudReadyPushLocal = () => {
+      getLocalSavedWorkersOnly().forEach((w) => syncWorkerToCloud(w));
+      const recs = loadRecordsMap();
+      Object.keys(recs).forEach((k) => syncRecordToCloud(k, recs[k]));
+      loadAdvancesList().forEach((a) => syncAdvanceToCloud(a));
+      loadExpensesList().forEach((e) => syncExpenseToCloud(e));
+      const pays = loadPayoutsMap();
+      Object.keys(pays).forEach((pk) => syncPayoutToCloud(pk, pays[pk]));
+      loadWorkObjectsList().forEach((o) => syncObjectToCloud(o));
+      loadToolsInventoryList().forEach((t) => syncToolToCloud(t));
+      loadClientPaymentsList().forEach((p) => syncClientPaymentToCloud(p));
+      loadDirectChatMessages().forEach((m) => syncChatMessageToCloud(m));
+      loadGroupChatMessages().forEach((g) => syncGroupChatMessageToCloud(g));
+      loadOrderChatMessages().forEach((oc) => syncOrderChatMessageToCloud(oc));
+    };
+
+    window.__onCloudWorkplaceUpdate = () => {
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+    };
+
+    window.__onCloudObjectsUpdate = (list) => {
+      cloudObjectsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_OBJECTS_KEY, JSON.stringify(cloudObjectsCache));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+      else if (currentUser && currentUser.role === "worker") renderApp();
+    };
+
+    window.__onCloudToolsUpdate = (list) => {
+      cloudToolsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_TOOLS_KEY, JSON.stringify(cloudToolsCache));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+    };
+
+    window.__onCloudClientPaymentsUpdate = (list) => {
+      cloudClientPaymentsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_CLIENT_PAYMENTS_KEY, JSON.stringify(cloudClientPaymentsCache));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+    };
+
+    window.__onCloudAnnouncementUpdate = () => {
+      renderBossAnnouncementUI(true);
+    };
+
+    window.__onCloudRecordsUpdate = (map) => {
+      cloudRecordsCache = map || {};
+      localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(cloudRecordsCache));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+      else if (currentUser && currentUser.role === "worker") renderApp();
+    };
+
+    window.__onCloudAdvancesUpdate = (list) => {
+      cloudAdvancesCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_ADVANCES_KEY, JSON.stringify(cloudAdvancesCache));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+      else if (currentUser && currentUser.role === "worker") renderHistoryList();
+    };
+
+    window.__onCloudExpensesUpdate = (list) => {
+      cloudExpensesCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_EXPENSES_KEY, JSON.stringify(cloudExpensesCache));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+      else if (currentUser && currentUser.role === "worker") renderWorkerExpenses();
+    };
+
+    window.__onCloudPayoutsUpdate = (map) => {
+      cloudPayoutsCache = map || {};
+      localStorage.setItem(STORAGE_PAYOUTS_KEY, JSON.stringify(cloudPayoutsCache));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+      else if (currentUser && currentUser.role === "worker") renderHistoryList();
+    };
+
+    window.__onCloudChatsUpdate = (list) => {
+      cloudChatsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_CHAT_MESSAGES_KEY, JSON.stringify(cloudChatsCache));
+      if (activeDirectChatWorkerId && currentUser) {
+        markDirectChatAsRead(activeDirectChatWorkerId, currentUser.role);
+        renderDirectChatMessages();
+      }
+      if (currentUser && currentUser.role === "admin") {
+        renderAdminDashboard();
+      } else if (currentUser && currentUser.role === "worker") {
+        updateWorkerChatUnreadBadges();
+      }
+    };
+
+    window.__onCloudGroupChatsUpdate = (list) => {
+      cloudGroupChatsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_GROUP_CHAT_KEY, JSON.stringify(cloudGroupChatsCache));
+      if (isGroupChatOpen && currentUser) {
+        markSamRafGroupAsRead();
+        renderSamRafGroupMessages();
+      }
+      updateGroupChatUnreadBadges();
+    };
+
+    window.__onCloudOrderChatsUpdate = (list) => {
+      cloudOrderChatsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_ORDER_CHATS_KEY, JSON.stringify(cloudOrderChatsCache));
+      if (activeOrderChatObjectId && currentUser) {
+        renderOrderChatMessages();
+      }
+    };
+
+    function refreshWorkerLiveLocationSilently() {
+      if (!currentUser || currentUser.role !== "worker") return;
+      const now = getCurrentNow();
+      const nowMs = now.getTime();
+      const todayISO = getLocalDateISO(now);
+      const timeHM = getLocalTimeHM(now);
+      const recordsMap = loadRecordsMap();
+      const rec = recordsMap[getRecordKey(currentUser.id, todayISO)];
+      if (!rec || !rec.checkInTs || rec.checkOutTs) return;
+
+      captureWorkerGeolocation((geo) => {
+        if (!geo) return;
+        const distInfo = buildWorkplaceDistanceNote(geo, currentUser);
+        const sites = getCandidateWorkplacesForWorker(currentUser);
+        rec.lastGeo = geo;
+        rec.lastDistanceMeters = distInfo.distanceMeters;
+        if (distInfo.matchedSiteId) {
+          rec.currentSiteId = distInfo.matchedSiteId;
+          rec.currentSiteTitle = distInfo.matchedSiteTitle;
+        }
+
+        if (sites.length > 0) {
+          if (!distInfo.isInside && !rec.isPausedOutside) {
+            rec.isPausedOutside = true;
+            rec.pauseStartedTs = nowMs;
+            triggerWorkerPhoneAlert(
+              `⏸️ Siz zakaz hududidan (${WORKPLACE_RADIUS_METERS} m) tashqariga chiqdingiz — ish vaqti vaqtincha to‘xtatildi!`
+            );
+            sendTelegramNotification(
+              `⏸️ <b>HUDUDDAN TASHQARIGA CHIQDI (PAUZA)</b>\n` +
+              `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
+              `🏢 <b>Zakaz:</b> ${distInfo.matchedSiteTitle}\n` +
+              `⏰ <b>Vaqt:</b> ${timeHM}\n` +
+              `📏 <b>Masofa:</b> ${formatDistanceText(distInfo.distanceMeters)} uzoqlashdi\n` +
+              `🛑 <i>Ish vaqti avtomatik to‘xtatildi.</i>`
+            );
+          } else if (distInfo.isInside && rec.isPausedOutside) {
+            const pausedAddedSec = rec.pauseStartedTs ? Math.max(0, Math.floor((nowMs - rec.pauseStartedTs) / 1000)) : 0;
+            rec.pausedTotalSeconds = Number(rec.pausedTotalSeconds || 0) + pausedAddedSec;
+            rec.isPausedOutside = false;
+            rec.pauseStartedTs = null;
+            triggerWorkerPhoneAlert(
+              `▶️ Zakaz hududiga qaytdingiz (${distInfo.matchedSiteTitle}) — ish vaqti davom etmoqda!`
+            );
+            sendTelegramNotification(
+              `▶️ <b>HUDUDGA QAYTDI (DAVOM ETMOQDA)</b>\n` +
+              `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
+              `🏢 <b>Zakaz:</b> ${distInfo.matchedSiteTitle}\n` +
+              `⏰ <b>Vaqt:</b> ${timeHM}\n` +
+              `⏱️ <b>Tashqarida bo‘lgan vaqt:</b> ${formatMinutesReadable(Math.round(pausedAddedSec / 60))}`
+            );
+          }
+        }
+
+        rec.workedSeconds = getEffectiveWorkedSeconds(rec, nowMs);
+        saveRecordsMap(recordsMap);
+        syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
+        updateClockAndLiveShift();
+      });
+    }
+
+    async function sendTelegramNotification(text) {
+      if (!navigator.onLine) {
+        enqueueOfflineTask({ type: "telegram", text });
+        return;
+      }
+      try {
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: CHANNEL_CHAT_ID,
+            text,
+            parse_mode: "HTML"
+          })
+        });
+        if (!res.ok) {
+          enqueueOfflineTask({ type: "telegram", text });
+        }
+      } catch (err) {
+        enqueueOfflineTask({ type: "telegram", text });
+      }
+    }
+
+    function autoCloseUnfinishedShifts() {
+      const now = getCurrentNow();
+      const nowMs = now.getTime();
+      const todayISO = getLocalDateISO(now);
+      const recordsMap = loadRecordsMap();
+      const workers = getWorkersList();
+      let hasChanges = false;
+
+      Object.keys(recordsMap).forEach((key) => {
+        const rec = recordsMap[key];
+        if (!rec || !rec.checkInTs || rec.checkOutTs) return;
+
+        const [y, m, d] = rec.date.split("-").map(Number);
+        const deadlineDate = new Date(y, m - 1, d + 1, AUTO_END_NEXT_DAY_HOUR, AUTO_END_MINUTE, 0);
+        const deadlineMs = deadlineDate.getTime();
+
+        if (nowMs >= deadlineMs) {
+          if (rec.isPausedOutside && rec.pauseStartedTs) {
+            rec.pausedTotalSeconds = Number(rec.pausedTotalSeconds || 0) + Math.max(0, Math.floor((deadlineMs - rec.pauseStartedTs) / 1000));
+            rec.isPausedOutside = false;
+            rec.pauseStartedTs = null;
+          }
+          rec.checkOutTs = deadlineMs;
+          rec.checkOutStr = `${pad2(AUTO_END_NEXT_DAY_HOUR)}:${pad2(AUTO_END_MINUTE)} (Avto)`;
+          rec.workedSeconds = getEffectiveWorkedSeconds(rec, deadlineMs);
+          rec.overtimeSeconds = calculateOvertimeSeconds(rec.date, rec.checkInTs, deadlineMs);
+          rec.autoClosed = true;
+          hasChanges = true;
+          syncRecordToCloud(key, rec);
+
+          const worker = workers.find((w) => w.id === rec.workerId);
+          const workerName = worker ? worker.fullName : rec.workerId;
+          const totalPay = calculateDailyEarningsByTier(rec.workedSeconds, worker, rec);
+
+          sendTelegramNotification(
+            `🤖 <b>AVTOMATIK ISH YOPILDI (04:00)</b>\n` +
+            `👤 <b>Ishchi:</b> ${workerName}\n` +
+            `📅 <b>Sana:</b> ${rec.date}\n` +
+            `🟢 <b>Kelgan:</b> ${rec.checkInStr}\n` +
+            `🔴 <b>Yopilgan:</b> 04:00 (tungi avtomatik)\n` +
+            `⏱️ <b>Ishlangan vaqt:</b> ${formatDurationHMS(rec.workedSeconds)}\n` +
+            `💰 <b>Kunlik hisob:</b> ${formatMoney(totalPay)}`
+          );
+        }
+      });
+
+      if (hasChanges) {
+        saveRecordsMap(recordsMap);
+      }
+
+      if (currentUser && currentUser.role === "worker") {
+        const todayRec = recordsMap[getRecordKey(currentUser.id, todayISO)];
+        if (todayRec && todayRec.checkInTs && !todayRec.checkOutTs && now.getHours() >= SHIFT_END_REMINDER_HOUR) {
+          const remindKey = `samraf_18_reminded_${currentUser.id}_${todayISO}`;
+          if (!localStorage.getItem(remindKey)) {
+            localStorage.setItem(remindKey, "1");
+            triggerWorkerPhoneAlert(
+              "🔔 Eslatma: Soat 18:00 bo‘ldi! Ish tugagan bo‘lsa «🔴 Ishdan ketdim» tugmasini bosing."
+            );
+            sendTelegramNotification(
+              `🔔 <b>18:00 ESLATMA</b>\n` +
+              `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
+              `⏰ Asosiy ish vaqti (18:00) tugadi, hali «Ishdan ketdim» bosilmadi.`
+            );
+          }
+        }
+      }
+    }
+
+    function applyPersonalWorkerInviteFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const encoded = params.get("w");
+        if (!encoded) return null;
+        const jsonStr = decodeURIComponent(escape(atob(encoded)));
+        const data = JSON.parse(jsonStr);
+        if (!data || !data.login || !data.password || !data.fullName) return null;
+
+        if (data.wp && typeof data.wp.lat === "number" && typeof data.wp.lng === "number") {
+          localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(data.wp));
+        }
+
+        const workers = getWorkersList();
+        const existingIdx = workers.findIndex((w) => w.login === data.login);
+        const syncedWorker = {
+          id: data.id || `worker_${Date.now()}`,
+          login: data.login,
+          password: data.password,
+          fullName: data.fullName,
+          phone: data.phone || "",
+          dailyRate: Number(data.dailyRate || data.hourlyRate) || 150000,
+          hourlyRate: Number(data.dailyRate || data.hourlyRate) || 150000,
+          over10HourlyRate: Number(data.over10HourlyRate) || 0,
+          restDays: Array.isArray(data.restDays) ? data.restDays : []
+        };
+
+        if (existingIdx !== -1) {
+          workers[existingIdx] = { ...workers[existingIdx], ...syncedWorker };
+        } else {
+          workers.push(syncedWorker);
+        }
+        saveWorkersList(workers);
+        openedViaPersonalInvite = true;
+        currentUser = { ...syncedWorker, role: "worker" };
+        localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (err) {}
+        return currentUser;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function toggleLoginPasswordVisibility() {
+      const passInput = document.getElementById("passwordInput");
+      const showIcon = document.getElementById("eyeIconShow");
+      const hideIcon = document.getElementById("eyeIconHide");
+      const toggleBtn = document.getElementById("togglePasswordBtn");
+      if (!passInput) return;
+
+      const isHidden = passInput.type === "password";
+      passInput.type = isHidden ? "text" : "password";
+      if (showIcon) showIcon.classList.toggle("hidden", isHidden);
+      if (hideIcon) hideIcon.classList.toggle("hidden", !isHidden);
+      if (toggleBtn) {
+        const label = isHidden ? "Parolni yashirish" : "Parolni ko‘rish";
+        toggleBtn.setAttribute("aria-label", label);
+        toggleBtn.setAttribute("title", label);
+      }
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const loginVal = document.getElementById("loginInput").value.trim().toLowerCase();
+      const passVal = document.getElementById("passwordInput").value.trim();
+      const errBox = document.getElementById("loginErrorBox");
+
+      if (loginVal === ADMIN_CREDENTIALS.login && passVal === ADMIN_CREDENTIALS.password) {
+        errBox.classList.add("hidden");
+        currentUser = { ...ADMIN_CREDENTIALS };
+        localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
+        enterAuthorizedApp();
+        return;
+      }
+
+      const workers = getWorkersList();
+      const found = workers.find(
+        (w) => w.login.toLowerCase() === loginVal && w.password === passVal
+      );
+
+      if (!found) {
+        errBox.textContent = "❌ Login yoki parol noto‘g‘ri! Rahbar bergan ma’lumotlarni tekshiring.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      currentUser = { ...found, role: "worker" };
+      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
+      enterAuthorizedApp();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_USER_KEY);
+      currentUser = null;
+      if (clockIntervalId) {
+        clearInterval(clockIntervalId);
+        clockIntervalId = null;
+      }
+      document.getElementById("mainAppView").classList.add("hidden");
+      document.getElementById("adminAppView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      const passInput = document.getElementById("passwordInput");
+      if (passInput) {
+        passInput.value = "";
+        passInput.type = "password";
+      }
+      const showIcon = document.getElementById("eyeIconShow");
+      const hideIcon = document.getElementById("eyeIconHide");
+      if (showIcon) showIcon.classList.remove("hidden");
+      if (hideIcon) hideIcon.classList.add("hidden");
+    }
+
+    function enterAuthorizedApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      autoCloseUnfinishedShifts();
+      renderBossAnnouncementUI(true);
+
+      if (currentUser.role === "admin") {
+        document.getElementById("mainAppView").classList.add("hidden");
+        document.getElementById("adminAppView").classList.remove("hidden");
+        populateAdminMonthOptions();
+        const manualDateEl = document.getElementById("manualAttDateInput");
+        if (manualDateEl && !manualDateEl.value) {
+          manualDateEl.value = getLocalDateISO(getCurrentNow());
+        }
+        renderAdminDashboard();
+        updateGroupChatUnreadBadges();
+        if (clockIntervalId) clearInterval(clockIntervalId);
+        clockIntervalId = setInterval(() => {
+          autoCloseUnfinishedShifts();
+          renderBossAnnouncementUI(false);
+          renderAdminDashboard();
+        }, 15000);
+        return;
+      }
+
+      document.getElementById("adminAppView").classList.add("hidden");
+      document.getElementById("mainAppView").classList.remove("hidden");
+      requestOneTimeLocationPermissionOnSetup();
+
+      populateMonthOptions();
+      renderApp();
+      updateWorkerChatUnreadBadges();
+      updateGroupChatUnreadBadges();
+      refreshWorkerLiveLocationSilently();
+
+      if (clockIntervalId) clearInterval(clockIntervalId);
+      clockIntervalId = setInterval(() => {
+        autoCloseUnfinishedShifts();
+        renderBossAnnouncementUI(true);
+        updateClockAndLiveShift();
+      }, 1000);
+    }
+
+    function handleDailyPlanChoice(choice) {
+      if (!currentUser || currentUser.role === "admin") return;
+      const now = getCurrentNow();
+      const todayISO = getLocalDateISO(now);
+      const recordsMap = loadRecordsMap();
+      const rec = getOrCreateRecord(recordsMap, currentUser.id, todayISO);
+
+      const planCard = document.getElementById("morningPlanCard");
+      const btnRow = document.getElementById("planButtonsRow");
+      const feedback = document.getElementById("planFeedbackText");
+
+      if (choice === "yes") {
+        rec.planStatus = "working";
+        saveRecordsMap(recordsMap);
+        syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
+        btnRow.classList.add("hidden");
+        feedback.textContent = "✅ Ajoyib! Ishga yetib kelganingizda «🟢 Ishga keldim» tugmasini bosing.";
+        feedback.style.color = "#6ee7b7";
+        feedback.classList.remove("hidden");
+        updateClockAndLiveShift();
+
+        setTimeout(() => {
+          planCard.classList.add("collapsing");
+          setTimeout(() => {
+            planCard.classList.add("hidden");
+          }, 560);
+        }, 700);
+      } else {
+        rec.planStatus = "resting";
+        saveRecordsMap(recordsMap);
+        syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
+        btnRow.classList.add("hidden");
+        feedback.textContent = "🌙 Tushunarli! Bugun dam olish kuni deb belgilandi.";
+        feedback.style.color = "#c7d2fe";
+        feedback.classList.remove("hidden");
+
+        setTimeout(() => {
+          planCard.classList.add("collapsing");
+          setTimeout(() => {
+            planCard.classList.add("hidden");
+            updateClockAndLiveShift();
+          }, 560);
+        }, 700);
+
         sendTelegramNotification(
-          `📋 <b>ZAKAZ TOPSHIRIG‘I YANGILANDI</b>\n` +
-          `🏢 <b>Zakaz:</b> ${objs[idx].title}\n` +
-          `📝 <b>Vazifa:</b> ${taskText}`
+          `🌙 <b>DAM OLISH KUNI</b>\n` +
+          `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
+          `📅 <b>Sana:</b> ${todayISO}\n` +
+          `ℹ️ Bugun ishga chiqmasligini ma’lum qildi.`
         );
       }
     }
@@ -4913,16 +6219,16 @@
     }
 
     function evaluateMorningReminder(now, rec) {
-      if (newTaskInput) newTaskInput.value = "";
-      renderAdminDashboard();
-      showToast(`📍 «${title}» yaratildi va pastga alohida panel bo‘lib qo‘shildi!`);
+      if (now.getHours() < SHIFT_START_HOUR) return;
+      if (rec.planStatus !== "pending" || rec.checkInTs) return;
 
-      sendTelegramNotification(
-        `🏢 <b>YANGI ZAKAZ QO‘SHILDI</b>\n` +
-        `📌 <b>Nomi:</b> ${title}\n` +
-        (budget > 0 ? `💰 <b>Kelishilgan byudjet:</b> ${formatMoney(budget)}\n` : "") +
-        (taskAnnouncement ? `📋 <b>Topshiriq:</b> ${taskAnnouncement}\n` : "") +
-        `🗺️ <a href="https://maps.google.com/?q=${newObj.lat},${newObj.lng}">Xaritada ko‘rish</a>`
+      const todayISO = getLocalDateISO(now);
+      const notifiedKey = `samraf_morning_reminded_${currentUser.id}_${todayISO}`;
+      if (localStorage.getItem(notifiedKey)) return;
+
+      localStorage.setItem(notifiedKey, "1");
+      triggerWorkerPhoneAlert(
+        "⏰ Soat 08:00 bo‘ldi! Bugun ishga chiqasizmi? Tanlang."
       );
     }
 
@@ -5338,12 +6644,6 @@
 
       renderAdminDashboard();
       showToast(`✅ ${fullName} qo‘shildi va «SamRaf» gruppasiga kiritildi!`);
-      sendTelegramNotification(
-        `👷 <b>YANGI ISHCHI QO‘SHILDI</b>\n` +
-        `👤 <b>Ism:</b> ${fullName}\n` +
-        `📞 <b>Telefon:</b> ${phone}\n` +
-        `💰 <b>Kunlik stavka:</b> ${formatMoney(dailyRate)}/kun`
-      );
       openDirectChatWithWorker(newWorker.id);
     }
 
