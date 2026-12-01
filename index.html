@@ -18,7 +18,6 @@
   <link id="dynamicAppleIconLink" rel="apple-touch-icon" sizes="512x512" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23065f46%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23090d16%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22120%22%20fill%3D%22url(%23g1)%22%2F%3E%3Crect%20x%3D%22116%22%20y%3D%22176%22%20width%3D%2284%22%20height%3D%2213%22%20rx%3D%226.5%22%20fill%3D%22%2334d399%22%2F%3E%3Ctext%20x%3D%22256%22%20y%3D%22282%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%22104%22%20letter-spacing%3D%22-3%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%3ESamRaf%3C%2Ftext%3E%3Cg%20transform%3D%22translate(256%2C%20334)%22%3E%3Ctext%20x%3D%22-112%22%20y%3D%2211%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2232%22%20letter-spacing%3D%224%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ee7b7%22%3EDA%3C%2Ftext%3E%3Cpath%20d%3D%22M-76%20-6%20L-67%208%20L-54%20-13%22%20fill%3D%22none%22%20stroke%3D%22%2334d399%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cg%20transform%3D%22translate(-31%2C%200)%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2212.5%22%20fill%3D%22none%22%20stroke%3D%22%236ee7b7%22%20stroke-width%3D%223.4%22%2F%3E%3Cpath%20d%3D%22M0%20-6.5%20V0%20L4.5%203%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2212%22%20y%3D%2211%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2232%22%20letter-spacing%3D%222%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ee7b7%22%3EM%3C%2Ftext%3E%3Cg%20transform%3D%22translate(50%2C%20-1)%22%3E%3Cpath%20d%3D%22M0%20-13%20C-7.5%20-13%20-13%20-7.5%20-13%200%20C-13%209%200%2018%200%2018%20C0%2018%2013%209%2013%200%20C13%20-7.5%207.5%20-13%200%20-13%20Z%22%20fill%3D%22%2334d399%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-1%22%20r%3D%224.5%22%20fill%3D%22%23064e3b%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2286%22%20y%3D%2211%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2232%22%20letter-spacing%3D%222%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ee7b7%22%3ET%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
   <script>
-    // iPhone va Android uy ekrani uchun SVG ikonkani avtomatik 512x512 PNG rasmga aylantirish
     (function generatePngAppIcons() {
       try {
         const canvas = document.createElement("canvas");
@@ -27,34 +26,29 @@
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        // Fon gradienti
         const grad = ctx.createLinearGradient(0, 0, 512, 512);
         grad.addColorStop(0, "#065f46");
         grad.addColorStop(1, "#090d16");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 512);
 
-        // Yuqoridagi yashil chiziqcha
         ctx.fillStyle = "#34d399";
         ctx.beginPath();
         ctx.roundRect(116, 174, 84, 13, 6.5);
         ctx.fill();
 
-        // SamRaf asosiy yozuvi
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 100px Inter, -apple-system, Arial, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
         ctx.fillText("SamRaf", 256, 282);
 
-        // DA✓🕒M📍T belgilar qatori
         ctx.save();
         ctx.translate(256, 336);
         ctx.fillStyle = "#6ee7b7";
         ctx.font = "700 32px Inter, -apple-system, Arial, sans-serif";
         ctx.fillText("DA", -112, 11);
 
-        // Ptichka (✓)
         ctx.strokeStyle = "#34d399";
         ctx.lineWidth = 4.6;
         ctx.lineCap = "round";
@@ -65,7 +59,6 @@
         ctx.lineTo(-54, -13);
         ctx.stroke();
 
-        // Soatcha (🕒)
         ctx.strokeStyle = "#6ee7b7";
         ctx.lineWidth = 3.5;
         ctx.beginPath();
@@ -79,11 +72,9 @@
         ctx.lineTo(-26.5, 3);
         ctx.stroke();
 
-        // M harfi
         ctx.fillStyle = "#6ee7b7";
         ctx.fillText("M", 12, 11);
 
-        // GPS nuqta (📍)
         ctx.fillStyle = "#34d399";
         ctx.beginPath();
         ctx.moveTo(50, -14);
@@ -97,7 +88,6 @@
         ctx.arc(50, -2, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // T harfi
         ctx.fillStyle = "#6ee7b7";
         ctx.fillText("T", 86, 11);
         ctx.restore();
@@ -111,7 +101,6 @@
           favLink.href = pngDataUrl;
         }
 
-        // Dinamik PNG manifest (Android uchun)
         const manifestObj = {
           name: "SamRaf Davomat",
           short_name: "SamRaf",
@@ -261,74 +250,6 @@
       font-size: 13px;
       color: #94a3b8;
       margin-top: 4px;
-    }
-
-    .pin-dots-row {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      margin: 18px 0 20px;
-    }
-
-    .pin-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid rgba(148, 163, 184, 0.45);
-      background: rgba(15, 23, 42, 0.6);
-      transition: all 0.16s ease;
-    }
-
-    .pin-dot.filled {
-      background: #10b981;
-      border-color: #34d399;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.65);
-      transform: scale(1.12);
-    }
-
-    .pin-dot.error {
-      background: #ef4444;
-      border-color: #f87171;
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.65);
-    }
-
-    .pin-keypad-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 11px;
-      max-width: 290px;
-      margin: 0 auto;
-    }
-
-    .pin-key-btn {
-      height: 60px;
-      border-radius: 18px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      color: #ffffff;
-      font-size: 23px;
-      font-weight: 800;
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.1s ease, background 0.15s ease;
-      user-select: none;
-      touch-action: manipulation;
-    }
-
-    .pin-key-btn:active {
-      transform: scale(0.93);
-      background: rgba(16, 185, 129, 0.24);
-      border-color: rgba(16, 185, 129, 0.55);
-    }
-
-    .pin-key-btn.action-key {
-      font-size: 15px;
-      font-weight: 700;
-      color: #94a3b8;
-      background: rgba(30, 41, 59, 0.65);
     }
 
     .form-group {
@@ -528,29 +449,8 @@
       transition: all 0.2s ease;
     }
 
-    .btn-lunch {
-      width: 100%;
-      margin-top: 10px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #ffffff;
-      border: none;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 18px rgba(245, 158, 11, 0.25);
-      transition: all 0.2s ease;
-    }
-
-    .btn-lunch.active-lunch {
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      box-shadow: 0 8px 18px rgba(56, 189, 248, 0.28);
-    }
-
     .btn-checkin:disabled,
-    .btn-checkout:disabled,
-    .btn-lunch:disabled {
+    .btn-checkout:disabled {
       opacity: 0.38;
       cursor: not-allowed;
       box-shadow: none;
@@ -1115,43 +1015,11 @@
   </div>
 
   <div class="app-shell">
-    <div id="pinUnlockView" class="card hidden" style="margin-top: 18px;">
-      <div class="login-hero">
-        <div class="brand-badge" style="margin: 0 auto; width: 54px; height: 54px; font-size: 26px;">🔢</div>
-        <h1 id="pinUnlockWorkerName">Xush kelibsiz!</h1>
-        <p>Tizimga kirish uchun 4 xonali PIN-kodingizni tering</p>
-      </div>
-
-      <div id="pinUnlockErrorBox" class="error-banner hidden" style="text-align: center;"></div>
-
-      <div class="pin-dots-row" id="pinUnlockDots">
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-      </div>
-
-      <div class="pin-keypad-grid">
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '1')">1</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '2')">2</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '3')">3</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '4')">4</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '5')">5</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '6')">6</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '7')">7</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '8')">8</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '9')">9</button>
-        <button type="button" class="pin-key-btn action-key" onclick="switchToLoginForm()">Login</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('unlock', '0')">0</button>
-        <button type="button" class="pin-key-btn action-key" onclick="backspacePinDigit('unlock')">⌫</button>
-      </div>
-    </div>
-
     <div id="loginView" class="card" style="margin-top: 18px;">
       <div class="login-hero">
         <div class="brand-badge" style="margin: 0 auto; width: 54px; height: 54px; font-size: 26px;">⏱️</div>
         <h1>SamRaf Davomat</h1>
-        <p>Avval rahbar bergan login va parolni kiriting, so‘ng 4 raqamli PIN-kod o‘rnatasiz</p>
+        <p>Rahbar bergan login va parolni kiriting</p>
         <div id="loginCloudStatusLabel" style="font-size: 11px; color: #94a3b8; margin-top: 6px;">⏳ Bulutli bazaga ulanmoqda...</div>
       </div>
 
@@ -1163,53 +1031,11 @@
           <input id="loginInput" class="form-input" type="text" placeholder="Loginingizni kiriting" autocomplete="username" autocapitalize="none" autocorrect="off" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="passwordInput">Parol (yoki PIN-kod)</label>
+          <label class="form-label" for="passwordInput">Parol</label>
           <input id="passwordInput" class="form-input" type="password" placeholder="Rahbar bergan parolni kiriting" autocomplete="current-password" required />
         </div>
         <button id="loginSubmitBtn" type="submit" class="primary-btn">🔐 Tizimga kirish</button>
       </form>
-
-      <div id="savedWorkerPinSwitchBox" class="hidden" style="margin-top: 10px;">
-        <button type="button" onclick="openSavedWorkerPinPad()" style="width:100%; background:rgba(16,185,129,0.14); color:#6ee7b7; border:1px solid rgba(16,185,129,0.35); border-radius:14px; padding:11px; font-size:13px; font-weight:700; cursor:pointer;">
-          🔢 4 xonali PIN-kod orqali tez kirish
-        </button>
-      </div>
-    </div>
-
-    <div id="setPersonalPassView" class="card hidden" style="margin-top: 18px;">
-      <div class="login-hero">
-        <div class="brand-badge" style="margin: 0 auto; width: 54px; height: 54px; font-size: 26px; background: linear-gradient(135deg, #f59e0b, #d97706);">🔢</div>
-        <h1 id="personalPassWorkerTitle">4 xonali PIN-kod yarating</h1>
-        <p id="pinSetupSubtitle">Rahbar bergan login-parol qabul qilindi. Endi o‘zingiz uchun <b>4 ta raqamli PIN-kod</b> o‘rnating (Click / Payme kabi):</p>
-      </div>
-
-      <div style="background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.42); color: #fde68a; border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; text-align: center; margin-bottom: 10px; line-height: 1.4;">
-        ⚠️ Bu shaxsiy 4 raqamli PIN-kodingiz — uni esingizdan chiqarmang!
-      </div>
-
-      <div id="personalPassErrorBox" class="error-banner hidden" style="text-align: center;"></div>
-
-      <div class="pin-dots-row" id="pinSetupDots">
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-      </div>
-
-      <div class="pin-keypad-grid">
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '1')">1</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '2')">2</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '3')">3</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '4')">4</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '5')">5</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '6')">6</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '7')">7</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '8')">8</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '9')">9</button>
-        <button type="button" class="pin-key-btn action-key" onclick="resetPinSetupStep()">Tozalash</button>
-        <button type="button" class="pin-key-btn" onclick="pressPinDigit('setup', '0')">0</button>
-        <button type="button" class="pin-key-btn action-key" onclick="backspacePinDigit('setup')">⌫</button>
-      </div>
     </div>
 
     <div id="mainAppView" class="hidden">
@@ -1268,17 +1094,15 @@
             🔄 Qo‘shimcha ishga qaytish (Davom ettirish)
           </button>
 
-          <button id="lunchToggleBtn" type="button" class="btn-lunch hidden" onclick="handleToggleLunch()">
-            🍽️ Tushlikka chiqdim (13:00 – 14:00)
-          </button>
-
           <div id="reminder18Box" class="reminder-alert-box hidden">
             🔔 Eslatma: Asosiy ish vaqti (18:00) yakunlandi! Ishingiz tugagan bo‘lsa, <b>«🔴 Ishdan ketdim»</b> tugmasini bosishni unutmang.
           </div>
 
           <div id="restDayBanner" class="rest-day-banner hidden">
-            🌙 Bugun dam olish kuni belgilandi.<br />
-            Ish vaqti hisoblanmaydi — xotirjam dam oling!
+            <div>🌙 Bugun dam olish kuni belgilandi.<br />Ish vaqti hisoblanmaydi — xotirjam dam oling!</div>
+            <button type="button" onclick="handleCancelRestAndWorkToday()" style="margin-top: 10px; background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 12px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">
+              🔄 Rejani o‘zgartirish (Ishga chiqaman)
+            </button>
           </div>
 
           <div class="live-metrics">
@@ -1311,7 +1135,7 @@
         <div class="month-header">
           <div>
             <div style="font-size: 16px; font-weight: 800;">💰 Kunlar & Pul</div>
-            <div style="font-size: 12px; color: #94a3b8;">Oylik kalendar, ishlangan kunlar, avans va PIN</div>
+            <div style="font-size: 12px; color: #94a3b8;">Oylik kalendar, ishlangan kunlar va avans</div>
           </div>
           <select id="monthSelect" class="month-select" onchange="renderHistoryList()"></select>
         </div>
@@ -1356,16 +1180,6 @@
             <button type="button" class="mini-btn" onclick="handleAddWorkerAdvance()">📩 So‘rash</button>
           </div>
           <div id="advanceListContainer"></div>
-        </div>
-
-        <div class="advance-box" style="border-color: rgba(16, 185, 129, 0.32);">
-          <div style="font-size: 13.5px; font-weight: 700; color: #6ee7b7;">🔢 Shaxsiy 4 xonali PIN-kodni almashtirish</div>
-          <div style="font-size: 11.5px; color: #94a3b8; margin-top: 2px;">Kirish uchun yangi 4 ta raqam o‘rnatishingiz mumkin</div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px; margin-top: 8px;">
-            <input id="workerNewPinInput" class="mini-input" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="Yangi PIN (4 raqam)" />
-            <input id="workerConfirmPinInput" class="mini-input" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="Qayta kiriting" />
-            <button type="button" class="mini-btn" style="background: linear-gradient(135deg, #10b981, #059669);" onclick="handleWorkerChangePin()">Saqlash</button>
-          </div>
         </div>
 
         <div style="font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px;">📅 Ishlangan kunlar ro‘yxati</div>
@@ -1516,7 +1330,7 @@
               <select id="manualAttWorkerSelect" class="mini-input" required></select>
               <input id="manualAttDateInput" class="mini-input" type="date" required />
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr 0.9fr; gap: 7px; margin-bottom: 8px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px;">
               <div>
                 <div style="font-size: 10.5px; color: #94a3b8; margin-bottom: 3px;">Kelgan vaqti</div>
                 <input id="manualAttStartInput" class="mini-input" type="time" value="08:00" required />
@@ -1524,10 +1338,6 @@
               <div>
                 <div style="font-size: 10.5px; color: #94a3b8; margin-bottom: 3px;">Ketgan vaqti</div>
                 <input id="manualAttEndInput" class="mini-input" type="time" value="18:00" required />
-              </div>
-              <div>
-                <div style="font-size: 10.5px; color: #94a3b8; margin-bottom: 3px;">Tushlik (daq)</div>
-                <input id="manualAttLunchInput" class="mini-input" type="number" min="0" max="240" value="60" />
               </div>
             </div>
             <button type="submit" class="mini-btn" style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); padding: 10px;">
@@ -1641,12 +1451,13 @@
 
       <section id="adminTabTools" class="card hidden" style="margin-top: 14px;">
         <div style="font-size: 16px; font-weight: 800; margin-bottom: 4px;">🔧 Asbob-uskunalar (Sklad) nazorati</div>
-        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Perforator, bolgarka, lazer uroven va boshqa asboblar kimda va qaysi zakazda ekanini kuzating</div>
+        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Perforator, bolgarka, lazer uroven va boshqa asboblar kimda, nechta va qaysi zakazda ekanini kuzating</div>
 
         <div class="advance-box" style="border-color: rgba(245, 158, 11, 0.38);">
           <div style="font-size: 13.5px; font-weight: 700; color: #fde68a; margin-bottom: 8px;">➕ Yangi asbob qo‘shish</div>
-          <div class="form-group" style="margin-bottom: 8px;">
-            <input id="newToolNameInput" class="mini-input" type="text" placeholder="Asbob nomi (masalan: Perforator Bosch, Lazer uroven)" />
+          <div style="display: grid; grid-template-columns: 1fr 92px; gap: 7px; margin-bottom: 8px;">
+            <input id="newToolNameInput" class="mini-input" type="text" placeholder="Asbob nomi (masalan: Perforator Bosch)" />
+            <input id="newToolQtyInput" class="mini-input" type="number" min="1" step="1" value="1" placeholder="Nechta" />
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px;">
             <select id="newToolWorkerSelect" class="mini-input"></select>
@@ -1670,7 +1481,7 @@
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px;">
             <input id="newWorkerLogin" class="mini-input" type="text" placeholder="Login (kichik harf)" autocapitalize="none" required />
-            <input id="newWorkerPass" class="mini-input" type="text" placeholder="Bir martalik parol" required />
+            <input id="newWorkerPass" class="mini-input" type="text" placeholder="Parol" required />
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px;">
             <input id="newWorkerRate" class="mini-input" type="number" min="1000" step="1000" placeholder="Soatlik stavka (so'm)" required />
@@ -1728,7 +1539,6 @@
     const DEFAULT_WORKERS_DIRECTORY = [];
 
     const STORAGE_USER_KEY = "samraf_current_user_v3";
-    const STORAGE_LAST_PIN_WORKER_KEY = "samraf_last_pin_worker_id_v1";
     const STORAGE_RECORDS_KEY = "samraf_attendance_records_v3";
     const STORAGE_ADVANCES_KEY = "samraf_advances_v3";
     const STORAGE_EXPENSES_KEY = "samraf_expenses_v1";
@@ -1756,247 +1566,8 @@
     ];
 
     let currentUser = null;
-    let pendingFirstLoginWorker = null;
     let clockIntervalId = null;
     let openedViaPersonalInvite = false;
-
-    let pinSetupStep = 1;
-    let pinSetupFirstBuffer = "";
-    let pinSetupCurrentBuffer = "";
-    let pinUnlockBuffer = "";
-    let pinUnlockTargetWorkerId = null;
-
-    function updatePinDotsUI(dotsContainerId, length, isError = false) {
-      const container = document.getElementById(dotsContainerId);
-      if (!container) return;
-      const dots = container.querySelectorAll(".pin-dot");
-      dots.forEach((dot, idx) => {
-        dot.classList.toggle("filled", idx < length && !isError);
-        dot.classList.toggle("error", isError);
-      });
-    }
-
-    function resetPinSetupStep() {
-      pinSetupStep = 1;
-      pinSetupFirstBuffer = "";
-      pinSetupCurrentBuffer = "";
-      const errBox = document.getElementById("personalPassErrorBox");
-      const subEl = document.getElementById("pinSetupSubtitle");
-      if (errBox) errBox.classList.add("hidden");
-      if (subEl) {
-        subEl.innerHTML = "Rahbar bergan login-parol qabul qilindi. Endi o‘zingiz uchun <b>4 ta raqamli PIN-kod</b> o‘rnating (Click / Payme kabi):";
-      }
-      updatePinDotsUI("pinSetupDots", 0, false);
-    }
-
-    function pressPinDigit(mode, digit) {
-      if (mode === "setup") {
-        if (!pendingFirstLoginWorker) return;
-        const errBox = document.getElementById("personalPassErrorBox");
-        if (errBox) errBox.classList.add("hidden");
-
-        if (pinSetupCurrentBuffer.length >= 4) return;
-        pinSetupCurrentBuffer += String(digit);
-        updatePinDotsUI("pinSetupDots", pinSetupCurrentBuffer.length, false);
-
-        if (pinSetupCurrentBuffer.length === 4) {
-          setTimeout(() => {
-            if (pinSetupStep === 1) {
-              pinSetupFirstBuffer = pinSetupCurrentBuffer;
-              pinSetupCurrentBuffer = "";
-              pinSetupStep = 2;
-              const subEl = document.getElementById("pinSetupSubtitle");
-              if (subEl) {
-                subEl.innerHTML = "🔁 Tasdiqlash uchun o‘sha <b>4 raqamli PIN-kodni</b> yana bir marta tering:";
-              }
-              updatePinDotsUI("pinSetupDots", 0, false);
-            } else {
-              if (pinSetupCurrentBuffer !== pinSetupFirstBuffer) {
-                updatePinDotsUI("pinSetupDots", 4, true);
-                if (errBox) {
-                  errBox.textContent = "❌ PIN-kodlar mos kelmadi! Qaytadan 4 ta raqam tering.";
-                  errBox.classList.remove("hidden");
-                }
-                setTimeout(() => {
-                  resetPinSetupStep();
-                }, 700);
-                return;
-              }
-              finalizeFourDigitPinSetup(pinSetupCurrentBuffer);
-            }
-          }, 150);
-        }
-      } else if (mode === "unlock") {
-        const errBox = document.getElementById("pinUnlockErrorBox");
-        if (errBox) errBox.classList.add("hidden");
-
-        if (pinUnlockBuffer.length >= 4) return;
-        pinUnlockBuffer += String(digit);
-        updatePinDotsUI("pinUnlockDots", pinUnlockBuffer.length, false);
-
-        if (pinUnlockBuffer.length === 4) {
-          setTimeout(() => {
-            verifyAndUnlockWithPin(pinUnlockBuffer);
-          }, 150);
-        }
-      }
-    }
-
-    function backspacePinDigit(mode) {
-      if (mode === "setup") {
-        if (pinSetupCurrentBuffer.length > 0) {
-          pinSetupCurrentBuffer = pinSetupCurrentBuffer.slice(0, -1);
-          updatePinDotsUI("pinSetupDots", pinSetupCurrentBuffer.length, false);
-        }
-      } else if (mode === "unlock") {
-        if (pinUnlockBuffer.length > 0) {
-          pinUnlockBuffer = pinUnlockBuffer.slice(0, -1);
-          updatePinDotsUI("pinUnlockDots", pinUnlockBuffer.length, false);
-        }
-      }
-    }
-
-    function finalizeFourDigitPinSetup(chosenPin) {
-      if (!pendingFirstLoginWorker) return;
-      const workers = getWorkersList();
-      const idx = workers.findIndex((w) => w.id === pendingFirstLoginWorker.id);
-      let savedWorkerObj = null;
-
-      if (idx !== -1) {
-        workers[idx].password = chosenPin;
-        workers[idx].pinCode = chosenPin;
-        workers[idx].personalPasswordSet = true;
-        savedWorkerObj = { ...workers[idx] };
-        saveWorkersList(workers);
-      } else {
-        savedWorkerObj = {
-          ...pendingFirstLoginWorker,
-          password: chosenPin,
-          pinCode: chosenPin,
-          personalPasswordSet: true
-        };
-        workers.push(savedWorkerObj);
-        saveWorkersList(workers);
-      }
-
-      syncWorkerToCloud(savedWorkerObj);
-      currentUser = { ...savedWorkerObj, role: "worker" };
-
-      try {
-        localStorage.setItem(STORAGE_LAST_PIN_WORKER_KEY, currentUser.id);
-      } catch (e) {}
-
-      pendingFirstLoginWorker = null;
-      pinSetupStep = 1;
-      pinSetupFirstBuffer = "";
-      pinSetupCurrentBuffer = "";
-      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
-      document.getElementById("setPersonalPassView").classList.add("hidden");
-      showToast("✅ 4 xonali PIN-kodingiz saqlandi! Uni esingizdan chiqarmang.");
-      enterApp();
-    }
-
-    function handleWorkerChangePin() {
-      if (!currentUser || currentUser.role !== "worker") return;
-      const newPinEl = document.getElementById("workerNewPinInput");
-      const confPinEl = document.getElementById("workerConfirmPinInput");
-      const newPin = newPinEl ? newPinEl.value.trim() : "";
-      const confPin = confPinEl ? confPinEl.value.trim() : "";
-
-      if (!/^\d{4}$/.test(newPin)) {
-        showToast("⚠️ PIN-kod aniq 4 ta raqamdan iborat bo‘lishi kerak!");
-        return;
-      }
-      if (newPin !== confPin) {
-        showToast("❌ Ikki PIN-kod bir-biriga mos kelmadi!");
-        return;
-      }
-
-      const workers = getWorkersList();
-      const idx = workers.findIndex((w) => w.id === currentUser.id);
-      if (idx !== -1) {
-        workers[idx].password = newPin;
-        workers[idx].pinCode = newPin;
-        workers[idx].personalPasswordSet = true;
-        saveWorkersList(workers);
-        syncWorkerToCloud(workers[idx]);
-        currentUser = { ...workers[idx], role: "worker" };
-        localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
-      }
-
-      if (newPinEl) newPinEl.value = "";
-      if (confPinEl) confPinEl.value = "";
-      showToast("✅ Yangi 4 xonali PIN-kodingiz saqlandi!");
-    }
-
-    function verifyAndUnlockWithPin(enteredPin) {
-      const workers = getWorkersList();
-      const targetWorker = workers.find((w) => w.id === pinUnlockTargetWorkerId);
-      const errBox = document.getElementById("pinUnlockErrorBox");
-
-      if (!targetWorker || !targetWorker.personalPasswordSet) {
-        switchToLoginForm();
-        return;
-      }
-
-      const validPin = String(targetWorker.pinCode || targetWorker.password || "").trim();
-      if (enteredPin === validPin) {
-        pinUnlockBuffer = "";
-        updatePinDotsUI("pinUnlockDots", 0, false);
-        currentUser = { ...targetWorker, role: "worker" };
-        localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
-        document.getElementById("pinUnlockView").classList.add("hidden");
-        enterApp();
-      } else {
-        updatePinDotsUI("pinUnlockDots", 4, true);
-        if (errBox) {
-          errBox.textContent = "❌ PIN-kod noto‘g‘ri! Qaytadan urinib ko‘ring.";
-          errBox.classList.remove("hidden");
-        }
-        if (navigator.vibrate) {
-          try { navigator.vibrate([180, 80, 180]); } catch (e) {}
-        }
-        setTimeout(() => {
-          pinUnlockBuffer = "";
-          updatePinDotsUI("pinUnlockDots", 0, false);
-        }, 650);
-      }
-    }
-
-    function openSavedWorkerPinPad() {
-      const savedId = localStorage.getItem(STORAGE_LAST_PIN_WORKER_KEY);
-      if (!savedId) return false;
-      const worker = getWorkersList().find((w) => w.id === savedId && w.personalPasswordSet);
-      if (!worker) return false;
-
-      pinUnlockTargetWorkerId = worker.id;
-      pinUnlockBuffer = "";
-      updatePinDotsUI("pinUnlockDots", 0, false);
-      const nameEl = document.getElementById("pinUnlockWorkerName");
-      const errBox = document.getElementById("pinUnlockErrorBox");
-      if (nameEl) nameEl.textContent = `👋 ${worker.fullName}`;
-      if (errBox) errBox.classList.add("hidden");
-
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("setPersonalPassView").classList.add("hidden");
-      document.getElementById("pinUnlockView").classList.remove("hidden");
-      return true;
-    }
-
-    function switchToLoginForm() {
-      pinUnlockBuffer = "";
-      document.getElementById("pinUnlockView").classList.add("hidden");
-      document.getElementById("loginView").classList.remove("hidden");
-      refreshSavedWorkerPinButtonVisibility();
-    }
-
-    function refreshSavedWorkerPinButtonVisibility() {
-      const box = document.getElementById("savedWorkerPinSwitchBox");
-      if (!box) return;
-      const savedId = localStorage.getItem(STORAGE_LAST_PIN_WORKER_KEY);
-      const worker = savedId ? getWorkersList().find((w) => w.id === savedId && w.personalPasswordSet) : null;
-      box.classList.toggle("hidden", !worker);
-    }
 
     function isBossAuthorized() {
       return Boolean(currentUser && currentUser.role === "admin");
@@ -2047,8 +1618,7 @@
           `«SamRaf Davomat» ish vaqti va oylik hisob-kitob ilovasiga kiring:\n\n` +
           `🔗 Shaxsiy kirish havolangiz:\n${directWorkerLink}\n\n` +
           `👤 Login: ${worker.login}\n` +
-          `🔑 Parol: ${worker.password}\n\n` +
-          `🔢 Avval shu login va parol bilan kiring, keyin o‘zingiz uchun 4 raqamli PIN-kod o‘rnating!`
+          `🔑 Parol: ${worker.password}`
         );
       }
       return (
@@ -2077,22 +1647,6 @@
 
       const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${encodeURIComponent(shareText)}`;
       window.open(tgShareUrl, "_blank");
-    }
-
-    function copyAppLinkToClipboard(workerId) {
-      if (!isBossAuthorized()) {
-        showToast("⛔ Havolani yuborish faqat Boshqaruvchi (xo‘jayin) uchun ochiq!");
-        return;
-      }
-      const worker = workerId ? getWorkersList().find((w) => w.id === workerId) : null;
-      const textToCopy = worker ? buildAppInviteMessage(worker) : APP_PUBLIC_URL;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(textToCopy)
-          .then(() => showToast("✅ Havola va yo‘riqnoma nusxalandi! Telegramga tashlab yuboring."))
-          .catch(() => showToast("🔗 Havola: " + APP_PUBLIC_URL, 5000));
-      } else {
-        showToast("🔗 Havola: " + APP_PUBLIC_URL, 5000);
-      }
     }
 
     if ("serviceWorker" in navigator) {
@@ -2274,7 +1828,6 @@
     window.__onCloudWorkersUpdate = (list) => {
       cloudWorkersCache = Array.isArray(list) ? list : [];
       localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(cloudWorkersCache));
-      refreshSavedWorkerPinButtonVisibility();
       if (currentUser && currentUser.role === "admin") {
         renderAdminDashboard();
       } else if (currentUser && currentUser.role === "worker") {
@@ -2507,9 +2060,11 @@
     function handleAddToolItem() {
       if (!isBossAuthorized()) return;
       const nameInput = document.getElementById("newToolNameInput");
+      const qtyInput = document.getElementById("newToolQtyInput");
       const workerSel = document.getElementById("newToolWorkerSelect");
       const objSel = document.getElementById("newToolObjectSelect");
       const toolName = nameInput ? nameInput.value.trim() : "";
+      const quantity = Math.max(1, Math.floor(Number(qtyInput ? qtyInput.value : 1) || 1));
       if (!toolName) {
         showToast("⚠️ Asbob nomini kiriting!");
         return;
@@ -2527,6 +2082,7 @@
       list.unshift({
         id: `tool_${Date.now()}`,
         name: toolName,
+        quantity,
         holderWorkerId: wId,
         holderName: wObj ? wObj.fullName : "Skladda (Boshqaruvchida)",
         objectId: oId,
@@ -2535,8 +2091,23 @@
       });
       saveToolsInventoryList(list);
       if (nameInput) nameInput.value = "";
+      if (qtyInput) qtyInput.value = "1";
       renderAdminDashboard();
-      showToast(`🔧 «${toolName}» ro‘yxatga qo‘shildi!`);
+      showToast(`🔧 «${toolName} — ${quantity} ta» ro‘yxatga qo‘shildi!`);
+    }
+
+    function handleUpdateToolQuantity(toolId, delta) {
+      if (!isBossAuthorized()) return;
+      const list = loadToolsInventoryList();
+      const idx = list.findIndex((t) => t.id === toolId);
+      if (idx === -1) return;
+      const currentQty = Math.max(1, Number(list[idx].quantity) || 1);
+      const nextQty = Math.max(1, currentQty + delta);
+      const now = getCurrentNow();
+      list[idx].quantity = nextQty;
+      list[idx].updatedAt = `${getLocalDateISO(now)} ${getLocalTimeHM(now)}`;
+      saveToolsInventoryList(list);
+      renderAdminDashboard();
     }
 
     function handleReassignToolHolder(toolId, newWorkerId) {
@@ -2636,9 +2207,6 @@
           isPausedOutside: false,
           pauseStartedTs: null,
           pausedTotalSeconds: 0,
-          isOnLunch: false,
-          lunchStartedTs: null,
-          lunchTotalSeconds: 0,
           lateMinutes: 0,
           overtimeSeconds: 0,
           extraShiftCount: 0,
@@ -2726,8 +2294,6 @@
       rec.checkOutStr = null;
       rec.isPausedOutside = false;
       rec.pauseStartedTs = null;
-      rec.isOnLunch = false;
-      rec.lunchStartedTs = null;
       rec.extraShiftCount = Number(rec.extraShiftCount || 0) + 1;
 
       saveRecordsMap(recordsMap);
@@ -2897,7 +2463,6 @@
 
         if (isRest) return;
 
-        // 08:30 dan o'tib hali ham kelmagan bo'lsa -> 10 soat turadigan ogohlantirish
         if (now.getHours() > 8 || (now.getHours() === 8 && now.getMinutes() >= 30)) {
           const exists = storedAlerts.some((a) => a.workerId === w.id && a.date === todayISO);
           if (!exists) {
@@ -2912,7 +2477,6 @@
           }
         }
 
-        // 18:00 dan keyin ham kelmagan bo'lsa -> "Bugun ishga kelmadi" xabari
         if (now.getHours() >= SHIFT_END_REMINDER_HOUR) {
           const recObj = getOrCreateRecord(recordsMap, w.id, todayISO);
           if (!recObj.absentAlert18Sent) {
@@ -2960,11 +2524,7 @@
       if (!rec.checkOutTs && rec.isPausedOutside && rec.pauseStartedTs) {
         pausedSec += Math.max(0, Math.floor((nowMs - rec.pauseStartedTs) / 1000));
       }
-      let lunchSec = Number(rec.lunchTotalSeconds || 0);
-      if (!rec.checkOutTs && rec.isOnLunch && rec.lunchStartedTs) {
-        lunchSec += Math.max(0, Math.floor((nowMs - rec.lunchStartedTs) / 1000));
-      }
-      return Math.max(0, rawSec - pausedSec - lunchSec);
+      return Math.max(0, rawSec - pausedSec);
     }
 
     function calculateLateMinutes(dateISO, checkInTs) {
@@ -3168,45 +2728,6 @@
         }
         showToast(`📍 ${distInfo.statusLine}`);
       });
-    }
-
-    function handleToggleLunch() {
-      if (!currentUser || currentUser.role !== "worker") return;
-      const now = getCurrentNow();
-      const nowMs = now.getTime();
-      const todayISO = getLocalDateISO(now);
-      const timeStr = getLocalTimeHM(now);
-      const recordsMap = loadRecordsMap();
-      const rec = recordsMap[getRecordKey(currentUser.id, todayISO)];
-      if (!rec || !rec.checkInTs || rec.checkOutTs) return;
-
-      if (!rec.isOnLunch) {
-        rec.isOnLunch = true;
-        rec.lunchStartedTs = nowMs;
-        saveRecordsMap(recordsMap);
-        syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
-        renderApp();
-        showToast(`🍽️ Tushlik boshlandi (${timeStr}). Vaqt vaqtincha to‘xtatildi.`);
-        sendTelegramNotification(
-          `🍽️ <b>TUSHLIKKA CHIQDI (OBED)</b>\n` +
-          `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
-          `⏰ <b>Vaqt:</b> ${timeStr}`
-        );
-      } else {
-        const addedSec = rec.lunchStartedTs ? Math.max(0, Math.floor((nowMs - rec.lunchStartedTs) / 1000)) : 0;
-        rec.lunchTotalSeconds = Number(rec.lunchTotalSeconds || 0) + addedSec;
-        rec.isOnLunch = false;
-        rec.lunchStartedTs = null;
-        saveRecordsMap(recordsMap);
-        syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
-        renderApp();
-        showToast(`▶️ Tushlik tugadi (${timeStr}). Ish vaqti davom etmoqda!`);
-        sendTelegramNotification(
-          `▶️ <b>TUSHLIKDAN QAYTDI</b>\n` +
-          `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
-          `⏰ <b>Vaqt:</b> ${timeStr} (Tushlik: ${Math.round(addedSec / 60)} daqiqa)`
-        );
-      }
     }
 
     function handleAddExpense(sourceRole) {
@@ -3470,7 +2991,6 @@
       const dateISO = document.getElementById("manualAttDateInput").value;
       const startHM = document.getElementById("manualAttStartInput").value;
       const endHM = document.getElementById("manualAttEndInput").value;
-      const lunchMins = Math.max(0, Number(document.getElementById("manualAttLunchInput").value || 0));
 
       const worker = getWorkersList().find((w) => w.id === workerId);
       if (!worker || !dateISO || !startHM || !endHM) {
@@ -3488,9 +3008,7 @@
         endTs += 24 * 3600 * 1000;
       }
 
-      const lunchSec = lunchMins * 60;
-      const rawSec = Math.floor((endTs - startTs) / 1000);
-      const workedSec = Math.max(0, rawSec - lunchSec);
+      const workedSec = Math.max(0, Math.floor((endTs - startTs) / 1000));
 
       const recordsMap = loadRecordsMap();
       const rec = getOrCreateRecord(recordsMap, worker.id, dateISO);
@@ -3499,8 +3017,6 @@
       rec.checkInStr = startHM;
       rec.checkOutTs = endTs;
       rec.checkOutStr = endHM;
-      rec.lunchTotalSeconds = lunchSec;
-      rec.isOnLunch = false;
       rec.isPausedOutside = false;
       rec.workedSeconds = workedSec;
       rec.lateMinutes = calculateLateMinutes(dateISO, startTs);
@@ -3900,14 +3416,12 @@
               ? getEffectiveWorkedSeconds(r, now.getTime())
               : Number(r.workedSeconds || 0);
           const dPay = calculateDailyEarningsByTier(dSec, w);
-          const lunchM = Math.round(Number(r.lunchTotalSeconds || 0) / 60);
           dailyDetailRows.push(`
             <tr>
               <td style="text-align:center;">${escHtml(r.date)}</td>
               <td style="font-weight:bold;">${escHtml(w.fullName)}</td>
               <td style="text-align:center;">${escHtml(r.checkInStr || "—")}</td>
               <td style="text-align:center;">${escHtml(r.checkOutStr || "Ishda")}</td>
-              <td style="text-align:center;">${lunchM > 0 ? `${lunchM} daq` : "0"}</td>
               <td style="text-align:center;">${(dSec / 3600).toFixed(2)} soat</td>
               <td style="text-align:center; color:${Number(r.lateMinutes || 0) > 0 ? "#dc2626" : "#475569"};">${Number(r.lateMinutes || 0)} daq</td>
               <td style="text-align:right; font-weight:bold; color:#065f46;">${formatMoney(dPay)}</td>
@@ -3982,19 +3496,18 @@
 
           <table>
             <tr>
-              <th colspan="8" style="background-color:#0f172a; text-align:left; padding:9px 12px;">📅 KUNLIK KELISH-KETISH JADVALI (${escHtml(formatMonthTitle(selectedMonth))})</th>
+              <th colspan="7" style="background-color:#0f172a; text-align:left; padding:9px 12px;">📅 KUNLIK KELISH-KETISH JADVALI (${escHtml(formatMonthTitle(selectedMonth))})</th>
             </tr>
             <tr>
               <th>Sana</th>
               <th>Ishchi ismi</th>
               <th>Kelgan vaqt</th>
               <th>Ketgan vaqt</th>
-              <th>Tushlik</th>
-              <th>Sof ish soati</th>
+              <th>Ish soati</th>
               <th>Kechikish</th>
               <th>Kunlik hisob</th>
             </tr>
-            ${dailyDetailRows.join("") || `<tr><td colspan="8" style="text-align:center;">Kunlik yozuvlar yo‘q</td></tr>`}
+            ${dailyDetailRows.join("") || `<tr><td colspan="7" style="text-align:center;">Kunlik yozuvlar yo‘q</td></tr>`}
           </table>
 
           <table>
@@ -4099,7 +3612,7 @@
       event.target.value = "";
     }
 
-    window.__onCloudWorkplaceUpdate = (wpData) => {
+    window.__onCloudWorkplaceUpdate = () => {
       if (currentUser && currentUser.role === "admin") renderAdminDashboard();
     };
 
@@ -4160,7 +3673,7 @@
         const candidateSites = getCandidateWorkplacesForWorker(currentUser);
         const distInfo = buildWorkplaceDistanceNote(geo, currentUser);
 
-        if (candidateSites.length > 0 && !latestRec.isOnLunch) {
+        if (candidateSites.length > 0) {
           if (!distInfo.isInside && !latestRec.isPausedOutside) {
             latestRec.isPausedOutside = true;
             latestRec.pauseStartedTs = nowMs;
@@ -4242,10 +3755,7 @@
     }
 
     async function sendTelegramNotification(messageText) {
-      if (!BOT_TOKEN || !CHANNEL_CHAT_ID) {
-        console.warn("Telegram BOT_TOKEN yoki CHANNEL_CHAT_ID kiritilmagan.");
-        return;
-      }
+      if (!BOT_TOKEN || !CHANNEL_CHAT_ID) return;
 
       if (!navigator.onLine) {
         enqueueOfflineTask({ type: "telegram", text: messageText });
@@ -4300,8 +3810,6 @@
             id: decoded.id || `worker_${Date.now()}`,
             login: cleanLogin,
             password: String(decoded.password).trim(),
-            pinCode: "",
-            personalPasswordSet: false,
             fullName: decoded.fullName || cleanLogin,
             phone: decoded.phone || "",
             hourlyRate: baseR,
@@ -4321,26 +3829,11 @@
       return workers.find((w) => {
         const wLogin = String(w.login || "").trim().toLowerCase().replace(/\s+/g, "");
         const wPass = String(w.password || "").trim();
-        const wPin = String(w.pinCode || "").trim();
-        return wLogin === loginVal && (wPass === passVal || (wPin && wPin === passVal));
+        return wLogin === loginVal && wPass === passVal;
       });
     }
 
     function completeWorkerLoginFlow(found) {
-      if (!found.personalPasswordSet) {
-        pendingFirstLoginWorker = found;
-        resetPinSetupStep();
-        document.getElementById("loginView").classList.add("hidden");
-        document.getElementById("pinUnlockView").classList.add("hidden");
-        document.getElementById("personalPassWorkerTitle").textContent = `👋 Salom, ${found.fullName}!`;
-        document.getElementById("setPersonalPassView").classList.remove("hidden");
-        return;
-      }
-
-      try {
-        localStorage.setItem(STORAGE_LAST_PIN_WORKER_KEY, found.id);
-      } catch (e) {}
-
       currentUser = { ...found, role: "worker" };
       localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
       enterApp();
@@ -4389,7 +3882,7 @@
           if (cloudErr) {
             errorBox.innerHTML = `❌ <b>Firebase bazaga ulanish xatosi (${cloudErr})!</b> Firebase Console → Firestore Database → Rules bo‘limida <code>allow read, write: if true;</code> qilib Publish bosing.`;
           } else if (workersCount === 0) {
-            errorBox.innerHTML = "❌ <b>Bazadan ishchilar yuklanmadi!</b> Boshqaruvchi (admin) o‘z telefonida yangi ilovani ochib ishchini saqlaganini va internet ulanganini tekshiring.";
+            errorBox.innerHTML = "❌ <b>Bazadan ishchilar yuklanmadi!</b> Boshqaruvchi (admin) o‘z telefonida ilovani ochib ishchini saqlaganini tekshiring.";
           } else {
             errorBox.textContent = "❌ Login yoki parol noto‘g‘ri! Rahbar bergan login-parolni kichik harflarda, bo‘sh joylarsiz kiriting.";
           }
@@ -4399,36 +3892,19 @@
     }
 
     function handleLogout() {
-      const wasWorkerWithPin = Boolean(currentUser && currentUser.role === "worker" && currentUser.personalPasswordSet);
-      if (wasWorkerWithPin) {
-        try {
-          localStorage.setItem(STORAGE_LAST_PIN_WORKER_KEY, currentUser.id);
-        } catch (e) {}
-      }
       currentUser = null;
-      pendingFirstLoginWorker = null;
       adminMapHasInitialView = false;
       localStorage.removeItem(STORAGE_USER_KEY);
       if (clockIntervalId) clearInterval(clockIntervalId);
       if (window._geoTrackerId) clearInterval(window._geoTrackerId);
       document.getElementById("mainAppView").classList.add("hidden");
       document.getElementById("adminAppView").classList.add("hidden");
-      document.getElementById("setPersonalPassView").classList.add("hidden");
       document.getElementById("passwordInput").value = "";
-
-      if (wasWorkerWithPin && openSavedWorkerPinPad()) {
-        return;
-      }
-
-      document.getElementById("pinUnlockView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
-      refreshSavedWorkerPinButtonVisibility();
     }
 
     function enterApp() {
       document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("pinUnlockView").classList.add("hidden");
-      document.getElementById("setPersonalPassView").classList.add("hidden");
       document.getElementById("adminAppView").classList.add("hidden");
       document.getElementById("mainAppView").classList.remove("hidden");
       checkAutoShiftClosure(getCurrentNow());
@@ -4452,8 +3928,6 @@
 
     function enterAdminApp() {
       document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("pinUnlockView").classList.add("hidden");
-      document.getElementById("setPersonalPassView").classList.add("hidden");
       document.getElementById("mainAppView").classList.add("hidden");
       document.getElementById("adminAppView").classList.remove("hidden");
       adminMapHasInitialView = false;
@@ -4478,6 +3952,19 @@
       }, 5000);
     }
 
+    function handleCancelRestAndWorkToday() {
+      if (!currentUser || currentUser.role === "admin") return;
+      const now = getCurrentNow();
+      const todayISO = getLocalDateISO(now);
+      const recordsMap = loadRecordsMap();
+      const rec = getOrCreateRecord(recordsMap, currentUser.id, todayISO);
+      rec.planStatus = "working";
+      saveRecordsMap(recordsMap);
+      syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
+      renderApp();
+      showToast("✅ Reja yangilandi! Endi «🟢 Ishga keldim» tugmasini bosishingiz mumkin.");
+    }
+
     function handleDailyPlanChoice(choice) {
       if (!currentUser || currentUser.role === "admin") return;
       const now = getCurrentNow();
@@ -4496,6 +3983,7 @@
         syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
 
         btnRow.classList.add("hidden");
+        feedbackEl.style.color = "#6ee7b7";
         feedbackEl.textContent = "✅ Rahmat! Yaxshi ish kuni tilaymiz! Ishga kelganingizda «🟢 Ishga keldim» tugmasini bosing.";
         feedbackEl.classList.remove("hidden");
 
@@ -4511,6 +3999,7 @@
           setTimeout(() => {
             planCard.classList.add("hidden");
             planCard.classList.remove("collapsing");
+            renderApp();
           }, 560);
         }, 1400);
       } else {
@@ -4518,9 +4007,12 @@
         saveRecordsMap(recordsMap);
         syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
 
+        const checkInBtn = document.getElementById("checkInBtn");
+        if (checkInBtn) checkInBtn.disabled = true;
+
         btnRow.classList.add("hidden");
         feedbackEl.style.color = "#c7d2fe";
-        feedbackEl.textContent = "🌙 Bugun dam olish kuni sifatida belgilandi. Yaxshi dam oling!";
+        feedbackEl.textContent = "🌙 Bugun dam olish kuni sifatida belgilandi. Ishni boshlash tugmasi bloklandi.";
         feedbackEl.classList.remove("hidden");
 
         sendTelegramNotification(
@@ -4560,6 +4052,11 @@
       const todayISO = getLocalDateISO(now);
       const recordsMap = loadRecordsMap();
       const rec = getOrCreateRecord(recordsMap, currentUser.id, todayISO);
+
+      if (rec.planStatus === "resting") {
+        showToast("🌙 Bugun «Yo‘q, chiqmayman» deb belgilagansiz. Ishga chiqish uchun avval rejani o‘zgartiring.");
+        return;
+      }
 
       if (rec.checkInTs) {
         showToast("ℹ️ Siz bugun allaqachon ishni boshlagansiz.");
@@ -4631,9 +4128,6 @@
         latestRec.isPausedOutside = false;
         latestRec.pauseStartedTs = null;
         latestRec.pausedTotalSeconds = 0;
-        latestRec.isOnLunch = false;
-        latestRec.lunchStartedTs = null;
-        latestRec.lunchTotalSeconds = 0;
         latestRec.lateMinutes = lateMins;
         latestRec.overtimeSeconds = 0;
         latestRec.autoClosed = false;
@@ -4692,11 +4186,6 @@
         return;
       }
 
-      if (rec.isOnLunch && rec.lunchStartedTs) {
-        rec.lunchTotalSeconds = Number(rec.lunchTotalSeconds || 0) + Math.max(0, Math.floor((nowMs - rec.lunchStartedTs) / 1000));
-        rec.isOnLunch = false;
-        rec.lunchStartedTs = null;
-      }
       if (rec.isPausedOutside && rec.pauseStartedTs) {
         rec.pausedTotalSeconds = Number(rec.pausedTotalSeconds || 0) + Math.max(0, Math.floor((nowMs - rec.pauseStartedTs) / 1000));
         rec.isPausedOutside = false;
@@ -4756,8 +4245,6 @@
           ? `\n📍 <b>Joylashuv:</b> ${distInfo.statusLine}\n🗺️ <a href="https://maps.google.com/?q=${geo.lat},${geo.lng}">Xaritada ko‘rish</a>`
           : `\n📍 <b>Joylashuv:</b> ⚠️ Ishchi telefonida GPS o‘chiq!`;
 
-        const lunchMins = Math.round(Number(rec.lunchTotalSeconds || 0) / 60);
-        const lunchLine = lunchMins > 0 ? `\n🍽️ <b>Tushlik (obed):</b> ${lunchMins} daqiqa` : "";
         const extraOver10Sec = Math.max(0, totalSeconds - REGULAR_DAILY_SECONDS_LIMIT);
         const over10Line = extraOver10Sec > 60
           ? `\n🔥 <b>10 soatdan oshgan vaqt:</b> ${(extraOver10Sec / 3600).toFixed(2)} soat (${formatMoney(getWorkerOver10Rate(currentUser))}/soat)`
@@ -4772,8 +4259,7 @@
           `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
           `📅 <b>Sana:</b> ${todayISO}\n` +
           `⏰ <b>Ketgan vaqti:</b> ${timeStr}\n` +
-          `⏱️ <b>Sof ish vaqti:</b> ${hoursDecimal.toFixed(2)} soat (${formatDurationHMS(totalSeconds)})` +
-          lunchLine +
+          `⏱️ <b>Ish vaqti:</b> ${hoursDecimal.toFixed(2)} soat (${formatDurationHMS(totalSeconds)})` +
           over10Line +
           `\n💰 <b>Bugungi hisob:</b> ${formatMoney(earnedMoney)}` +
           geoLine +
@@ -4795,11 +4281,6 @@
 
         if (now.getTime() >= autoEndDeadline.getTime()) {
           const deadlineMs = autoEndDeadline.getTime();
-          if (rec.isOnLunch && rec.lunchStartedTs) {
-            rec.lunchTotalSeconds = Number(rec.lunchTotalSeconds || 0) + Math.max(0, Math.floor((deadlineMs - rec.lunchStartedTs) / 1000));
-            rec.isOnLunch = false;
-            rec.lunchStartedTs = null;
-          }
           if (rec.isPausedOutside && rec.pauseStartedTs) {
             rec.pausedTotalSeconds = Number(rec.pausedTotalSeconds || 0) + Math.max(0, Math.floor((deadlineMs - rec.pauseStartedTs) / 1000));
             rec.isPausedOutside = false;
@@ -4867,7 +4348,8 @@
         planCard.classList.add("hidden");
       }
 
-      if ((rec.planStatus === "resting" || scheduledRestToday) && !rec.checkInTs) {
+      const isRestingToday = (rec.planStatus === "resting" || scheduledRestToday) && !rec.checkInTs;
+      if (isRestingToday) {
         restBanner.classList.remove("hidden");
       } else {
         restBanner.classList.add("hidden");
@@ -4875,32 +4357,19 @@
 
       const checkInBtn = document.getElementById("checkInBtn");
       const checkOutBtn = document.getElementById("checkOutBtn");
-      const lunchBtn = document.getElementById("lunchToggleBtn");
       const resumeExtraBtn = document.getElementById("resumeExtraShiftBtn");
 
       if (!rec.checkInTs) {
-        checkInBtn.disabled = false;
+        checkInBtn.disabled = isRestingToday;
         checkOutBtn.disabled = true;
-        if (lunchBtn) lunchBtn.classList.add("hidden");
         if (resumeExtraBtn) resumeExtraBtn.classList.add("hidden");
       } else if (rec.checkInTs && !rec.checkOutTs) {
         checkInBtn.disabled = true;
         checkOutBtn.disabled = false;
         if (resumeExtraBtn) resumeExtraBtn.classList.add("hidden");
-        if (lunchBtn) {
-          lunchBtn.classList.remove("hidden");
-          if (rec.isOnLunch) {
-            lunchBtn.classList.add("active-lunch");
-            lunchBtn.textContent = "▶️ Tushlik tugadi (Ishni davom ettirish)";
-          } else {
-            lunchBtn.classList.remove("active-lunch");
-            lunchBtn.textContent = "🍽️ Tushlikka chiqdim (13:00 – 14:00)";
-          }
-        }
       } else {
         checkInBtn.disabled = true;
         checkOutBtn.disabled = true;
-        if (lunchBtn) lunchBtn.classList.add("hidden");
         if (resumeExtraBtn) resumeExtraBtn.classList.remove("hidden");
       }
 
@@ -4943,10 +4412,6 @@
         if (rec.lateMinutes > 0) {
           badges.push(`<span style="background:rgba(239,68,68,0.16); color:#fca5a5; border:1px solid rgba(239,68,68,0.32); padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;">⏰ Kechikish: ${formatMinutesReadable(rec.lateMinutes)}</span>`);
         }
-        const liveLunchSec = Number(rec.lunchTotalSeconds || 0) + (rec.isOnLunch && rec.lunchStartedTs ? Math.max(0, Math.floor((nowMs - rec.lunchStartedTs) / 1000)) : 0);
-        if (liveLunchSec > 0) {
-          badges.push(`<span style="background:rgba(245,158,11,0.16); color:#fde68a; border:1px solid rgba(245,158,11,0.32); padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;">🍽️ Tushlik: ${Math.round(liveLunchSec / 60)} daq</span>`);
-        }
         if (extraOver10Sec > 0) {
           badges.push(`<span style="background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35); padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;">🔥 10+ soat (${formatMoney(getWorkerOver10Rate(currentUser))}/soat): ${(extraOver10Sec / 3600).toFixed(2)} s</span>`);
         }
@@ -4957,12 +4422,7 @@
         const elapsedSec = getEffectiveWorkedSeconds(rec, nowMs);
         const earned = calculateDailyEarningsByTier(elapsedSec, currentUser);
 
-        if (rec.isOnLunch) {
-          const lunchStartStr = rec.lunchStartedTs ? getLocalTimeHM(new Date(rec.lunchStartedTs)) : getLocalTimeHM(now);
-          statusPill.textContent = `🍽️ Tushlikda (${lunchStartStr} dan)`;
-          statusPill.style.background = "rgba(245, 158, 11, 0.22)";
-          statusPill.style.color = "#fde68a";
-        } else if (rec.isPausedOutside) {
+        if (rec.isPausedOutside) {
           const pauseStartStr = rec.pauseStartedTs ? getLocalTimeHM(new Date(rec.pauseStartedTs)) : getLocalTimeHM(now);
           statusPill.textContent = `⏸️ Yo‘lda / Pauzada (${pauseStartStr} dan)`;
           statusPill.style.background = "rgba(245, 158, 11, 0.22)";
@@ -4977,10 +4437,7 @@
         durationEl.textContent = formatDurationHMS(elapsedSec);
         earnedEl.textContent = formatMoney(earned);
 
-        if (rec.isOnLunch) {
-          reminder18Box.classList.add("hidden");
-          friendlyStatus.textContent = "🍽️ Siz tushlik (obed) tanaffusidasiz. Ovqatlanib bo‘lgach «▶️ Tushlik tugadi» tugmasini bosing.";
-        } else if (rec.isPausedOutside) {
+        if (rec.isPausedOutside) {
           reminder18Box.classList.add("hidden");
           const fromSite = rec.pausedFromSiteTitle ? `«${rec.pausedFromSiteTitle}»dan` : "ish hududidan";
           friendlyStatus.textContent = `⏸️ Siz ${fromSite} chiqdingiz — vaqt va pul hisobi avtomatik pauzada. Keyingi zakaz hududiga (250 m) yetib borishingiz bilan davomidan hisoblanadi.`;
@@ -5009,7 +4466,7 @@
           reminder18Box.classList.add("hidden");
           friendlyStatus.textContent = extraOver10Sec > 0
             ? `🔥 10 soatdan oshgan vaqtingiz ${formatMoney(getWorkerOver10Rate(currentUser))}/soat stavka bilan hisoblanmoqda!`
-            : "💪 Ish vaqtingiz faol hisoblanmoqda. Tushlikka chiqsangiz «🍽️ Tushlikka chiqdim», ish tugagach «🔴 Ishdan ketdim» ni bosing.";
+            : "💪 Ish vaqtingiz faol hisoblanmoqda. Ish tugagach «🔴 Ishdan ketdim» tugmasini bosing.";
         }
       } else if (rec.checkInTs && rec.checkOutTs) {
         reminder18Box.classList.add("hidden");
@@ -5034,7 +4491,7 @@
           statusPill.textContent = "🌙 Bugun dam olish kuni";
           statusPill.style.background = "rgba(129, 140, 248, 0.18)";
           statusPill.style.color = "#c7d2fe";
-          friendlyStatus.textContent = "🌙 Bugun dam olish kuni. Agar baribir ishga chiqsangiz «🟢 Ishga keldim» tugmasini bosishingiz mumkin.";
+          friendlyStatus.textContent = "🌙 Bugun dam olish kuni belgilangan — «🟢 Ishga keldim» tugmasi o‘chirilgan.";
         } else {
           statusPill.textContent = "🕒 Ish vaqti: 08:00 – 18:00";
           statusPill.style.background = "rgba(148, 163, 184, 0.16)";
@@ -5142,7 +4599,6 @@
 
           const extras = [];
           if (rec.lateMinutes > 0) extras.push(`⏰ Kechikish: ${rec.lateMinutes} daq`);
-          if (rec.lunchTotalSeconds > 0) extras.push(`🍽️ Tushlik: ${Math.round(rec.lunchTotalSeconds / 60)} daq`);
           const extraOver10 = Math.max(0, sec - REGULAR_DAILY_SECONDS_LIMIT);
           if (extraOver10 > 60) extras.push(`🔥 10+ soat: ${(extraOver10 / 3600).toFixed(1)} s`);
           const extraLine = extras.length ? `<div style="font-size:11px; color:#fde68a; margin-top:2px;">${extras.join(" • ")}</div>` : "";
@@ -5168,8 +4624,7 @@
                 <div class="hist-times" style="color: #a5b4fc;">🌙 Dam olish kuni</div>
               </div>
               <div class="hist-right">
-                <div class="hist-pay" style="color: #94a3b8;">0 so'm</div>
-                <div class="hist-hours">Dam olish</div>
+                <div class="hist-hours">0 soat</div>
               </div>
             </div>
           `;
@@ -5177,14 +4632,55 @@
         return "";
       }).join("");
 
-      const allWorkerAdvances = loadAdvancesList()
-        .filter((a) => a.workerId === currentUser.id && a.monthKey === selectedMonth);
+      const calGrid = document.getElementById("workerCalendarGrid");
+      if (calGrid) {
+        const [calY, calM] = selectedMonth.split("-").map(Number);
+        const daysInMonth = new Date(calY, calM, 0).getDate();
+        const firstWeekday = (new Date(calY, calM - 1, 1).getDay() + 6) % 7;
+        const headers = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
+          .map((d) => `<div style="font-size:10px; font-weight:700; color:#94a3b8; padding-bottom:3px;">${d}</div>`)
+          .join("");
+        const blanks = Array(firstWeekday).fill(`<div></div>`).join("");
+        let dayCells = "";
 
-      const approvedAdvances = allWorkerAdvances.filter((a) => a.status !== "pending" && a.status !== "rejected");
-      const totalAdvance = approvedAdvances.reduce((sum, a) => sum + Number(a.amount || 0), 0);
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dISO = `${selectedMonth}-${pad2(d)}`;
+          const dDate = new Date(calY, calM - 1, d);
+          const dRec = recordsMap[getRecordKey(currentUser.id, dISO)];
+          const isSchedRest = isScheduledRestDayForWorker(currentUser, dDate);
+
+          let bg = "rgba(30, 41, 59, 0.55)";
+          let border = "rgba(148, 163, 184, 0.14)";
+          let color = "#94a3b8";
+
+          if (dRec && dRec.checkInTs) {
+            bg = "rgba(16, 185, 129, 0.25)";
+            border = "rgba(16, 185, 129, 0.55)";
+            color = "#6ee7b7";
+          } else if ((dRec && dRec.planStatus === "resting") || isSchedRest) {
+            bg = "rgba(99, 102, 241, 0.22)";
+            border = "rgba(129, 140, 248, 0.48)";
+            color = "#c7d2fe";
+          } else if (dISO < todayISO) {
+            bg = "rgba(239, 68, 68, 0.18)";
+            border = "rgba(239, 68, 68, 0.42)";
+            color = "#fca5a5";
+          }
+
+          dayCells += `<div style="background:${bg}; border:1px solid ${border}; color:${color}; border-radius:8px; padding:5px 0; font-size:11px; font-weight:800;">${d}</div>`;
+        }
+        calGrid.innerHTML = headers + blanks + dayCells;
+      }
+
+      const advancesList = loadAdvancesList().filter(
+        (a) => a.workerId === currentUser.id && a.monthKey === selectedMonth
+      );
+      const totalAdvance = advancesList
+        .filter((a) => a.status !== "pending" && a.status !== "rejected")
+        .reduce((sum, a) => sum + Number(a.amount || 0), 0);
       const netBalance = totalMoneyAll - totalAdvance;
 
-      document.getElementById("monthSummaryHeader").textContent = `📅 ${formatMonthTitle(selectedMonth)} — Oylik hisob`;
+      document.getElementById("monthSummaryHeader").textContent = `📅 ${formatMonthTitle(selectedMonth)} — Umumiy hisob`;
       document.getElementById("summaryDaysVal").textContent = `${workedDaysCount} kun`;
       document.getElementById("summaryHoursVal").textContent = `${(totalSecondsAll / 3600).toFixed(1)} soat`;
       document.getElementById("summaryMoneyVal").textContent = formatMoney(totalMoneyAll);
@@ -5192,146 +4688,110 @@
       document.getElementById("summaryNetVal").textContent = formatMoney(netBalance);
 
       const paidBadgeEl = document.getElementById("workerMonthPaidStatusBadge");
-      const payoutInfo = payoutsMap[getPayoutKey(currentUser.id, selectedMonth)];
+      const payoutRec = payoutsMap[getPayoutKey(currentUser.id, selectedMonth)];
       if (paidBadgeEl) {
-        if (payoutInfo) {
+        if (payoutRec) {
           paidBadgeEl.classList.remove("hidden");
-          paidBadgeEl.textContent = `✅ Ushbu oy maoshi to‘langan (${formatMoney(payoutInfo.netPaid)} • ${payoutInfo.paidAt})`;
+          paidBadgeEl.textContent = `✅ Ushbu oy maoshingiz (${formatMoney(payoutRec.netPaid)}) yopilgan — ${payoutRec.paidAt}`;
         } else {
           paidBadgeEl.classList.add("hidden");
         }
       }
 
-      const advanceListEl = document.getElementById("advanceListContainer");
-      advanceListEl.innerHTML = allWorkerAdvances.length
-        ? allWorkerAdvances.map((a) => {
-            const st = a.status || "approved";
-            const badge = st === "pending"
-              ? `<span style="color:#fde68a; font-size:11px;">⏳ Kutilmoqda</span>`
-              : st === "rejected"
-                ? `<span style="color:#fca5a5; font-size:11px;">❌ Rad etildi</span>`
-                : `<span style="color:#6ee7b7; font-size:11px;">✅ Tasdiqlandi</span>`;
-            const amountColor = st === "rejected" ? "#94a3b8; text-decoration: line-through;" : "#fcd34d";
-            return `
-              <div class="advance-item">
-                <span>📅 ${a.date} • ${a.note} ${badge}</span>
-                <b style="color: ${amountColor};">${st === "approved" ? "-" : ""}${formatMoney(a.amount)}</b>
-              </div>
-            `;
-          }).join("")
-        : `<div style="font-size: 11.5px; color: #94a3b8; margin-top: 8px;">Bu oyda avans so‘rovlari yo‘q.</div>`;
+      const advContainer = document.getElementById("advanceListContainer");
+      advContainer.innerHTML = advancesList.length
+        ? advancesList
+            .map((a) => {
+              const badge = a.status === "pending"
+                ? `<span style="color:#fde68a; font-size:11px;">⏳ Kutilmoqda</span>`
+                : a.status === "rejected"
+                  ? `<span style="color:#fca5a5; font-size:11px;">❌ Rad etilgan</span>`
+                  : `<span style="color:#6ee7b7; font-size:11px;">✅ Tasdiqlangan</span>`;
+              const amountColor = a.status === "rejected" ? "#94a3b8" : "#fbbf24";
+              const amountPrefix = a.status === "pending" || a.status === "rejected" ? "" : "-";
+              return `
+                <div class="advance-item">
+                  <div>
+                    <b>${a.note}</b> <span style="color:#94a3b8; font-size:11px;">(${a.date})</span><br/>
+                    ${badge}
+                  </div>
+                  <div style="color:#fbbf24; font-weight:700; color:${amountColor};">${amountPrefix}${formatMoney(a.amount)}</div>
+                </div>
+              `;
+            })
+            .join("")
+        : "";
 
-      const calGrid = document.getElementById("workerCalendarGrid");
-      if (calGrid) {
-        const [calY, calM] = selectedMonth.split("-").map(Number);
-        const daysInMonth = new Date(calY, calM, 0).getDate();
-        const firstDayWeekday = (new Date(calY, calM - 1, 1).getDay() + 6) % 7;
-        const weekHeaders = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
-          .map((d) => `<div style="font-size:10px; font-weight:700; color:#94a3b8; padding-bottom:2px;">${d}</div>`)
-          .join("");
-        const blanks = Array.from({ length: firstDayWeekday })
-          .map(() => `<div></div>`)
-          .join("");
-
-        let dayCells = "";
-        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
-          const dISO = `${calY}-${pad2(calM)}-${pad2(dayNum)}`;
-          const dObj = new Date(calY, calM - 1, dayNum);
-          const recDay = recordsMap[getRecordKey(currentUser.id, dISO)];
-          const isFuture = dISO > todayISO;
-          const isRest = (recDay && recDay.planStatus === "resting") || isScheduledRestDayForWorker(currentUser, dObj);
-
-          let bg = "rgba(30, 41, 59, 0.75)";
-          let border = "rgba(148, 163, 184, 0.2)";
-          let color = "#94a3b8";
-
-          if (recDay && recDay.checkInTs) {
-            bg = "rgba(16, 185, 129, 0.28)";
-            border = "rgba(52, 211, 153, 0.65)";
-            color = "#ecfdf5";
-          } else if (isRest) {
-            bg = "rgba(99, 102, 241, 0.24)";
-            border = "rgba(129, 140, 248, 0.55)";
-            color = "#e0e7ff";
-          } else if (!isFuture && dISO < todayISO) {
-            bg = "rgba(239, 68, 68, 0.22)";
-            border = "rgba(248, 113, 113, 0.5)";
-            color = "#fecaca";
-          }
-
-          dayCells += `<div style="background:${bg}; border:1px solid ${border}; color:${color}; border-radius:9px; padding:6px 0; font-size:11.5px; font-weight:700;">${dayNum}</div>`;
-        }
-        calGrid.innerHTML = weekHeaders + blanks + dayCells;
-      }
-
-      container.innerHTML = itemsHTML || `
-        <div style="text-align: center; color: #94a3b8; font-size: 13px; padding: 18px 8px;">
-          Bu oyda hali ishlangan kunlar qayd etilmagan.
-        </div>
-      `;
+      container.innerHTML = itemsHTML.trim()
+        ? itemsHTML
+        : `<div style="text-align: center; color: #94a3b8; font-size: 13px; padding: 18px 0;">Bu oyda hali ishlangan kunlar yo‘q.</div>`;
     }
 
     function switchTab(tabName) {
       const tabDavomat = document.getElementById("tabDavomat");
       const tabHistory = document.getElementById("tabHistory");
       const tabExpenses = document.getElementById("tabWorkerExpenses");
-      const navDavomatBtn = document.getElementById("navDavomatBtn");
-      const navHistoryBtn = document.getElementById("navHistoryBtn");
-      const navExpensesBtn = document.getElementById("navExpensesBtn");
+      const navDavomat = document.getElementById("navDavomatBtn");
+      const navHistory = document.getElementById("navHistoryBtn");
+      const navExpenses = document.getElementById("navExpensesBtn");
 
-      tabDavomat.classList.toggle("hidden", tabName !== "davomat");
-      tabHistory.classList.toggle("hidden", tabName !== "history");
-      if (tabExpenses) tabExpenses.classList.toggle("hidden", tabName !== "expenses");
+      tabDavomat.classList.add("hidden");
+      tabHistory.classList.add("hidden");
+      if (tabExpenses) tabExpenses.classList.add("hidden");
+      navDavomat.classList.remove("active");
+      navHistory.classList.remove("active");
+      if (navExpenses) navExpenses.classList.remove("active");
 
-      navDavomatBtn.classList.toggle("active", tabName === "davomat");
-      navHistoryBtn.classList.toggle("active", tabName === "history");
-      if (navExpensesBtn) navExpensesBtn.classList.toggle("active", tabName === "expenses");
-
-      if (tabName === "history") {
+      if (tabName === "davomat") {
+        tabDavomat.classList.remove("hidden");
+        navDavomat.classList.add("active");
+      } else if (tabName === "history") {
+        tabHistory.classList.remove("hidden");
+        navHistory.classList.add("active");
         populateMonthOptions();
         renderHistoryList();
       } else if (tabName === "expenses") {
+        if (tabExpenses) tabExpenses.classList.remove("hidden");
+        if (navExpenses) navExpenses.classList.add("active");
         renderWorkerExpenses();
       }
     }
 
     function switchAdminTab(tabName) {
-      const tOverview = document.getElementById("adminTabOverview");
-      const tAdvances = document.getElementById("adminTabAdvances");
-      const tExpenses = document.getElementById("adminTabExpenses");
-      const tTools = document.getElementById("adminTabTools");
-      const tWorkers = document.getElementById("adminTabWorkers");
-      const bOverview = document.getElementById("adminNavOverviewBtn");
-      const bAdvances = document.getElementById("adminNavAdvancesBtn");
-      const bExpenses = document.getElementById("adminNavExpensesBtn");
-      const bTools = document.getElementById("adminNavToolsBtn");
-      const bWorkers = document.getElementById("adminNavWorkersBtn");
+      const tabs = {
+        overview: document.getElementById("adminTabOverview"),
+        advances: document.getElementById("adminTabAdvances"),
+        expenses: document.getElementById("adminTabExpenses"),
+        tools: document.getElementById("adminTabTools"),
+        workers: document.getElementById("adminTabWorkers")
+      };
+      const navs = {
+        overview: document.getElementById("adminNavOverviewBtn"),
+        advances: document.getElementById("adminNavAdvancesBtn"),
+        expenses: document.getElementById("adminNavExpensesBtn"),
+        tools: document.getElementById("adminNavToolsBtn"),
+        workers: document.getElementById("adminNavWorkersBtn")
+      };
 
-      tOverview.classList.toggle("hidden", tabName !== "overview");
-      tAdvances.classList.toggle("hidden", tabName !== "advances");
-      if (tExpenses) tExpenses.classList.toggle("hidden", tabName !== "expenses");
-      if (tTools) tTools.classList.toggle("hidden", tabName !== "tools");
-      tWorkers.classList.toggle("hidden", tabName !== "workers");
+      Object.values(tabs).forEach((el) => el && el.classList.add("hidden"));
+      Object.values(navs).forEach((el) => el && el.classList.remove("active"));
 
-      bOverview.classList.toggle("active", tabName === "overview");
-      bAdvances.classList.toggle("active", tabName === "advances");
-      if (bExpenses) bExpenses.classList.toggle("active", tabName === "expenses");
-      if (bTools) bTools.classList.toggle("active", tabName === "tools");
-      bWorkers.classList.toggle("active", tabName === "workers");
-
+      if (tabs[tabName]) tabs[tabName].classList.remove("hidden");
+      if (navs[tabName]) navs[tabName].classList.add("active");
       renderAdminDashboard();
     }
 
     function populateAdminMonthOptions() {
       const select = document.getElementById("adminMonthSelect");
-      if (!select) return;
       const recordsMap = loadRecordsMap();
       const monthsSet = new Set([getMonthKey(getLocalDateISO(getCurrentNow()))]);
+
       Object.values(recordsMap).forEach((rec) => {
         if (rec.date) monthsSet.add(getMonthKey(rec.date));
       });
-      const sorted = Array.from(monthsSet).sort().reverse();
-      select.innerHTML = sorted
+
+      const sortedMonths = Array.from(monthsSet).sort().reverse();
+      select.innerHTML = sortedMonths
         .map((mk) => `<option value="${mk}">${formatMonthTitle(mk)}</option>`)
         .join("");
     }
@@ -5339,381 +4799,291 @@
     function renderAdminDashboard() {
       if (!currentUser || currentUser.role !== "admin") return;
 
-      renderBossAnnouncementUI();
-
       const now = getCurrentNow();
       const nowMs = now.getTime();
       const todayISO = getLocalDateISO(now);
-      const adminMonthEl = document.getElementById("adminMonthSelect");
-      const selectedMonth = (adminMonthEl && adminMonthEl.value) ? adminMonthEl.value : getMonthKey(todayISO);
+      const selectedMonth = document.getElementById("adminMonthSelect").value || getMonthKey(todayISO);
+
+      document.getElementById("adminLiveDateSubtitle").textContent = `${formatFullUzDate(now)} • ${getLocalTimeHM(now)}`;
+
       const workers = getWorkersList();
       const recordsMap = loadRecordsMap();
       const advancesList = loadAdvancesList();
       const expensesList = loadExpensesList();
       const payoutsMap = loadPayoutsMap();
+      const objectsList = loadWorkObjectsList();
 
-      document.getElementById("adminLiveDateSubtitle").textContent = formatFullUzDate(now);
-      document.getElementById("adminMonthSummaryTitle").textContent = `📅 ${formatMonthTitle(selectedMonth)} — Umumiy hisob`;
+      let activeWorkingCount = 0;
+      let totalMonthEarnedAll = 0;
+      let totalMonthNetAll = 0;
 
-      let activeNowCount = 0;
-      let totalEarnedAllWorkers = 0;
-      let totalNetAllWorkers = 0;
+      const attentionAlerts = [];
       const persistentAbsentAlerts = evaluateDailyAbsentAndPersistentAlerts(now, workers, recordsMap);
-      const attentionAlerts = persistentAbsentAlerts.map((a) => a.text);
-      const workerMonthlyRankings = [];
+      persistentAbsentAlerts.forEach((a) => attentionAlerts.push(a.text));
 
-      const combinedCardsHTML = workers.map((w) => {
-        const recToday = recordsMap[getRecordKey(w.id, todayISO)];
-        const scheduledRestToday = isScheduledRestDayForWorker(w, now);
-        let statusChip = `<span class="status-chip chip-idle">⚪ Hali kelmadi</span>`;
-        let todayDetail = "Bugun hali ishga kelmadi";
+      const leaderboardRows = [];
 
-        if (recToday && recToday.checkInTs && !recToday.checkOutTs) {
-          activeNowCount += 1;
-          const liveSec = getEffectiveWorkedSeconds(recToday, nowMs);
-          if (recToday.isOnLunch) {
-            statusChip = `<span class="status-chip" style="background:rgba(245,158,11,0.22); color:#fde68a; border:1px solid rgba(245,158,11,0.45);">🍽️ Tushlikda</span>`;
-          } else if (recToday.isPausedOutside) {
-            statusChip = `<span class="status-chip" style="background:rgba(245,158,11,0.22); color:#fde68a; border:1px solid rgba(245,158,11,0.45);">⏸️ Hududdan chiqdi (Pauza)</span>`;
+      const workerCardsHTML = workers.map((w) => {
+        const todayRec = recordsMap[getRecordKey(w.id, todayISO)];
+        const isScheduledRest = isScheduledRestDayForWorker(w, now);
+        let statusChipHTML = `<span class="status-chip chip-idle">⏳ Hali kelmadi</span>`;
+        let todayDetailLine = "Bugun ish boshlanmagan";
+
+        if (todayRec && todayRec.checkInTs && !todayRec.checkOutTs) {
+          activeWorkingCount += 1;
+          const liveSec = getEffectiveWorkedSeconds(todayRec, nowMs);
+          const livePay = calculateDailyEarningsByTier(liveSec, w);
+          if (todayRec.isPausedOutside) {
+            statusChipHTML = `<span class="status-chip" style="background:rgba(245,158,11,0.2); color:#fde68a; border:1px solid rgba(245,158,11,0.4);">⏸️ Pauzada</span>`;
+            todayDetailLine = `Keldi: <b>${todayRec.checkInStr}</b> • Hozircha: <b>${formatDurationHMS(liveSec)}</b> (${formatMoney(livePay)})`;
           } else {
-            statusChip = `<span class="status-chip chip-working">🟢 Ishda (${recToday.checkInStr})</span>`;
+            statusChipHTML = `<span class="status-chip chip-working">🟢 Ishda (${todayRec.checkInStr})</span>`;
+            const siteNote = todayRec.currentSiteTitle ? ` • 🏢 ${todayRec.currentSiteTitle}` : "";
+            todayDetailLine = `Ishlamoqda: <b>${formatDurationHMS(liveSec)}</b> • Bugun: <b style="color:#34d399;">${formatMoney(livePay)}</b>${siteNote}`;
           }
-          todayDetail = `Bugun: <b>${formatDurationHMS(liveSec)}</b> (${formatMoney(calculateDailyEarningsByTier(liveSec, w))})`;
 
           if (now.getHours() > 19 || (now.getHours() === 19 && now.getMinutes() >= 30)) {
-            attentionAlerts.push(`🔴 <b>${w.fullName}</b> hali ham «Ishdan ketdim» tugmasini bosmagan (${recToday.checkInStr} dan beri ishda).`);
+            attentionAlerts.push(`🔔 <b>${w.fullName}</b> hali «Ishdan ketdim» tugmasini bosmadi (soat 19:30 dan o‘tdi).`);
           }
-        } else if (recToday && recToday.checkInTs && recToday.checkOutTs) {
-          statusChip = `<span class="status-chip chip-done">✅ Tugatdi (${recToday.checkInStr}–${recToday.checkOutStr})</span>`;
-          todayDetail = `Bugun: <b>${(recToday.workedSeconds / 3600).toFixed(2)} soat</b> (${formatMoney(calculateDailyEarningsByTier(recToday.workedSeconds, w))})`;
-        } else if ((recToday && recToday.planStatus === "resting") || scheduledRestToday) {
-          statusChip = `<span class="status-chip chip-rest">🌙 Dam olish kuni</span>`;
-          todayDetail = "Bugun dam olish kuni belgilangan";
-        } else {
-          if (recToday && recToday.planStatus === "working") {
-            statusChip = `<span class="status-chip chip-idle">☀️ Kelmoqda</span>`;
-            todayDetail = "Ishga chiqishini tasdiqlagan";
-          } else if (now.getHours() >= SHIFT_END_REMINDER_HOUR) {
-            statusChip = `<span class="status-chip" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4);">🚫 Bugun kelmadi</span>`;
-            todayDetail = "Bugun ishga kelmadi";
-          }
+        } else if (todayRec && todayRec.checkInTs && todayRec.checkOutTs) {
+          const dayPay = calculateDailyEarningsByTier(todayRec.workedSeconds, w);
+          statusChipHTML = `<span class="status-chip chip-done">✅ Tugatdi (${todayRec.checkInStr}–${todayRec.checkOutStr})</span>`;
+          todayDetailLine = `Bugun ishladi: <b>${(todayRec.workedSeconds / 3600).toFixed(2)} soat</b> • <b style="color:#34d399;">${formatMoney(dayPay)}</b>`;
+        } else if ((todayRec && todayRec.planStatus === "resting") || isScheduledRest) {
+          statusChipHTML = `<span class="status-chip chip-rest">🌙 Dam olish kuni</span>`;
+          todayDetailLine = isScheduledRest ? "Jadval bo‘yicha dam olish kuni" : "Bugun ishga chiqmasligini bildirdi";
+        } else if (todayRec && todayRec.planStatus === "working") {
+          statusChipHTML = `<span class="status-chip chip-idle">☀️ Bugun chiqadi</span>`;
+          todayDetailLine = "Ishga chiqishini tasdiqladi, hali kelmadi";
         }
 
-        const latestGeo = recToday && (recToday.lastGeo || recToday.checkOutGeo || recToday.checkInGeo);
-        let geoBadgeHTML = "";
-        if (latestGeo && typeof latestGeo.lat === "number") {
-          const distInfo = buildWorkplaceDistanceNote(latestGeo, w);
-          const geoColor = distInfo.isInside ? "#6ee7b7" : "#fca5a5";
-          geoBadgeHTML = `
-            <div style="margin-top: 6px; padding: 6px 9px; border-radius: 10px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px;">
-              <span style="color: ${geoColor}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${distInfo.statusLine} (${latestGeo.updatedAt || ""})</span>
-              <a href="https://maps.google.com/?q=${latestGeo.lat},${latestGeo.lng}" target="_blank" rel="noopener" style="color: #38bdf8; font-weight: 700; text-decoration: none; white-space: nowrap; flex-shrink: 0;">🗺️ Xarita</a>
-            </div>
-          `;
-        } else if (recToday && recToday.checkInTs) {
-          geoBadgeHTML = `
-            <div style="margin-top: 6px; font-size: 11.5px; color: #fcd34d;">
-              📍 Joylashuv aniqlanmadi (ishchi telefonida GPS o‘chiq)
-            </div>
-          `;
-        }
-
-        const wMonthRecs = Object.values(recordsMap).filter(
+        const wMonthRecords = Object.values(recordsMap).filter(
           (r) => r.workerId === w.id && r.date && r.date.startsWith(selectedMonth) && r.checkInTs
         );
-        let wDays = 0;
-        let wSec = 0;
-        let wLateMins = 0;
-        let wExtraOver10Sec = 0;
-        let wEarned = 0;
-
-        wMonthRecs.forEach((r) => {
-          wDays += 1;
-          const daySec = r.checkOutTs
+        let wMonthSec = 0;
+        let wMonthEarned = 0;
+        let wMonthLateMins = 0;
+        wMonthRecords.forEach((r) => {
+          const sec = r.checkOutTs
             ? r.workedSeconds
             : r.date === todayISO
               ? getEffectiveWorkedSeconds(r, nowMs)
               : r.workedSeconds;
-          wSec += daySec;
-          wEarned += calculateDailyEarningsByTier(daySec, w);
-          wLateMins += Number(r.lateMinutes || 0);
-          wExtraOver10Sec += Math.max(0, daySec - REGULAR_DAILY_SECONDS_LIMIT);
+          wMonthSec += sec;
+          wMonthEarned += calculateDailyEarningsByTier(sec, w);
+          wMonthLateMins += Number(r.lateMinutes || 0);
         });
 
-        workerMonthlyRankings.push({
-          fullName: w.fullName,
-          days: wDays,
-          hours: wSec / 3600,
-          lateMins: wLateMins,
-          earned: wEarned
-        });
-
-        const wAdv = advancesList
+        const wMonthAdv = advancesList
           .filter((a) => a.workerId === w.id && a.monthKey === selectedMonth && a.status !== "pending" && a.status !== "rejected")
           .reduce((sum, a) => sum + Number(a.amount || 0), 0);
-        const wNet = wEarned - wAdv;
+        const wMonthNet = wMonthEarned - wMonthAdv;
 
-        const payoutRecord = payoutsMap[getPayoutKey(w.id, selectedMonth)];
-        const isMonthPaid = Boolean(payoutRecord);
+        totalMonthEarnedAll += wMonthEarned;
+        totalMonthNetAll += wMonthNet;
+        leaderboardRows.push({
+          fullName: w.fullName,
+          days: wMonthRecords.length,
+          hours: wMonthSec / 3600,
+          lateMins: wMonthLateMins
+        });
 
-        totalEarnedAllWorkers += wEarned;
-        if (!isMonthPaid) {
-          totalNetAllWorkers += Math.max(0, wNet);
-        }
+        const wGeo = todayRec ? (todayRec.lastGeo || todayRec.checkInGeo) : null;
+        const wDistInfo = wGeo ? buildWorkplaceDistanceNote(wGeo, w) : null;
+        const gpsBadgeLine = wGeo
+          ? `<div style="margin-top: 6px; font-size: 11.5px; color: #7dd3fc;">📍 ${wDistInfo.statusLine} • <a href="https://maps.google.com/?q=${wGeo.lat},${wGeo.lng}" target="_blank" style="color: #38bdf8; font-weight: 700; text-decoration: underline;">Xaritada ochish</a></div>`
+          : "";
 
-        const disciplineNotes = [];
-        if (wLateMins > 0) disciplineNotes.push(`⏰ Kechikish: ${wLateMins} daq`);
-        if (wExtraOver10Sec > 60) disciplineNotes.push(`🔥 10+ soat: ${(wExtraOver10Sec / 3600).toFixed(1)} soat`);
-        const disciplineHTML = disciplineNotes.length
-          ? `<div style="font-size: 11px; color: #fde68a; margin-top: 4px;">${disciplineNotes.join(" • ")}</div>`
+        const phoneLinkHTML = w.phone
+          ? `<a href="tel:${w.phone}" style="color: #7dd3fc; text-decoration: none; font-size: 11.5px; font-weight: 600;">📞 ${w.phone}</a>`
           : "";
 
         const over10R = getWorkerOver10Rate(w);
-        const rateInfoLine = over10R !== Number(w.hourlyRate)
-          ? `10 soatgacha: ${formatMoney(w.hourlyRate)} • 10+ soat: ${formatMoney(over10R)}`
-          : `Stavka: ${formatMoney(w.hourlyRate)}/soat`;
+        const rateInfoStr = over10R !== Number(w.hourlyRate)
+          ? `${formatMoney(w.hourlyRate)} • 10+ s: ${formatMoney(over10R)}`
+          : `${formatMoney(w.hourlyRate)}/soat`;
 
-        const phoneLineHTML = w.phone
-          ? `<div style="font-size: 11.5px; color: #7dd3fc; margin-top: 2px;">📞 <a href="tel:${String(w.phone).replace(/\s+/g, "")}" style="color: #7dd3fc; text-decoration: none;">${w.phone}</a></div>`
+        const payoutRec = payoutsMap[getPayoutKey(w.id, selectedMonth)];
+        const paidBadge = payoutRec
+          ? `<span style="background:rgba(16,185,129,0.22); color:#6ee7b7; border:1px solid rgba(16,185,129,0.45); padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:700;">✅ Oylik berildi</span>`
           : "";
 
-        const payoutActionHTML = isMonthPaid
-          ? `
-            <div style="margin-top: 9px; padding: 7px 10px; border-radius: 10px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.38); display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; flex-wrap: wrap;">
-              <span style="color: #6ee7b7; font-weight: 700;">✅ Oylik berildi (${formatMoney(payoutRecord.netPaid)})</span>
-              <button type="button" onclick="openWorkerDetailModal('${w.id}', '${selectedMonth}')" style="background: rgba(56,189,248,0.22); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.42); border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer;">📋 Kunlar & Chek</button>
-            </div>
-          `
-          : `
-            <div style="margin-top: 9px; display: flex; justify-content: flex-end; gap: 6px;">
-              <button type="button" onclick="openWorkerDetailModal('${w.id}', '${selectedMonth}')" style="background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.42); border-radius: 10px; padding: 7px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer;">
-                📋 Kelgan kunlari • Chek & Oylik
-              </button>
-            </div>
-          `;
-
         return `
-          <div class="admin-worker-card" onclick="openWorkerDetailModal('${w.id}', '${selectedMonth}')" style="cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <div class="admin-worker-card" onclick="openWorkerDetailModal('${w.id}', '${selectedMonth}')" style="cursor:pointer;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px;">
               <div>
-                <div style="font-size: 15px; font-weight: 800; color: #fff;">👷 ${w.fullName}</div>
-                ${phoneLineHTML}
-                <div style="font-size: 11.5px; color: #94a3b8;">${rateInfoLine}</div>
+                <div style="font-size: 14.5px; font-weight: 800; color: #ffffff;">👷 ${w.fullName} ${paidBadge}</div>
+                <div style="font-size: 11.5px; color: #94a3b8;">${rateInfoStr} ${phoneLinkHTML ? "• " + phoneLinkHTML : ""}</div>
               </div>
-              ${statusChip}
+              ${statusChipHTML}
             </div>
-            <div style="font-size: 12px; color: #cbd5e1; margin-top: 7px;">${todayDetail}</div>
-            ${disciplineHTML}
-            ${geoBadgeHTML}
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(148, 163, 184, 0.14); text-align: center; font-size: 11.5px;">
-              <div><span style="color:#94a3b8;">Oylik (${wDays} kun):</span><br/><b>${formatMoney(wEarned)}</b></div>
-              <div><span style="color:#94a3b8;">Avans:</span><br/><b style="color:#fcd34d;">-${formatMoney(wAdv)}</b></div>
-              <div><span style="color:#94a3b8;">Qoldiq:</span><br/><b style="color:#34d399;">${formatMoney(wNet)}</b></div>
+            <div style="font-size: 12px; color: #cbd5e1; margin-bottom: 6px;">${todayDetailLine}</div>
+            ${gpsBadgeLine}
+            <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,0.14); display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #94a3b8;">
+              <span>📅 ${wMonthRecords.length} kun (${(wMonthSec / 3600).toFixed(1)} s)</span>
+              <span>Avans: <b style="color:#fbbf24;">-${formatMoney(wMonthAdv)}</b></span>
+              <span>Qoldiq: <b style="color:#34d399;">${formatMoney(wMonthNet)}</b></span>
             </div>
-            <div onclick="event.stopPropagation();">${payoutActionHTML}</div>
+            <div style="margin-top: 7px; text-align: right; font-size: 11px; font-weight: 700; color: #38bdf8;">
+              👆 Bosib barcha kelgan kunlarini ko‘rish va chek yuborish →
+            </div>
           </div>
         `;
       }).join("");
 
-      const attentionBox = document.getElementById("adminAttentionAlertsBox");
-      const attentionListEl = document.getElementById("adminAttentionAlertsList");
-      if (attentionBox && attentionListEl) {
-        if (attentionAlerts.length > 0 && workers.length > 0) {
-          attentionBox.classList.remove("hidden");
-          attentionListEl.innerHTML = attentionAlerts.map((a) => `<div>• ${a}</div>`).join("");
+      const alertsBox = document.getElementById("adminAttentionAlertsBox");
+      const alertsListEl = document.getElementById("adminAttentionAlertsList");
+      if (alertsBox && alertsListEl) {
+        if (attentionAlerts.length > 0) {
+          alertsBox.classList.remove("hidden");
+          alertsListEl.innerHTML = attentionAlerts.map((msg) => `<div>• ${msg}</div>`).join("");
         } else {
-          attentionBox.classList.add("hidden");
+          alertsBox.classList.add("hidden");
         }
       }
-
-      const leaderboardCard = document.getElementById("adminLeaderboardCard");
-      const leaderboardContent = document.getElementById("adminLeaderboardContent");
-      if (leaderboardCard && leaderboardContent) {
-        const activeRankings = workerMonthlyRankings.filter((r) => r.days > 0);
-        if (activeRankings.length > 0) {
-          const topHoursWorker = [...activeRankings].sort((a, b) => b.hours - a.hours)[0];
-          const mostDisciplined = [...activeRankings].sort((a, b) => a.lateMins - b.lateMins || b.days - a.days)[0];
-          leaderboardCard.classList.remove("hidden");
-          leaderboardContent.innerHTML =
-            `<div>🥇 <b>Eng ko‘p ishlagan:</b> ${topHoursWorker.fullName} — ${topHoursWorker.days} kun (${topHoursWorker.hours.toFixed(1)} soat)</div>` +
-            `<div>⭐ <b>Eng intizomli:</b> ${mostDisciplined.fullName} — ${mostDisciplined.lateMins === 0 ? "0 daqiqa kechikish" : `${mostDisciplined.lateMins} daq kechikish`}</div>`;
-        } else {
-          leaderboardCard.classList.add("hidden");
-        }
-      }
-
-      document.getElementById("adminWorkersListContainer").innerHTML = combinedCardsHTML || `
-        <div style="text-align: center; color: #94a3b8; font-size: 13px; padding: 20px 10px; background: rgba(15,23,42,0.5); border-radius: 14px;">
-          Hozircha ishchilar ro‘yxati bo‘sh. Pastdagi <b>«👥 Ishchi»</b> bo‘limidan yangi ishchi qo‘shing — u avtomatik shu yerda ko‘rinadi!
-        </div>
-      `;
-
-      const manualWorkerSelect = document.getElementById("manualAttWorkerSelect");
-      if (manualWorkerSelect) {
-        const prevManualW = manualWorkerSelect.value;
-        manualWorkerSelect.innerHTML = workers.length
-          ? workers.map((w) => `<option value="${w.id}">👷 ${w.fullName}</option>`).join("")
-          : `<option value="">Avval ishchi qo‘shing</option>`;
-        if (prevManualW && workers.some((w) => w.id === prevManualW)) {
-          manualWorkerSelect.value = prevManualW;
-        }
-      }
-
-      const advanceWorkerSelect = document.getElementById("adminAdvanceWorkerSelect");
-      if (advanceWorkerSelect) {
-        const prevAdvW = advanceWorkerSelect.value;
-        advanceWorkerSelect.innerHTML = workers.length
-          ? workers.map((w) => `<option value="${w.id}">👷 ${w.fullName}</option>`).join("")
-          : `<option value="">Avval ishchi qo‘shing</option>`;
-        if (prevAdvW && workers.some((w) => w.id === prevAdvW)) {
-          advanceWorkerSelect.value = prevAdvW;
-        }
-      }
-
-      renderAdminLiveMap(workers, recordsMap, todayISO);
 
       const monthExpenses = expensesList.filter((e) => e.monthKey === selectedMonth);
       const totalMonthExpenses = monthExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const grandOutflow = totalEarnedAllWorkers + totalMonthExpenses;
+      const grandOutflow = totalMonthEarnedAll + totalMonthExpenses;
+
+      document.getElementById("adminMonthSummaryTitle").textContent = `📅 ${formatMonthTitle(selectedMonth)} — Umumiy jamlanma`;
+      document.getElementById("adminActiveCountVal").textContent = `${activeWorkingCount} / ${workers.length}`;
+      document.getElementById("adminTotalEarnedVal").textContent = formatMoney(totalMonthEarnedAll);
+      document.getElementById("adminTotalNetVal").textContent = formatMoney(totalMonthNetAll);
+
+      const monthExpEl = document.getElementById("adminMonthExpensesVal");
+      const grandOutflowEl = document.getElementById("adminGrandOutflowVal");
+      if (monthExpEl) monthExpEl.textContent = formatMoney(totalMonthExpenses);
+      if (grandOutflowEl) grandOutflowEl.textContent = formatMoney(grandOutflow);
+
       const activeWp = getSavedWorkplace();
       const activeBudget = activeWp ? Number(activeWp.budget || 0) : 0;
       const netProfit = activeBudget - grandOutflow;
-
-      document.getElementById("adminActiveCountVal").textContent = `${activeNowCount} / ${workers.length}`;
-      document.getElementById("adminTotalEarnedVal").textContent = formatMoney(totalEarnedAllWorkers);
-      document.getElementById("adminTotalNetVal").textContent = formatMoney(totalNetAllWorkers);
-      const expValEl = document.getElementById("adminMonthExpensesVal");
-      const grandOutEl = document.getElementById("adminGrandOutflowVal");
-      const budgetValEl = document.getElementById("adminActiveBudgetVal");
-      const netProfitEl = document.getElementById("adminNetProfitVal");
-      if (expValEl) expValEl.textContent = formatMoney(totalMonthExpenses);
-      if (grandOutEl) grandOutEl.textContent = formatMoney(grandOutflow);
-      if (budgetValEl) budgetValEl.textContent = activeBudget > 0 ? formatMoney(activeBudget) : "Kiritilmagan";
-      if (netProfitEl) {
-        if (activeBudget > 0) {
-          netProfitEl.textContent = formatMoney(netProfit);
-          netProfitEl.style.color = netProfit >= 0 ? "#34d399" : "#f87171";
-        } else {
-          netProfitEl.textContent = "—";
-          netProfitEl.style.color = "#94a3b8";
-        }
+      const budgetEl = document.getElementById("adminActiveBudgetVal");
+      const profitEl = document.getElementById("adminNetProfitVal");
+      if (budgetEl) budgetEl.textContent = activeBudget > 0 ? formatMoney(activeBudget) : "Kiritilmagan";
+      if (profitEl) {
+        profitEl.textContent = activeBudget > 0 ? formatMoney(netProfit) : "—";
+        profitEl.style.color = netProfit >= 0 ? "#6ee7b7" : "#fca5a5";
       }
 
-      const clientPayments = loadClientPaymentsList().filter(
-        (p) => !activeWp || p.objectId === activeWp.id || p.objectId === "general"
-      );
-      const totalClientPaid = clientPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
-      const clientRemaining = activeBudget > 0 ? Math.max(0, activeBudget - totalClientPaid) : 0;
+      const allClientPays = loadClientPaymentsList();
+      const targetPays = activeWp
+        ? allClientPays.filter((p) => p.objectId === activeWp.id || p.objectId === "general")
+        : allClientPays;
+      const totalClientPaid = targetPays.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const clientRemaining = Math.max(0, activeBudget - totalClientPaid);
+
       const clientPaidEl = document.getElementById("adminClientPaidVal");
       const clientRemEl = document.getElementById("adminClientRemainingVal");
       const clientTargetLbl = document.getElementById("adminClientPaymentTargetLabel");
       const clientListEl = document.getElementById("adminClientPaymentsList");
+
       if (clientPaidEl) clientPaidEl.textContent = formatMoney(totalClientPaid);
-      if (clientRemEl) clientRemEl.textContent = activeBudget > 0 ? formatMoney(clientRemaining) : "—";
-      if (clientTargetLbl) clientTargetLbl.textContent = activeWp ? `🏢 ${activeWp.title}` : "Umumiy";
+      if (clientRemEl) clientRemEl.textContent = activeBudget > 0 ? formatMoney(clientRemaining) : "Byudjet kiritilmagan";
+      if (clientTargetLbl) clientTargetLbl.textContent = activeWp ? activeWp.title : "Umumiy zakaz";
       if (clientListEl) {
-        clientListEl.innerHTML = clientPayments.length
-          ? clientPayments.map((p) => `
+        clientListEl.innerHTML = targetPays.length
+          ? targetPays.slice(0, 6).map((p) => `
               <div class="advance-item">
-                <span>📅 ${p.date} • <b>${p.note}</b> <span style="font-size:10.5px; color:#94a3b8;">(${p.objectTitle})</span></span>
+                <div>
+                  <b>${p.note}</b> <span style="font-size:11px; color:#94a3b8;">(${p.date})</span>
+                </div>
                 <div style="display:flex; align-items:center; gap:7px;">
-                  <b style="color:#34d399;">+${formatMoney(p.amount)}</b>
-                  <button type="button" onclick="handleDeleteClientPayment('${p.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:12px;">🗑️</button>
+                  <b style="color:#6ee7b7;">+${formatMoney(p.amount)}</b>
+                  <button type="button" onclick="handleDeleteClientPayment('${p.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
                 </div>
               </div>
             `).join("")
-          : `<div style="font-size:11.5px; color:#94a3b8; margin-top:7px;">Mijozdan tushgan to‘lovlar hali yozilmagan.</div>`;
+          : "";
       }
 
-      const toolWorkerSel = document.getElementById("newToolWorkerSelect");
-      const toolObjSel = document.getElementById("newToolObjectSelect");
-      const savedObjsForTools = loadWorkObjectsList();
-      if (toolWorkerSel) {
-        const prevTW = toolWorkerSel.value;
-        toolWorkerSel.innerHTML =
-          `<option value="">🏠 Skladda (Rahbarda)</option>` +
-          workers.map((w) => `<option value="${w.id}">👷 ${w.fullName}</option>`).join("");
-        if (prevTW) toolWorkerSel.value = prevTW;
-      }
-      if (toolObjSel) {
-        const prevTO = toolObjSel.value;
-        toolObjSel.innerHTML =
-          `<option value="">📦 Asosiy sklad</option>` +
-          savedObjsForTools.map((o) => `<option value="${o.id}">🏢 ${o.title}</option>`).join("");
-        if (prevTO) toolObjSel.value = prevTO;
+      const lbCard = document.getElementById("adminLeaderboardCard");
+      const lbContent = document.getElementById("adminLeaderboardContent");
+      if (lbCard && lbContent) {
+        if (leaderboardRows.length > 0 && leaderboardRows.some((r) => r.hours > 0)) {
+          lbCard.classList.remove("hidden");
+          const topHours = [...leaderboardRows].sort((a, b) => b.hours - a.hours)[0];
+          const mostPunctual = [...leaderboardRows].filter((r) => r.days > 0).sort((a, b) => a.lateMins - b.lateMins)[0];
+          lbContent.innerHTML = `
+            <div>🥇 Eng ko‘p ishlagan: <b>${topHours.fullName}</b> (${topHours.hours.toFixed(1)} soat / ${topHours.days} kun)</div>
+            ${mostPunctual ? `<div>⏱️ Eng intizomli: <b>${mostPunctual.fullName}</b> (${mostPunctual.lateMins === 0 ? "0 daqiqa kechikish" : mostPunctual.lateMins + " daq kechikish"})</div>` : ""}
+          `;
+        } else {
+          lbCard.classList.add("hidden");
+        }
       }
 
-      const toolsListEl = document.getElementById("adminToolsListContainer");
-      if (toolsListEl) {
-        const tools = loadToolsInventoryList();
-        toolsListEl.innerHTML = tools.length
-          ? tools.map((t) => {
-              const wOpts = [
-                `<option value="" ${!t.holderWorkerId ? "selected" : ""}>🏠 Skladda</option>`,
-                ...workers.map((w) => `<option value="${w.id}" ${t.holderWorkerId === w.id ? "selected" : ""}>👷 ${w.fullName}</option>`)
-              ].join("");
-              const oOpts = [
-                `<option value="" ${!t.objectId ? "selected" : ""}>📦 Asosiy sklad</option>`,
-                ...savedObjsForTools.map((o) => `<option value="${o.id}" ${t.objectId === o.id ? "selected" : ""}>🏢 ${o.title}</option>`)
-              ].join("");
-              return `
-                <div class="advance-item" style="flex-direction:column; align-items:stretch; gap:7px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div>
-                      <b>🔧 ${t.name}</b>
-                      <div style="font-size:11px; color:#94a3b8;">🕒 Yangilandi: ${t.updatedAt || ""}</div>
-                    </div>
-                    <button type="button" onclick="handleDeleteToolItem('${t.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
-                  </div>
-                  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-                    <select onchange="handleReassignToolHolder('${t.id}', this.value)" class="mini-input" style="font-size:11px; padding:5px 7px;">${wOpts}</select>
-                    <select onchange="handleReassignToolObject('${t.id}', this.value)" class="mini-input" style="font-size:11px; padding:5px 7px;">${oOpts}</select>
-                  </div>
-                </div>
-              `;
-            }).join("")
-          : `<div style="text-align:center; color:#94a3b8; font-size:12.5px; padding:14px;">Hozircha asbob-uskunalar ro‘yxati bo‘sh.</div>`;
+      document.getElementById("adminWorkersListContainer").innerHTML = workerCardsHTML.trim()
+        ? workerCardsHTML
+        : `<div style="text-align: center; color: #94a3b8; font-size: 13px; padding: 18px 0;">Hali ishchilar qo‘shilmagan. Pastdagi <b>«👥 Ishchi»</b> bo‘limidan yangi ishchi qo‘shing.</div>`;
+
+      const workerOptionsHTML = workers
+        .map((w) => `<option value="${w.id}">${w.fullName} (${w.login})</option>`)
+        .join("");
+      const advSelect = document.getElementById("adminAdvanceWorkerSelect");
+      if (advSelect) advSelect.innerHTML = workerOptionsHTML;
+      const manualAttSelect = document.getElementById("manualAttWorkerSelect");
+      if (manualAttSelect) {
+        const prevVal = manualAttSelect.value;
+        manualAttSelect.innerHTML = workerOptionsHTML;
+        if (prevVal && workers.some((w) => w.id === prevVal)) manualAttSelect.value = prevVal;
       }
 
       const pendingBox = document.getElementById("adminPendingAdvancesBox");
       const pendingListEl = document.getElementById("adminPendingAdvancesList");
-      const pendingAdvances = advancesList.filter((a) => a.status === "pending");
-
-      if (pendingAdvances.length > 0) {
-        pendingBox.classList.remove("hidden");
-        pendingListEl.innerHTML = pendingAdvances.map((a) => `
-          <div class="advance-item" style="flex-direction: column; align-items: stretch; gap: 7px; border: 1px solid rgba(245,158,11,0.35);">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span><b>👷 ${a.workerName}</b> (${a.date}) • ${a.note}</span>
-              <b style="color: #fde68a;">${formatMoney(a.amount)}</b>
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <button type="button" onclick="handleApproveAdvance('${a.id}')" style="background:#10b981; color:#fff; border:none; border-radius:9px; padding:7px; font-size:12px; font-weight:700; cursor:pointer;">✅ Tasdiqlash</button>
-              <button type="button" onclick="handleRejectAdvance('${a.id}')" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); border-radius:9px; padding:7px; font-size:12px; font-weight:700; cursor:pointer;">❌ Rad etish</button>
-            </div>
-          </div>
-        `).join("");
-      } else {
-        pendingBox.classList.add("hidden");
+      const pendingAdvs = advancesList.filter((a) => a.status === "pending");
+      if (pendingBox && pendingListEl) {
+        if (pendingAdvs.length > 0) {
+          pendingBox.classList.remove("hidden");
+          pendingListEl.innerHTML = pendingAdvs.map((a) => {
+            const wObj = workers.find((w) => w.id === a.workerId);
+            const wName = wObj ? wObj.fullName : a.workerName || a.workerId;
+            return `
+              <div class="advance-item" style="flex-direction: column; align-items: stretch; gap: 7px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div><b>${wName}</b> • <span style="color:#fbbf24; font-weight:800;">${formatMoney(a.amount)}</span></div>
+                  <span style="font-size:11px; color:#94a3b8;">${a.date}</span>
+                </div>
+                <div style="font-size:12px; color:#cbd5e1;">📝 ${a.note}</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px;">
+                  <button type="button" onclick="handleApproveAdvance('${a.id}')" style="background:#059669; color:#fff; border:none; border-radius:9px; padding:7px; font-size:12px; font-weight:700; cursor:pointer;">✅ Tasdiqlash</button>
+                  <button type="button" onclick="handleRejectAdvance('${a.id}')" style="background:rgba(239,68,68,0.22); color:#fca5a5; border:1px solid rgba(239,68,68,0.35); border-radius:9px; padding:7px; font-size:12px; font-weight:700; cursor:pointer;">❌ Rad etish</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          pendingBox.classList.add("hidden");
+        }
       }
 
-      const monthApprovedAdvances = advancesList
-        .filter((a) => a.monthKey === selectedMonth && a.status !== "pending" && a.status !== "rejected");
-      document.getElementById("adminApprovedAdvancesList").innerHTML = monthApprovedAdvances.length
-        ? monthApprovedAdvances.map((a) => `
-            <div class="advance-item">
-              <span><b>${a.workerName}</b> (${a.date}) • ${a.note}</span>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <b style="color: #fcd34d;">-${formatMoney(a.amount)}</b>
-                <button type="button" onclick="handleDeleteAdvance('${a.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
-              </div>
-            </div>
-          `).join("")
-        : `<div style="font-size: 12px; color: #94a3b8; margin-top: 6px;">Bu oyda tasdiqlangan avanslar yo‘q.</div>`;
+      const monthAdvances = advancesList.filter((a) => a.monthKey === selectedMonth && a.status !== "pending");
+      document.getElementById("adminApprovedAdvancesList").innerHTML = monthAdvances.length
+        ? monthAdvances
+            .map((a) => {
+              const wObj = workers.find((w) => w.id === a.workerId);
+              const wName = wObj ? wObj.fullName : a.workerName || a.workerId;
+              const statusLbl = a.status === "rejected" ? `<span style="color:#fca5a5; font-size:11px;"> (Rad etilgan)</span>` : "";
+              return `
+                <div class="advance-item">
+                  <div>
+                    <b>${wName}</b> — ${a.note}${statusLbl}<br/>
+                    <span style="font-size:11px; color:#94a3b8;">📅 ${a.date}</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <b style="color:#fbbf24;">${formatMoney(a.amount)}</b>
+                    <button type="button" onclick="handleDeleteAdvance('${a.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:14px;">🗑️</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<div style="text-align: center; color: #94a3b8; font-size: 12.5px; padding: 12px 0;">Bu oyda avanslar yo‘q.</div>`;
 
-      const expTabTotalEl = document.getElementById("adminExpensesTabTotalVal");
+      const expTotalEl = document.getElementById("adminExpensesTabTotalVal");
+      if (expTotalEl) expTotalEl.textContent = formatMoney(totalMonthExpenses);
       const adminExpListEl = document.getElementById("adminExpensesListContainer");
-      if (expTabTotalEl) expTabTotalEl.textContent = formatMoney(totalMonthExpenses);
       if (adminExpListEl) {
         adminExpListEl.innerHTML = monthExpenses.length
           ? monthExpenses.map((e) => `
@@ -5724,33 +5094,33 @@
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                   <b style="color:#38bdf8;">${formatMoney(e.amount)}</b>
-                  <button type="button" onclick="handleDeleteExpense('${e.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
+                  <button type="button" onclick="handleDeleteExpense('${e.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:14px;">🗑️</button>
                 </div>
               </div>
             `).join("")
-          : `<div style="text-align:center; color:#94a3b8; font-size:12.5px; padding:14px;">Bu oyda xarajatlar kiritilmagan.</div>`;
+          : `<div style="text-align: center; color: #94a3b8; font-size: 12.5px; padding: 12px 0;">Bu oyda obyekt xarajatlari kiritilmagan.</div>`;
       }
 
-      const manageListEl = document.getElementById("adminManageWorkersList");
-      const allSavedObjects = loadWorkObjectsList();
-      if (manageListEl) {
-        manageListEl.innerHTML = workers.length
-          ? workers.map((w) => {
+      const manageWorkersEl = document.getElementById("adminManageWorkersList");
+      if (manageWorkersEl) {
+        manageWorkersEl.innerHTML = workers.length
+          ? workers
+            .map((w) => {
+              const phoneBadge = w.phone ? ` • 📞 ${w.phone}` : "";
               const over10R = getWorkerOver10Rate(w);
               const ratesBadge = over10R !== Number(w.hourlyRate)
-                ? `💰 ${formatMoney(w.hourlyRate)} | 10+ soat: ${formatMoney(over10R)}`
-                : `💰 ${formatMoney(w.hourlyRate)}/soat`;
-              const phoneBadge = w.phone
-                ? ` • <a href="tel:${String(w.phone).replace(/\s+/g, "")}" style="color:#7dd3fc; text-decoration:none;">📞 ${w.phone}</a>`
-                : "";
-              const restDaysArr = Array.isArray(w.restDays) ? w.restDays : [];
-              const restPillsHTML = SHORT_WEEKDAYS.map((wd) => {
-                const isRest = restDaysArr.includes(wd.day);
+                ? `${formatMoney(w.hourlyRate)}/soat • 10+ s: ${formatMoney(over10R)}/soat`
+                : `${formatMoney(w.hourlyRate)}/soat`;
+              const wRest = Array.isArray(w.restDays) ? w.restDays : [];
+
+              const weekdayBtns = SHORT_WEEKDAYS.map((wd) => {
+                const isRest = wRest.includes(wd.day);
                 return `<button type="button" onclick="toggleWorkerWeeklyRestDay('${w.id}', ${wd.day})" class="weekday-pill-btn ${isRest ? "active-rest" : ""}">${wd.label}</button>`;
               }).join("");
-              const objectOptionsHTML = [
-                `<option value="" ${!w.assignedObjectId ? "selected" : ""}>🌐 Istalgan saqlangan zakaz (${allSavedObjects.length} ta)</option>`,
-                ...allSavedObjects.map((o) => `<option value="${o.id}" ${w.assignedObjectId === o.id ? "selected" : ""}>🏢 Faqat: ${o.title}</option>`)
+
+              const objOptions = [
+                `<option value="">🏢 Barcha zakazlar (Ochiq)</option>`,
+                ...objectsList.map((o) => `<option value="${o.id}" ${w.assignedObjectId === o.id ? "selected" : ""}>📍 ${o.title}</option>`)
               ].join("");
 
               return `
@@ -5759,31 +5129,87 @@
                     <div>
                       <b>👷 ${w.fullName}</b>${phoneBadge}<br/>
                       <span style="font-size:11.5px; color:#94a3b8;">Login: <b>${w.login}</b> • ${ratesBadge}</span><br/>
-                      <span style="font-size:11.5px; color:#6ee7b7;">
-                        ${w.personalPasswordSet ? "🔢 4 xonali PIN-kod o‘rnatilgan" : `🔑 Bir martalik parol: ${w.password}`}
-                      </span>
+                      <span style="font-size:11.5px; color:#6ee7b7;">🔑 Parol: <b>${w.password}</b></span>
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
                       <button type="button" onclick="shareAppToWorker('${w.id}')" style="background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer;">📤 Yuborish</button>
-                      <button type="button" onclick="handleResetWorkerPersonalPass('${w.id}')" style="background:rgba(245,158,11,0.16); color:#fde68a; border:1px solid rgba(245,158,11,0.35); border-radius:8px; padding:4px 8px; font-size:11px; cursor:pointer;">PINni tiklash</button>
                       <button type="button" onclick="handleDeleteWorker('${w.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:14px;">🗑️</button>
                     </div>
                   </div>
                   <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(148,163,184,0.14);">
-                    <span style="font-size: 11px; color: #7dd3fc;">🏢 Obyekt:</span>
-                    <select onchange="assignWorkerToWorkObject('${w.id}', this.value)" class="mini-input" style="width: auto; max-width: 215px; font-size: 11px; padding: 4px 8px;">
-                      ${objectOptionsHTML}
-                    </select>
+                    <span style="font-size:11px; color:#94a3b8;">🌙 Dam olish:</span>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">${weekdayBtns}</div>
                   </div>
-                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(148,163,184,0.14);">
-                    <span style="font-size: 11px; color: #a5b4fc;">🌙 Dam olish kunlari:</span>
-                    <div style="display: flex; gap: 4px; flex-wrap: wrap;">${restPillsHTML}</div>
+                  ${objectsList.length > 0 ? `
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                      <span style="font-size:11px; color:#94a3b8;">🏢 Zakaz joyi:</span>
+                      <select onchange="assignWorkerToWorkObject('${w.id}', this.value)" class="mini-input" style="width:auto; padding:4px 8px; font-size:11.5px;">
+                        ${objOptions}
+                      </select>
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            })
+            .join("")
+          : `<div style="text-align: center; color: #94a3b8; font-size: 12.5px; padding: 12px 0;">Hozircha ro‘yxatda ishchi yo‘q. Yuqoridagi formadan yangi ishchi qo‘shing.</div>`;
+      }
+
+      const toolWorkerSel = document.getElementById("newToolWorkerSelect");
+      const toolObjSel = document.getElementById("newToolObjectSelect");
+      const toolsContainer = document.getElementById("adminToolsListContainer");
+      if (toolWorkerSel) {
+        const curW = toolWorkerSel.value;
+        toolWorkerSel.innerHTML = `<option value="">👤 Skladda (Boshqaruvchida)</option>` +
+          workers.map((w) => `<option value="${w.id}">👷 ${w.fullName}</option>`).join("");
+        if (curW) toolWorkerSel.value = curW;
+      }
+      if (toolObjSel) {
+        const curO = toolObjSel.value;
+        toolObjSel.innerHTML = `<option value="">🏢 Asosiy sklad</option>` +
+          objectsList.map((o) => `<option value="${o.id}">📍 ${o.title}</option>`).join("");
+        if (curO) toolObjSel.value = curO;
+      }
+      if (toolsContainer) {
+        const toolsList = loadToolsInventoryList();
+        const totalToolsUnits = toolsList.reduce((sum, t) => sum + Math.max(1, Number(t.quantity) || 1), 0);
+        const toolsSummaryHeader = toolsList.length
+          ? `<div style="margin-bottom:8px; padding:8px 11px; border-radius:11px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); font-size:12px; color:#fde68a; display:flex; justify-content:space-between;">
+               <span>📦 Jami asbob turlari: <b>${toolsList.length} xil</b></span>
+               <span>🔢 Umumiy soni: <b>${totalToolsUnits} ta</b></span>
+             </div>`
+          : "";
+
+        toolsContainer.innerHTML = toolsList.length
+          ? toolsSummaryHeader + toolsList.map((t) => {
+              const qty = Math.max(1, Number(t.quantity) || 1);
+              const wOpts = `<option value="">👤 Skladda</option>` + workers.map((w) => `<option value="${w.id}" ${t.holderWorkerId === w.id ? "selected" : ""}>👷 ${w.fullName}</option>`).join("");
+              const oOpts = `<option value="">🏢 Asosiy sklad</option>` + objectsList.map((o) => `<option value="${o.id}" ${t.objectId === o.id ? "selected" : ""}>📍 ${o.title}</option>`).join("");
+              return `
+                <div class="advance-item" style="flex-direction: column; align-items: stretch; gap: 7px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <div>
+                      <b>🔧 ${t.name}</b>
+                      <span style="display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-size:11.5px; font-weight:800;">${qty} ta</span><br/>
+                      <span style="font-size:11px; color:#94a3b8;">🕒 Yangilangan: ${t.updatedAt || ""}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:5px;">
+                      <button type="button" onclick="handleUpdateToolQuantity('${t.id}', -1)" style="width:26px; height:26px; border-radius:7px; border:1px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.85); color:#fff; font-weight:800; cursor:pointer;">−</button>
+                      <button type="button" onclick="handleUpdateToolQuantity('${t.id}', 1)" style="width:26px; height:26px; border-radius:7px; border:1px solid rgba(16,185,129,0.45); background:rgba(16,185,129,0.2); color:#6ee7b7; font-weight:800; cursor:pointer;">+</button>
+                      <button type="button" onclick="handleDeleteToolItem('${t.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:14px; margin-left:3px;">🗑️</button>
+                    </div>
+                  </div>
+                  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                    <select onchange="handleReassignToolHolder('${t.id}', this.value)" class="mini-input" style="padding:5px 7px; font-size:11.5px;">${wOpts}</select>
+                    <select onchange="handleReassignToolObject('${t.id}', this.value)" class="mini-input" style="padding:5px 7px; font-size:11.5px;">${oOpts}</select>
                   </div>
                 </div>
               `;
             }).join("")
-          : `<div style="font-size: 12px; color: #94a3b8;">Hali ishchilar qo‘shilmagan.</div>`;
+          : `<div style="text-align: center; color: #94a3b8; font-size: 12.5px; padding: 14px 0;">Hali asboblar ro‘yxatga kiritilmagan.</div>`;
       }
+
+      renderAdminLiveMap(workers, recordsMap, todayISO);
     }
 
     function handleApproveAdvance(advId) {
@@ -5794,8 +5220,7 @@
       saveAdvancesList(advances);
       syncAdvanceToCloud(advances[idx]);
       renderAdminDashboard();
-      showToast(`✅ ${advances[idx].workerName} uchun ${formatMoney(advances[idx].amount)} avans tasdiqlandi!`);
-
+      showToast("✅ Avans so‘rovi tasdiqlandi!");
       sendTelegramNotification(
         `✅ <b>AVANS TASDIQLANDI</b>\n` +
         `👤 <b>Ishchi:</b> ${advances[idx].workerName}\n` +
@@ -5812,18 +5237,15 @@
       saveAdvancesList(advances);
       syncAdvanceToCloud(advances[idx]);
       renderAdminDashboard();
-      showToast(`❌ ${advances[idx].workerName} avans so‘rovi rad etildi.`);
+      showToast("❌ Avans so‘rovi rad etildi.");
     }
 
     function handleAdminAddAdvance() {
       const workerId = document.getElementById("adminAdvanceWorkerSelect").value;
-      const amountInput = document.getElementById("adminAdvanceAmountInput");
-      const noteInput = document.getElementById("adminAdvanceNoteInput");
-      const amount = Number(amountInput.value);
-      const note = noteInput.value.trim() || "Avans";
+      const amount = Number(document.getElementById("adminAdvanceAmountInput").value);
+      const note = document.getElementById("adminAdvanceNoteInput").value.trim() || "Avans";
+      const worker = getWorkersList().find((w) => w.id === workerId);
 
-      const workers = getWorkersList();
-      const worker = workers.find((w) => w.id === workerId);
       if (!worker || !amount || amount <= 0) {
         showToast("⚠️ Ishchi va avans summasini to‘g‘ri kiriting!");
         return;
@@ -5831,8 +5253,7 @@
 
       const now = getCurrentNow();
       const dateISO = getLocalDateISO(now);
-      const adminMonthEl = document.getElementById("adminMonthSelect");
-      const selectedMonth = (adminMonthEl && adminMonthEl.value) ? adminMonthEl.value : getMonthKey(dateISO);
+      const selectedMonth = document.getElementById("adminMonthSelect").value || getMonthKey(dateISO);
       const advances = loadAdvancesList();
 
       const advObj = {
@@ -5846,16 +5267,16 @@
         status: "approved"
       };
       advances.unshift(advObj);
+
       saveAdvancesList(advances);
       syncAdvanceToCloud(advObj);
-
-      amountInput.value = "";
-      noteInput.value = "";
+      document.getElementById("adminAdvanceAmountInput").value = "";
+      document.getElementById("adminAdvanceNoteInput").value = "";
       renderAdminDashboard();
       showToast(`✅ ${worker.fullName} uchun ${formatMoney(amount)} avans saqlandi!`);
 
       sendTelegramNotification(
-        `💸 <b>AVANS BERILDI (RAHBAR)</b>\n` +
+        `💸 <b>AVANS BERILDI (Boshqaruvchi)</b>\n` +
         `👤 <b>Ishchi:</b> ${worker.fullName}\n` +
         `📅 <b>Sana:</b> ${dateISO}\n` +
         `💵 <b>Summa:</b> ${formatMoney(amount)}\n` +
@@ -5864,8 +5285,8 @@
     }
 
     function handleDeleteAdvance(advId) {
-      const filtered = loadAdvancesList().filter((a) => a.id !== advId);
-      saveAdvancesList(filtered);
+      const advances = loadAdvancesList().filter((a) => a.id !== advId);
+      saveAdvancesList(advances);
       if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteAdvance) {
         window.__cloudSync.deleteAdvance(advId).catch(() => {});
       }
@@ -5883,14 +5304,14 @@
       const over10Raw = Number(document.getElementById("newWorkerOver10Rate").value);
       const over10HourlyRate = over10Raw > 0 ? over10Raw : hourlyRate;
 
-      if (!fullName || !phone || !login || !password || !hourlyRate || hourlyRate <= 0 || over10HourlyRate <= 0) {
-        showToast("⚠️ Barcha maydonlarni (telefon raqami bilan birga) to‘g‘ri to‘ldiring!");
+      if (!fullName || !phone || !login || !password || !hourlyRate) {
+        showToast("⚠️ Barcha maydonlarni (telefon raqam bilan) to‘ldiring!");
         return;
       }
 
       const workers = getWorkersList();
-      if (login === ADMIN_CREDENTIALS.login || workers.some((w) => String(w.login || "").trim().toLowerCase().replace(/\s+/g, "") === login)) {
-        showToast("❌ Bu login band! Boshqa login yozing.");
+      if (workers.some((w) => w.login === login) || login === ADMIN_CREDENTIALS.login) {
+        showToast("⚠️ Bu login band, boshqa login tanlang!");
         return;
       }
 
@@ -5898,8 +5319,6 @@
         id: `worker_${Date.now()}`,
         login,
         password,
-        pinCode: "",
-        personalPasswordSet: false,
         fullName,
         phone,
         hourlyRate,
@@ -5919,20 +5338,6 @@
       showToast(`✅ ${fullName} (${phone}) ro‘yxatga qo‘shildi!`);
     }
 
-    function handleResetWorkerPersonalPass(workerId) {
-      const workers = getWorkersList();
-      const idx = workers.findIndex((w) => w.id === workerId);
-      if (idx === -1) return;
-      const tempCode = String(Math.floor(1000 + Math.random() * 9000));
-      workers[idx].password = tempCode;
-      workers[idx].pinCode = "";
-      workers[idx].personalPasswordSet = false;
-      saveWorkersList(workers);
-      syncWorkerToCloud(workers[idx]);
-      renderAdminDashboard();
-      showToast(`🔑 ${workers[idx].fullName} uchun yangi bir martalik parol: ${tempCode}`, 6000);
-    }
-
     function handleDeleteWorker(workerId) {
       const workers = getWorkersList();
       const target = workers.find((w) => w.id === workerId);
@@ -5946,7 +5351,7 @@
       if (!modal || !yesBtn || !cancelBtn) return;
 
       if (descEl) {
-        descEl.innerHTML = `<b>${target.fullName}</b> (${target.login}) ning login, PIN-kodi, davomat va avans ma’lumotlari butunlay o‘chirilsinmi?`;
+        descEl.innerHTML = `<b>${target.fullName}</b> (${target.login}) ning login, paroli, davomat va avans ma’lumotlari butunlay o‘chirilsinmi?`;
       }
 
       const closeModal = () => {
@@ -5976,82 +5381,28 @@
 
     function purgeWorkerLocalData(workerId) {
       try {
-        if (localStorage.getItem(STORAGE_LAST_PIN_WORKER_KEY) === workerId) {
-          localStorage.removeItem(STORAGE_LAST_PIN_WORKER_KEY);
-        }
-      } catch (e) {}
-
-      try {
         const rawWorkers = localStorage.getItem(STORAGE_WORKERS_KEY);
         if (rawWorkers) {
           const parsedWorkers = JSON.parse(rawWorkers);
           if (Array.isArray(parsedWorkers)) {
-            const leftWorkers = parsedWorkers.filter((w) => w && w.id !== workerId);
-            localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(leftWorkers));
+            localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(parsedWorkers.filter((w) => w.id !== workerId)));
           }
         }
-      } catch (e) {}
-
-      const currentRecords = loadRecordsMap();
-      const filteredRecords = {};
-      Object.keys(currentRecords).forEach((k) => {
-        const rec = currentRecords[k];
-        const belongsToWorker = (rec && rec.workerId === workerId) || String(k).startsWith(`${workerId}__`);
-        if (belongsToWorker) {
-          if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteRecord) {
-            window.__cloudSync.deleteRecord(k).catch(() => {});
+        const records = loadRecordsMap();
+        Object.keys(records).forEach((key) => {
+          if (records[key] && records[key].workerId === workerId) {
+            delete records[key];
           }
-        } else {
-          filteredRecords[k] = rec;
-        }
-      });
-      saveRecordsMap(filteredRecords);
+        });
+        saveRecordsMap(records);
 
-      const allAdvances = loadAdvancesList();
-      const filteredAdvances = [];
-      allAdvances.forEach((a) => {
-        if (a && a.workerId === workerId) {
-          if (a.id && window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteAdvance) {
-            window.__cloudSync.deleteAdvance(a.id).catch(() => {});
-          }
-        } else {
-          filteredAdvances.push(a);
-        }
-      });
-      saveAdvancesList(filteredAdvances);
+        const advances = loadAdvancesList().filter((a) => a.workerId !== workerId);
+        saveAdvancesList(advances);
 
-      const allExpenses = loadExpensesList();
-      const filteredExpenses = [];
-      allExpenses.forEach((e) => {
-        if (e && e.workerId === workerId) {
-          if (e.id && window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteExpense) {
-            window.__cloudSync.deleteExpense(e.id).catch(() => {});
-          }
-        } else {
-          filteredExpenses.push(e);
-        }
-      });
-      saveExpensesList(filteredExpenses);
-
-      const allPayouts = loadPayoutsMap();
-      const filteredPayouts = {};
-      Object.keys(allPayouts).forEach((pk) => {
-        const po = allPayouts[pk];
-        if ((po && po.workerId === workerId) || String(pk).startsWith(`${workerId}__`)) {
-          if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deletePayout) {
-            window.__cloudSync.deletePayout(pk).catch(() => {});
-          }
-        } else {
-          filteredPayouts[pk] = po;
-        }
-      });
-      savePayoutsMap(filteredPayouts);
-
-      try {
-        const savedUserRaw = localStorage.getItem(STORAGE_USER_KEY);
-        if (savedUserRaw) {
-          const parsedUser = JSON.parse(savedUserRaw);
-          if (parsedUser && parsedUser.id === workerId) {
+        const rawSavedUser = localStorage.getItem(STORAGE_USER_KEY);
+        if (rawSavedUser) {
+          const savedUser = JSON.parse(rawSavedUser);
+          if (savedUser && savedUser.id === workerId) {
             localStorage.removeItem(STORAGE_USER_KEY);
           }
         }
@@ -6061,59 +5412,54 @@
     function sendAdminMonthlyReportToTelegram() {
       const now = getCurrentNow();
       const todayISO = getLocalDateISO(now);
-      const adminMonthEl = document.getElementById("adminMonthSelect");
-      const selectedMonth = (adminMonthEl && adminMonthEl.value) ? adminMonthEl.value : getMonthKey(todayISO);
+      const selectedMonth = document.getElementById("adminMonthSelect").value || getMonthKey(todayISO);
       const workers = getWorkersList();
       const recordsMap = loadRecordsMap();
       const advancesList = loadAdvancesList();
-      const payoutsMap = loadPayoutsMap();
-      const monthExpenses = loadExpensesList().filter((e) => e.monthKey === selectedMonth);
-      const totalExp = monthExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
 
       let lines = [`📊 <b>OYLIK HISOBOT (${formatMonthTitle(selectedMonth)})</b>\n`];
-      workers.forEach((w, idx) => {
-        const wMonthRecs = Object.values(recordsMap).filter(
+      let grandEarned = 0;
+      let grandAdvance = 0;
+
+      workers.forEach((w) => {
+        const wRecs = Object.values(recordsMap).filter(
           (r) => r.workerId === w.id && r.date && r.date.startsWith(selectedMonth) && r.checkInTs
         );
-        let wDays = 0;
         let wSec = 0;
-        let wLate = 0;
-        let wExtraOver10 = 0;
         let wEarned = 0;
-        wMonthRecs.forEach((r) => {
-          wDays += 1;
-          const daySec = r.checkOutTs
-            ? r.workedSeconds
-            : r.date === todayISO
-              ? getEffectiveWorkedSeconds(r, now.getTime())
-              : r.workedSeconds;
-          wSec += daySec;
-          wEarned += calculateDailyEarningsByTier(daySec, w);
-          wLate += Number(r.lateMinutes || 0);
-          wExtraOver10 += Math.max(0, daySec - REGULAR_DAILY_SECONDS_LIMIT);
+        wRecs.forEach((r) => {
+          const sec = r.checkOutTs ? r.workedSeconds : (r.date === todayISO ? getEffectiveWorkedSeconds(r, now.getTime()) : r.workedSeconds);
+          wSec += sec;
+          wEarned += calculateDailyEarningsByTier(sec, w);
         });
         const wAdv = advancesList
           .filter((a) => a.workerId === w.id && a.monthKey === selectedMonth && a.status !== "pending" && a.status !== "rejected")
           .reduce((sum, a) => sum + Number(a.amount || 0), 0);
         const wNet = wEarned - wAdv;
-        const paidTag = payoutsMap[getPayoutKey(w.id, selectedMonth)] ? " ✅ <i>(To‘langan)</i>" : "";
-        const phoneTag = w.phone ? ` (${w.phone})` : "";
+
+        grandEarned += wEarned;
+        grandAdvance += wAdv;
 
         lines.push(
-          `${idx + 1}. <b>${w.fullName}</b>${phoneTag}${paidTag} — ${wDays} kun (${(wSec / 3600).toFixed(1)} soat)\n` +
-          `   💰 Jami: ${formatMoney(wEarned)} | Avans: -${formatMoney(wAdv)} | <b>Qoldiq: ${formatMoney(wNet)}</b>` +
-          (wLate > 0 || wExtraOver10 > 60 ? `\n   ⏰ Kechikish: ${wLate} daq | 🔥 10+ soat: ${(wExtraOver10 / 3600).toFixed(1)} soat` : "")
+          `👷 <b>${w.fullName}</b>\n` +
+          `   • Kun: ${wRecs.length} kun (${(wSec / 3600).toFixed(1)} soat)\n` +
+          `   • Jami: ${formatMoney(wEarned)} | Avans: -${formatMoney(wAdv)}\n` +
+          `   • <b>Qoldiq: ${formatMoney(wNet)}</b>`
         );
       });
 
-      lines.push(`\n🧾 <b>Obyekt xarajatlari:</b> ${formatMoney(totalExp)}`);
+      lines.push(
+        `\n💰 <b>Umumiy maosh:</b> ${formatMoney(grandEarned)}\n` +
+        `💸 <b>Jami avanslar:</b> -${formatMoney(grandAdvance)}\n` +
+        `💵 <b>Jami beriladigan qoldiq:</b> ${formatMoney(grandEarned - grandAdvance)}`
+      );
+
       sendTelegramNotification(lines.join("\n"));
       showToast("📤 Oylik hisobot Telegram kanalga yuborildi!");
     }
 
     (function initApp() {
       importWorkerFromInviteUrl();
-      refreshSavedWorkerPinButtonVisibility();
       const savedUserRaw = localStorage.getItem(STORAGE_USER_KEY);
       if (savedUserRaw) {
         try {
@@ -6132,9 +5478,6 @@
         } catch (e) {
           localStorage.removeItem(STORAGE_USER_KEY);
         }
-      }
-      if (!openedViaPersonalInvite) {
-        openSavedWorkerPinPad();
       }
     })();
   </script>
