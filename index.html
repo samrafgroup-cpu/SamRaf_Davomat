@@ -1048,6 +1048,50 @@
       font-weight: 800;
       margin-left: 3px;
     }
+
+    .chat-media-btn {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      border-radius: 12px;
+      padding: 10px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .edit-section-box {
+      background: rgba(30, 41, 59, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 10px 11px;
+    }
+
+    .edit-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      margin-bottom: 7px;
+    }
+
+    .order-item-panel {
+      background: rgba(30, 41, 59, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .order-item-panel.active-order-panel {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.14);
+    }
   </style>
 </head>
 <body>
@@ -1081,9 +1125,14 @@
         <button type="button" onclick="closeSamRafGroupChat()" style="background:rgba(148,163,184,0.2); border:none; color:#fff; width:34px; height:34px; border-radius:11px; font-weight:800; cursor:pointer; flex-shrink:0;">✕</button>
       </div>
       <div id="groupChatMessagesList" class="chat-messages-area"></div>
-      <form onsubmit="handleSendSamRafGroupMessage(event)" style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center;">
-        <input id="groupChatInput" class="mini-input" type="text" placeholder="SamRaf guruhiga xabar yozing..." autocomplete="off" style="padding:11px 12px; font-size:13.5px;" />
-        <button type="submit" class="primary-btn" style="width:auto; padding:11px 16px; font-size:13.5px; border-radius:13px; background:linear-gradient(135deg, #0284c7, #0369a1);">📤</button>
+      <div id="groupMediaUploadingBar" class="hidden" style="font-size:11.5px; color:#7dd3fc; text-align:center; padding:3px 0;">⏳ Rasm/Video tayyorlanmoqda...</div>
+      <form onsubmit="handleSendSamRafGroupMessage(event)" style="display:flex; gap:6px; align-items:center;">
+        <label for="groupChatCameraInput" title="Kamera bilan rasmga olish" class="chat-media-btn">📸</label>
+        <input id="groupChatCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleUniversalChatMediaSelected(event, 'group')" />
+        <label for="groupChatGalleryInput" title="Galereyadan rasm yoki video" class="chat-media-btn">🖼️</label>
+        <input id="groupChatGalleryInput" type="file" accept="image/*,video/*" class="hidden" onchange="handleUniversalChatMediaSelected(event, 'group')" />
+        <input id="groupChatInput" class="mini-input" type="text" placeholder="SamRaf guruhiga xabar..." autocomplete="off" style="padding:11px 11px; font-size:13px; flex:1; min-width:0;" />
+        <button type="submit" class="primary-btn" style="width:auto; padding:11px 14px; font-size:13.5px; border-radius:13px; background:linear-gradient(135deg, #0284c7, #0369a1); flex-shrink:0;">📤</button>
       </form>
     </div>
   </div>
@@ -1099,9 +1148,14 @@
         <button type="button" onclick="closeDirectChatModal()" style="background:rgba(148,163,184,0.2); border:none; color:#fff; width:34px; height:34px; border-radius:11px; font-weight:800; cursor:pointer; flex-shrink:0;">✕</button>
       </div>
       <div id="directChatMessagesList" class="chat-messages-area"></div>
-      <form onsubmit="handleSendDirectChatMessage(event)" style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center;">
-        <input id="directChatInput" class="mini-input" type="text" placeholder="Xabar yozing..." autocomplete="off" style="padding:11px 12px; font-size:13.5px;" />
-        <button type="submit" class="primary-btn" style="width:auto; padding:11px 16px; font-size:13.5px; border-radius:13px;">📤</button>
+      <div id="directMediaUploadingBar" class="hidden" style="font-size:11.5px; color:#6ee7b7; text-align:center; padding:3px 0;">⏳ Rasm/Video tayyorlanmoqda...</div>
+      <form onsubmit="handleSendDirectChatMessage(event)" style="display:flex; gap:6px; align-items:center;">
+        <label for="directChatCameraInput" title="Kamera bilan rasmga olish" class="chat-media-btn" style="background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.42); color:#6ee7b7;">📸</label>
+        <input id="directChatCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleUniversalChatMediaSelected(event, 'direct')" />
+        <label for="directChatGalleryInput" title="Galereyadan rasm yoki video" class="chat-media-btn" style="background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.42); color:#6ee7b7;">🖼️</label>
+        <input id="directChatGalleryInput" type="file" accept="image/*,video/*" class="hidden" onchange="handleUniversalChatMediaSelected(event, 'direct')" />
+        <input id="directChatInput" class="mini-input" type="text" placeholder="Xabar yozing..." autocomplete="off" style="padding:11px 11px; font-size:13px; flex:1; min-width:0;" />
+        <button type="submit" class="primary-btn" style="width:auto; padding:11px 14px; font-size:13.5px; border-radius:13px; flex-shrink:0;">📤</button>
       </form>
     </div>
   </div>
@@ -1118,13 +1172,13 @@
       </div>
       <div id="orderChatMessagesList" class="chat-messages-area"></div>
       <div id="orderMediaUploadingBar" class="hidden" style="font-size:11.5px; color:#fde68a; text-align:center; padding:4px 0;">⏳ Rasm/Video tayyorlanmoqda...</div>
-      <form onsubmit="handleSendOrderChatMessage(event)" style="display:grid; grid-template-columns: auto 1fr auto; gap:7px; align-items:center;">
-        <label for="orderChatMediaInput" title="Rasm yoki video yuklash" style="background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.45); color:#fde68a; border-radius:12px; padding:10px 11px; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
-          📷🎥
-        </label>
-        <input id="orderChatMediaInput" type="file" accept="image/*,video/*" class="hidden" onchange="handleOrderMediaFileSelected(event)" />
-        <input id="orderChatInput" class="mini-input" type="text" placeholder="Izoh yozing..." autocomplete="off" style="padding:11px 12px; font-size:13.5px;" />
-        <button type="submit" class="primary-btn" style="width:auto; padding:11px 14px; font-size:13.5px; border-radius:13px; background:linear-gradient(135deg, #f59e0b, #d97706);">📤</button>
+      <form onsubmit="handleSendOrderChatMessage(event)" style="display:flex; gap:6px; align-items:center;">
+        <label for="orderChatCameraInput" title="Kamera bilan rasmga olish" class="chat-media-btn" style="background:rgba(245,158,11,0.2); border-color:rgba(245,158,11,0.45); color:#fde68a;">📸</label>
+        <input id="orderChatCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleUniversalChatMediaSelected(event, 'order')" />
+        <label for="orderChatMediaInput" title="Galereyadan rasm yoki video" class="chat-media-btn" style="background:rgba(245,158,11,0.2); border-color:rgba(245,158,11,0.45); color:#fde68a;">🖼️</label>
+        <input id="orderChatMediaInput" type="file" accept="image/*,video/*" class="hidden" onchange="handleUniversalChatMediaSelected(event, 'order')" />
+        <input id="orderChatInput" class="mini-input" type="text" placeholder="Izoh yozing..." autocomplete="off" style="padding:11px 11px; font-size:13px; flex:1; min-width:0;" />
+        <button type="submit" class="primary-btn" style="width:auto; padding:11px 14px; font-size:13.5px; border-radius:13px; background:linear-gradient(135deg, #f59e0b, #d97706); flex-shrink:0;">📤</button>
       </form>
     </div>
   </div>
@@ -1146,45 +1200,75 @@
   <!-- Ishchi ma'lumotlarini tahrirlash (Izminit) oynasi -->
   <div id="editWorkerModal" class="confirm-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeEditWorkerModal(event)">
     <div class="worker-detail-modal-card" style="border-color: rgba(245, 158, 11, 0.5);" onclick="event.stopPropagation()">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-        <div>
-          <div style="font-size:16px; font-weight:800; color:#ffffff;">✏️ Ishchini tahrirlash (Izminit)</div>
-          <div style="font-size:11.5px; color:#fde68a;">Ism, telefon, login, parol va stavkalarni o‘zgartirish</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.18); margin-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <div style="width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, #f59e0b, #d97706); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">✏️</div>
+          <div>
+            <div style="font-size:16px; font-weight:800; color:#ffffff;">Ishchini tahrirlash</div>
+            <div style="font-size:11.5px; color:#fde68a;">Shaxsiy ma’lumotlar, stavka va zakaz</div>
+          </div>
         </div>
         <button type="button" onclick="closeEditWorkerModal()" style="background:rgba(148,163,184,0.2); border:none; color:#fff; width:34px; height:34px; border-radius:11px; font-weight:800; cursor:pointer;">✕</button>
       </div>
-      <form onsubmit="handleSaveEditedWorker(event)" style="display:flex; flex-direction:column; gap:9px;">
+      <form onsubmit="handleSaveEditedWorker(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input type="hidden" id="editWorkerIdInput" />
-        <div>
-          <label class="form-label" style="margin-bottom:4px;">Ism-familiya</label>
-          <input id="editWorkerNameInput" class="mini-input" type="text" required />
-        </div>
-        <div>
-          <label class="form-label" style="margin-bottom:4px;">Telefon raqami</label>
-          <input id="editWorkerPhoneInput" class="mini-input" type="tel" required />
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div>
-            <label class="form-label" style="margin-bottom:4px;">Login</label>
-            <input id="editWorkerLoginInput" class="mini-input" type="text" autocapitalize="none" required />
-          </div>
-          <div>
-            <label class="form-label" style="margin-bottom:4px;">Parol</label>
-            <input id="editWorkerPassInput" class="mini-input" type="text" required />
+
+        <div class="edit-section-box">
+          <div class="edit-section-title">👤 1. Shaxsiy ma’lumotlar</div>
+          <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+            <div>
+              <label class="form-label" style="margin-bottom:3px;">Ism-familiya</label>
+              <input id="editWorkerNameInput" class="mini-input" type="text" placeholder="Masalan: Sardor Karimov" required />
+            </div>
+            <div>
+              <label class="form-label" style="margin-bottom:3px;">Telefon raqami</label>
+              <input id="editWorkerPhoneInput" class="mini-input" type="tel" placeholder="+998 90 123 45 67" required />
+            </div>
           </div>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div>
-            <label class="form-label" style="margin-bottom:4px;">Kunlik stavka (so'm/kun)</label>
-            <input id="editWorkerRateInput" class="mini-input" type="number" min="10000" step="10000" required />
-          </div>
-          <div>
-            <label class="form-label" style="margin-bottom:4px;">10+ soat bonusi (so'm/soat)</label>
-            <input id="editWorkerOver10Input" class="mini-input" type="number" min="0" step="5000" />
+
+        <div class="edit-section-box">
+          <div class="edit-section-title">🔐 2. Kirish (Login va Parol)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label class="form-label" style="margin-bottom:3px;">Login</label>
+              <input id="editWorkerLoginInput" class="mini-input" type="text" autocapitalize="none" required />
+            </div>
+            <div>
+              <label class="form-label" style="margin-bottom:3px;">Parol</label>
+              <input id="editWorkerPassInput" class="mini-input" type="text" required />
+            </div>
           </div>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
-          <button type="submit" class="primary-btn" style="padding:11px; font-size:13.5px;">💾 Saqlash</button>
+
+        <div class="edit-section-box">
+          <div class="edit-section-title">💰 3. Ish haqi va stavkalar</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label class="form-label" style="margin-bottom:3px;">Kunlik stavka (so'm/kun)</label>
+              <input id="editWorkerRateInput" class="mini-input" type="number" min="10000" step="10000" required />
+            </div>
+            <div>
+              <label class="form-label" style="margin-bottom:3px;">10+ soat bonusi (so'm/soat)</label>
+              <input id="editWorkerOver10Input" class="mini-input" type="number" min="0" step="5000" />
+            </div>
+          </div>
+        </div>
+
+        <div class="edit-section-box">
+          <div class="edit-section-title">🏢 4. Biriktirilgan zakaz va dam olish kuni</div>
+          <div style="margin-bottom:8px;">
+            <label class="form-label" style="margin-bottom:3px;">Ishlaydigan zakazi</label>
+            <select id="editWorkerObjectSelect" class="mini-input" style="font-size:12.5px;"></select>
+          </div>
+          <div>
+            <label class="form-label" style="margin-bottom:4px;">Haftalik dam olish kunlari</label>
+            <div id="editWorkerRestDaysRow" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:8px; margin-top:4px;">
+          <button type="submit" class="primary-btn" style="padding:12px; font-size:13.5px;">💾 Saqlash</button>
           <button type="button" onclick="closeEditWorkerModal()" class="confirm-btn-cancel">Bekor qilish</button>
         </div>
       </form>
@@ -1567,54 +1651,25 @@
 
           <div id="savedObjectsBar" style="margin-bottom: 9px;"></div>
 
-          <div id="activeOrderControlCard" class="hidden" style="margin-bottom: 10px; background: rgba(30, 41, 59, 0.88); border: 1px solid rgba(245, 158, 11, 0.42); border-radius: 15px; padding: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
-              <div>
-                <div id="activeOrderCardTitle" style="font-size: 15px; font-weight: 800; color: #ffffff;">🏢 Zakaz</div>
-                <div id="activeOrderDurationBadge" style="font-size: 11.5px; color: #38bdf8; font-weight: 700; margin-top: 2px;">⏳ Davomiyligi: 0 kun</div>
-                <div id="activeOrderWorkersCountBadge" style="font-size: 11.5px; color: #6ee7b7; font-weight: 700; margin-top: 2px;">👷 0 kishi ishlamoqda</div>
-              </div>
-              <button type="button" onclick="openActiveOrderChatForAdmin()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; border-radius: 11px; padding: 8px 11px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                💬 Zakaz chati
-              </button>
-            </div>
-
-            <div id="activeOrderWorkersNamesList" style="font-size: 11.5px; color: #cbd5e1; margin-bottom: 8px;"></div>
-
-            <div style="background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 11px; padding: 9px 10px; margin-bottom: 9px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 11.5px; font-weight: 800; color: #7dd3fc;">📊 Zakaz ma’lumotlari va kunlik davomat</span>
-                <span id="activeOrderTotalManDaysBadge" style="font-size: 11px; color: #fde68a; font-weight: 700;">0 ishchi-kun</span>
-              </div>
-              <div id="activeOrderDailyBreakdownList" style="max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px;"></div>
-            </div>
-
-            <div style="font-size: 11px; color: #fde68a; font-weight: 700; margin-bottom: 4px;">📝 Zakaz e’loni / Nima qilish kerakligi:</div>
-            <div style="display: grid; grid-template-columns: 1fr auto; gap: 6px;">
-              <input id="activeOrderTaskInput" class="mini-input" type="text" placeholder="Ishchilarga topshiriq yozing..." style="font-size: 12px; padding: 7px 9px;" />
-              <button type="button" onclick="saveActiveOrderTaskAnnouncement()" class="mini-btn" style="padding: 7px 11px; font-size: 11.5px;">Saqlash</button>
-            </div>
-          </div>
-
           <div id="adminOnlineWorkersStrip" style="margin-bottom: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.28); font-size: 12px; color: #a7f3d0;">
             📡 Onlayn ishchilar yuklanmoqda...
           </div>
 
-          <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 6px; margin-bottom: 6px;">
-            <input id="workplaceNameInput" class="mini-input" type="text" placeholder="Yangi zakaz nomi (masalan: 2-zakaz)" style="font-size: 12px; padding: 7px 9px;" />
-            <input id="workplaceBudgetInput" class="mini-input" type="number" min="0" step="10000" placeholder="Zakaz byudjeti (so'm)" style="font-size: 12px; padding: 7px 9px;" />
-          </div>
-          <div style="margin-bottom: 8px;">
-            <input id="workplaceNewTaskInput" class="mini-input" type="text" placeholder="Zakaz topshirig‘i (nima qilish kerak?)" style="font-size: 12px; padding: 7px 9px;" />
-          </div>
-
-          <div id="activeObjectBudgetBar" class="hidden" style="margin-bottom: 8px; display: flex; justify-content: flex-end;">
-            <button type="button" onclick="saveActiveObjectBudget()" style="background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(129, 140, 248, 0.45); color: #c7d2fe; border-radius: 9px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;">
-              💰 Tanlangan zakazga byudjetni saqlash
-            </button>
+          <div style="background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 14px; padding: 10px; margin-bottom: 9px;">
+            <div style="font-size: 12px; font-weight: 800; color: #7dd3fc; margin-bottom: 6px;">➕ Yangi zakaz yaratish (Xaritadan joyni bosing yoki nomini yozing)</div>
+            <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 6px; margin-bottom: 6px;">
+              <input id="workplaceNameInput" class="mini-input" type="text" placeholder="Zakaz nomi (masalan: 2-zakaz)" style="font-size: 12px; padding: 7px 9px;" />
+              <input id="workplaceBudgetInput" class="mini-input" type="number" min="0" step="10000" placeholder="Zakaz byudjeti (so'm)" style="font-size: 12px; padding: 7px 9px;" />
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 6px;">
+              <input id="workplaceNewTaskInput" class="mini-input" type="text" placeholder="Zakaz topshirig‘i (nima qilish kerak?)" style="font-size: 12px; padding: 7px 9px;" />
+              <button type="button" onclick="createNewOrderAtMapCenter()" class="mini-btn" style="background: linear-gradient(135deg, #10b981, #059669); padding: 7px 11px; font-size: 11.5px;">+ Zakaz qo‘shish</button>
+            </div>
           </div>
 
-          <div id="adminLiveMapContainer" style="width: 100%; height: 245px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(148, 163, 184, 0.22); z-index: 1;"></div>
+          <div id="adminLiveMapContainer" style="width: 100%; height: 230px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(148, 163, 184, 0.22); z-index: 1;"></div>
+
+          <div id="allOrdersCardsContainer" style="margin-top: 10px;"></div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
@@ -2498,13 +2553,28 @@
       reader.readAsDataURL(file);
     }
 
-    function handleOrderMediaFileSelected(event) {
+    function handleUniversalChatMediaSelected(event, chatScope) {
       const file = event.target.files && event.target.files[0];
       event.target.value = "";
-      if (!file || !activeOrderChatObjectId || !currentUser) return;
+      if (!file || !currentUser) return;
 
-      const loadingBar = document.getElementById("orderMediaUploadingBar");
-      const caption = document.getElementById("orderChatInput")?.value.trim() || "";
+      if (chatScope === "order" && !activeOrderChatObjectId) return;
+      if (chatScope === "direct" && !activeDirectChatWorkerId) return;
+
+      const barId = chatScope === "group"
+        ? "groupMediaUploadingBar"
+        : chatScope === "direct"
+          ? "directMediaUploadingBar"
+          : "orderMediaUploadingBar";
+      const inputId = chatScope === "group"
+        ? "groupChatInput"
+        : chatScope === "direct"
+          ? "directChatInput"
+          : "orderChatInput";
+
+      const loadingBar = document.getElementById(barId);
+      const captionInput = document.getElementById(inputId);
+      const caption = captionInput ? captionInput.value.trim() : "";
       const isVideo = file.type.startsWith("video/");
 
       if (isVideo && file.size > 6 * 1024 * 1024) {
@@ -2517,27 +2587,74 @@
       const finalizeMediaSend = (dataUrl, mediaType) => {
         if (loadingBar) loadingBar.classList.add("hidden");
         const now = getCurrentNow();
-        const msgObj = {
-          id: `ordchat_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
-          orderId: activeOrderChatObjectId,
-          senderId: currentUser.id,
-          senderRole: currentUser.role,
-          senderName: currentUser.fullName,
-          text: caption || (mediaType === "video" ? "🎥 Video hisobot" : "📷 Rasm hisobot"),
-          mediaType,
-          mediaDataUrl: dataUrl,
-          date: getLocalDateISO(now),
-          timeStr: `${getLocalDateISO(now).slice(5)} ${getLocalTimeHM(now)}`,
-          timestamp: now.getTime()
-        };
-        const list = loadOrderChatMessages();
-        list.push(msgObj);
-        saveOrderChatMessages(list);
-        syncOrderChatMessageToCloud(msgObj);
-        const inputEl = document.getElementById("orderChatInput");
-        if (inputEl) inputEl.value = "";
-        renderOrderChatMessages();
-        showToast(mediaType === "video" ? "🎥 Video zakaz chatiga yuborildi!" : "📷 Rasm zakaz chatiga yuborildi!");
+        const defaultCaption = mediaType === "video" ? "🎥 Video" : "📷 Rasm";
+
+        if (chatScope === "group") {
+          const msgObj = {
+            id: `grp_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+            senderId: currentUser.id,
+            senderRole: currentUser.role,
+            senderName: currentUser.fullName,
+            text: caption || defaultCaption,
+            mediaType,
+            mediaDataUrl: dataUrl,
+            date: getLocalDateISO(now),
+            timeStr: `${getLocalDateISO(now).slice(5)} ${getLocalTimeHM(now)}`,
+            timestamp: now.getTime(),
+            readBy: [currentUser.id]
+          };
+          const list = loadGroupChatMessages();
+          list.push(msgObj);
+          saveGroupChatMessages(list);
+          syncGroupChatMessageToCloud(msgObj);
+          if (captionInput) captionInput.value = "";
+          renderSamRafGroupMessages();
+          showToast(mediaType === "video" ? "🎥 Video SamRaf gruppasiga yuborildi!" : "📷 Rasm SamRaf gruppasiga yuborildi!");
+        } else if (chatScope === "direct") {
+          const worker = getWorkersList().find((w) => w.id === activeDirectChatWorkerId);
+          const msgObj = {
+            id: `chat_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+            workerId: activeDirectChatWorkerId,
+            workerName: worker ? worker.fullName : "",
+            senderRole: currentUser.role,
+            senderName: currentUser.fullName,
+            text: caption || defaultCaption,
+            mediaType,
+            mediaDataUrl: dataUrl,
+            date: getLocalDateISO(now),
+            timeStr: `${getLocalDateISO(now).slice(5)} ${getLocalTimeHM(now)}`,
+            timestamp: now.getTime(),
+            read: false
+          };
+          const list = loadDirectChatMessages();
+          list.push(msgObj);
+          saveDirectChatMessages(list);
+          syncChatMessageToCloud(msgObj);
+          if (captionInput) captionInput.value = "";
+          renderDirectChatMessages();
+          showToast(mediaType === "video" ? "🎥 Video shaxsiy chatga yuborildi!" : "📷 Rasm shaxsiy chatga yuborildi!");
+        } else {
+          const msgObj = {
+            id: `ordchat_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+            orderId: activeOrderChatObjectId,
+            senderId: currentUser.id,
+            senderRole: currentUser.role,
+            senderName: currentUser.fullName,
+            text: caption || (mediaType === "video" ? "🎥 Video hisobot" : "📷 Rasm hisobot"),
+            mediaType,
+            mediaDataUrl: dataUrl,
+            date: getLocalDateISO(now),
+            timeStr: `${getLocalDateISO(now).slice(5)} ${getLocalTimeHM(now)}`,
+            timestamp: now.getTime()
+          };
+          const list = loadOrderChatMessages();
+          list.push(msgObj);
+          saveOrderChatMessages(list);
+          syncOrderChatMessageToCloud(msgObj);
+          if (captionInput) captionInput.value = "";
+          renderOrderChatMessages();
+          showToast(mediaType === "video" ? "🎥 Video zakaz chatiga yuborildi!" : "📷 Rasm zakaz chatiga yuborildi!");
+        }
       };
 
       if (isVideo) {
@@ -2547,6 +2664,10 @@
       } else {
         compressImageDataUrl(file, (compressedUrl) => finalizeMediaSend(compressedUrl, "image"));
       }
+    }
+
+    function handleOrderMediaFileSelected(event) {
+      handleUniversalChatMediaSelected(event, "order");
     }
 
     function handleSendOrderChatMessage(event) {
@@ -2660,7 +2781,13 @@
 
       container.innerHTML = msgs.map((m) => {
         const isMine = m.senderId === currentUser.id;
-        const safeText = String(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const safeText = m.text ? `<div>${String(m.text).replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>` : "";
+        let mediaHTML = "";
+        if (m.mediaType === "image" && m.mediaDataUrl) {
+          mediaHTML = `<img src="${m.mediaDataUrl}" alt="Rasm" style="max-width:100%; border-radius:10px; margin-top:5px; max-height:220px; object-fit:cover; display:block;" />`;
+        } else if (m.mediaType === "video" && m.mediaDataUrl) {
+          mediaHTML = `<video src="${m.mediaDataUrl}" controls playsinline style="max-width:100%; border-radius:10px; margin-top:5px; max-height:220px; display:block;"></video>`;
+        }
         const senderTitle = isMine ? "Siz" : (m.senderRole === "admin" ? "👑 Boshqaruvchi" : `👷 ${m.senderName || "Ishchi"}`);
         const readBy = Array.isArray(m.readBy) ? m.readBy.filter((id) => id !== m.senderId) : [];
         let tickHtml = "";
@@ -2674,7 +2801,8 @@
         return `
           <div class="chat-bubble ${isMine ? "mine" : "theirs"}">
             <div style="font-size:10.5px; font-weight:800; opacity:0.9; margin-bottom:2px; color:${isMine ? "#ecfdf5" : "#7dd3fc"};">${senderTitle}</div>
-            <div>${safeText}</div>
+            ${safeText}
+            ${mediaHTML}
             <div class="chat-bubble-meta"><span>${m.timeStr || ""}</span>${tickHtml}</div>
           </div>
         `;
@@ -2808,7 +2936,13 @@
 
       container.innerHTML = msgs.map((m) => {
         const isMine = m.senderRole === currentUser.role;
-        const safeText = String(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const safeText = m.text ? `<div>${String(m.text).replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>` : "";
+        let mediaHTML = "";
+        if (m.mediaType === "image" && m.mediaDataUrl) {
+          mediaHTML = `<img src="${m.mediaDataUrl}" alt="Rasm" style="max-width:100%; border-radius:10px; margin-top:5px; max-height:220px; object-fit:cover; display:block;" />`;
+        } else if (m.mediaType === "video" && m.mediaDataUrl) {
+          mediaHTML = `<video src="${m.mediaDataUrl}" controls playsinline style="max-width:100%; border-radius:10px; margin-top:5px; max-height:220px; display:block;"></video>`;
+        }
         const tickHtml = isMine
           ? (m.read
               ? `<span class="msg-tick-read" title="O‘qildi">✓✓</span>`
@@ -2816,7 +2950,8 @@
           : "";
         return `
           <div class="chat-bubble ${isMine ? "mine" : "theirs"}">
-            <div>${safeText}</div>
+            ${safeText}
+            ${mediaHTML}
             <div class="chat-bubble-meta"><span>${m.timeStr || ""}</span>${tickHtml}</div>
           </div>
         `;
@@ -3999,6 +4134,93 @@
       showToast(`📢 «${objs[targetIdx].title}» topshirig‘i saqlandi!`);
     }
 
+    function saveOrderTaskById(orderId) {
+      if (!isBossAuthorized() || !orderId) return;
+      const inputEl = document.getElementById(`orderTaskInput_${orderId}`);
+      const taskText = inputEl ? inputEl.value.trim() : "";
+      const objs = loadWorkObjectsList();
+      const idx = objs.findIndex((o) => o.id === orderId);
+      if (idx === -1) return;
+      objs[idx].taskAnnouncement = taskText;
+      saveWorkObjectsList(objs);
+      syncObjectToCloud(objs[idx]);
+      renderAdminDashboard();
+      showToast(`📢 «${objs[idx].title}» topshirig‘i saqlandi va ishchilarga ko‘rsatildi!`);
+    }
+
+    function hireWorkerToOrder(orderId) {
+      if (!isBossAuthorized() || !orderId) return;
+      const selEl = document.getElementById(`hireWorkerSelect_${orderId}`);
+      const workerId = selEl ? selEl.value : "";
+      if (!workerId) {
+        showToast("⚠️ Yollash uchun ishchini tanlang!");
+        return;
+      }
+      const workers = getWorkersList();
+      const wIdx = workers.findIndex((w) => w.id === workerId);
+      const orderObj = loadWorkObjectsList().find((o) => o.id === orderId);
+      if (wIdx === -1 || !orderObj) return;
+
+      workers[wIdx].assignedObjectId = orderId;
+      saveWorkersList(workers);
+      syncWorkerToCloud(workers[wIdx]);
+      renderAdminDashboard();
+      showToast(`👷 ${workers[wIdx].fullName} «${orderObj.title}» zakaziga biriktirildi!`);
+    }
+
+    function unassignWorkerFromOrder(workerId) {
+      if (!isBossAuthorized() || !workerId) return;
+      const workers = getWorkersList();
+      const wIdx = workers.findIndex((w) => w.id === workerId);
+      if (wIdx === -1) return;
+      workers[wIdx].assignedObjectId = "";
+      saveWorkersList(workers);
+      syncWorkerToCloud(workers[wIdx]);
+      renderAdminDashboard();
+      showToast(`ℹ️ ${workers[wIdx].fullName} zakazdan bo‘shatildi.`);
+    }
+
+    function createNewOrderAtCoords(lat, lng) {
+      if (!isBossAuthorized()) return;
+      const nameInput = document.getElementById("workplaceNameInput");
+      const budgetInput = document.getElementById("workplaceBudgetInput");
+      const newTaskInput = document.getElementById("workplaceNewTaskInput");
+      const existingObjs = loadWorkObjectsList();
+      const title = (nameInput && nameInput.value.trim()) || `${existingObjs.length + 1}-zakaz`;
+      const budget = Math.max(0, Number(budgetInput?.value || 0));
+      const taskAnnouncement = (newTaskInput && newTaskInput.value.trim()) || "";
+
+      existingObjs.forEach((o) => { o.active = false; });
+      const newObj = {
+        id: `obj_${Date.now()}`,
+        title,
+        createdDate: getLocalDateISO(getCurrentNow()),
+        lat: Number(lat.toFixed(6)),
+        lng: Number(lng.toFixed(6)),
+        radius: WORKPLACE_RADIUS_METERS,
+        budget,
+        taskAnnouncement,
+        active: true
+      };
+      existingObjs.push(newObj);
+      saveWorkObjectsList(existingObjs);
+      existingObjs.forEach((o) => syncObjectToCloud(o));
+      localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(newObj));
+      if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveWorkplace) {
+        window.__cloudSync.saveWorkplace(newObj).catch(() => {});
+      }
+      if (nameInput) nameInput.value = "";
+      if (budgetInput) budgetInput.value = "";
+      if (newTaskInput) newTaskInput.value = "";
+      renderAdminDashboard();
+      showToast(`📍 «${title}» yaratildi va pastga alohida panel bo‘lib qo‘shildi!`);
+    }
+
+    function createNewOrderAtMapCenter() {
+      const center = adminLeafletMap ? adminLeafletMap.getCenter() : { lat: 39.6542, lng: 66.9597 };
+      createNewOrderAtCoords(center.lat, center.lng);
+    }
+
     function saveActiveObjectBudget() {
       if (!isBossAuthorized()) return;
       const budgetVal = Number(document.getElementById("workplaceBudgetInput")?.value || 0);
@@ -4075,8 +4297,8 @@
       const mapEl = document.getElementById("adminLiveMapContainer");
       const statusLabel = document.getElementById("workplaceStatusLabel");
       const savedObjectsBar = document.getElementById("savedObjectsBar");
-      const activeBudgetBar = document.getElementById("activeObjectBudgetBar");
       const onlineStrip = document.getElementById("adminOnlineWorkersStrip");
+      const allOrdersContainer = document.getElementById("allOrdersCardsContainer");
 
       const objectsList = loadWorkObjectsList();
       const activeWp = getSavedWorkplace();
@@ -4088,7 +4310,6 @@
             return `
               <div style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; font-size:11.5px; font-weight:700; background:${isAct ? "rgba(16,185,129,0.24)" : "rgba(30,41,59,0.9)"}; border:1px solid ${isAct ? "#34d399" : "rgba(148,163,184,0.3)"}; color:${isAct ? "#ecfdf5" : "#cbd5e1"};">
                 <span onclick="selectSavedWorkObject('${obj.id}')" style="cursor:pointer;">${isAct ? "🟢" : "📍"} ${obj.title}</span>
-                <button type="button" onclick="deleteSavedWorkObject('${obj.id}')" style="background:none; border:none; color:#fca5a5; cursor:pointer; font-size:11px; font-weight:800;">✕</button>
               </div>
             `;
           }).join("") + `</div>`;
@@ -4097,26 +4318,20 @@
         }
       }
 
-      if (activeBudgetBar) {
-        activeBudgetBar.classList.toggle("hidden", objectsList.length === 0);
-      }
+      if (allOrdersContainer) {
+        const focusedEl = document.activeElement;
+        const focusedId = focusedEl ? focusedEl.id : "";
+        const focusedVal = focusedEl ? focusedEl.value : "";
 
-      const activeOrderCard = document.getElementById("activeOrderControlCard");
-      if (activeOrderCard) {
-        if (activeWp) {
-          activeOrderCard.classList.remove("hidden");
+        allOrdersContainer.innerHTML = objectsList.map((orderObj, idx) => {
+          const isAct = activeWp && orderObj.id === activeWp.id;
           const orderRecords = Object.values(recordsMap).filter(
-            (r) => r && r.checkInTs && (r.currentSiteId === activeWp.id || (!r.currentSiteId && workers.find((w) => w.id === r.workerId)?.assignedObjectId === activeWp.id))
+            (r) => r && r.checkInTs && (r.currentSiteId === orderObj.id || (!r.currentSiteId && workers.find((w) => w.id === r.workerId)?.assignedObjectId === orderObj.id))
           );
 
-          const uniqueWorkerIds = new Set();
-          workers.forEach((w) => {
-            if (w.assignedObjectId === activeWp.id) uniqueWorkerIds.add(w.id);
-          });
-          orderRecords.forEach((r) => uniqueWorkerIds.add(r.workerId));
-
-          const orderWorkers = workers.filter((w) => uniqueWorkerIds.has(w.id));
-          const workingNowOnOrder = orderWorkers.filter((w) => {
+          const assignedWorkers = workers.filter((w) => w.assignedObjectId === orderObj.id);
+          const availableWorkers = workers.filter((w) => w.assignedObjectId !== orderObj.id);
+          const workingNowOnOrder = assignedWorkers.filter((w) => {
             const r = recordsMap[getRecordKey(w.id, todayISO)];
             return r && r.checkInTs && !r.checkOutTs;
           });
@@ -4133,64 +4348,106 @@
 
           const sortedDates = Object.keys(byDateMap).sort().reverse();
           let elapsedDaysText = `${sortedDates.length} ish kuni`;
-          const startDateISO = activeWp.createdDate || (sortedDates.length > 0 ? sortedDates[sortedDates.length - 1] : "");
+          const startDateISO = orderObj.createdDate || (sortedDates.length > 0 ? sortedDates[sortedDates.length - 1] : "");
           if (startDateISO) {
             const [sy, sm, sd] = startDateISO.split("-").map(Number);
             const [ty, tm, td] = todayISO.split("-").map(Number);
             const startMs = new Date(sy, sm - 1, sd).getTime();
             const todayMs = new Date(ty, tm - 1, td).getTime();
             const calendarDays = Math.max(1, Math.floor((todayMs - startMs) / (24 * 3600 * 1000)) + 1);
-            elapsedDaysText = `${calendarDays} kundan beri (${startDateISO} dan • ${sortedDates.length} kun ishlangan)`;
+            elapsedDaysText = `${calendarDays} kun (${startDateISO} dan • ${sortedDates.length} ish kuni)`;
           }
 
-          const titleEl = document.getElementById("activeOrderCardTitle");
-          const durEl = document.getElementById("activeOrderDurationBadge");
-          const countEl = document.getElementById("activeOrderWorkersCountBadge");
-          const namesEl = document.getElementById("activeOrderWorkersNamesList");
-          const manDaysEl = document.getElementById("activeOrderTotalManDaysBadge");
-          const breakdownEl = document.getElementById("activeOrderDailyBreakdownList");
-          const taskInp = document.getElementById("activeOrderTaskInput");
+          const hiredChipsHtml = assignedWorkers.length > 0
+            ? assignedWorkers.map((w) => `
+                <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(16,185,129,0.18); border:1px solid rgba(16,185,129,0.42); color:#a7f3d0; border-radius:999px; padding:3px 9px; font-size:11px; font-weight:700;">
+                  👷 ${w.fullName}
+                  <button type="button" onclick="unassignWorkerFromOrder('${w.id}')" title="Zakazdan bo‘shatish" style="background:none; border:none; color:#fca5a5; cursor:pointer; font-weight:800; font-size:11px;">✕</button>
+                </span>
+              `).join("")
+            : `<span style="font-size:11px; color:#94a3b8;">Hali bu zakazga ishchi yollanmagan</span>`;
 
-          if (titleEl) titleEl.textContent = `🏢 ${activeWp.title}`;
-          if (durEl) durEl.textContent = `⏳ Ish olib borilayotgan muddat: ${elapsedDaysText}`;
-          if (countEl) {
-            countEl.textContent = `👷 Jami ishlagan/biriktirilgan: ${orderWorkers.length} kishi • 🟢 Hozir ishda: ${workingNowOnOrder.length} kishi`;
-          }
-          if (namesEl) {
-            namesEl.innerHTML = orderWorkers.length > 0
-              ? `👥 <b>Ishchilar:</b> ${orderWorkers.map((w) => w.fullName).join(", ")}`
-              : `👥 <i>Hali bu zakazga ishchi biriktirilmagan («Ishchi» bo‘limidan biriktiring)</i>`;
-          }
-          if (manDaysEl) {
-            manDaysEl.textContent = `${orderRecords.length} ishchi-kun`;
-          }
-          if (breakdownEl) {
-            breakdownEl.innerHTML = sortedDates.length > 0
-              ? sortedDates.map((dISO) => {
-                  const listForDay = byDateMap[dISO];
-                  return `
-                    <div style="background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 8px; padding: 6px 8px;">
-                      <div style="display:flex; justify-content:space-between; align-items:center; color:#ffffff; font-weight:700;">
-                        <span>📅 ${dISO}</span>
-                        <span style="color:#6ee7b7;">${listForDay.length} kishi ishlagan</span>
-                      </div>
-                      <div style="color:#cbd5e1; font-size:11px; margin-top:2px;">${listForDay.join(", ")}</div>
+          const hireSelectOptions = [`<option value="">+ Ishchi tanlang (yollash)...</option>`]
+            .concat(availableWorkers.map((w) => `<option value="${w.id}">👷 ${w.fullName}</option>`))
+            .join("");
+
+          const breakdownHtml = sortedDates.length > 0
+            ? sortedDates.slice(0, 5).map((dISO) => {
+                const listForDay = byDateMap[dISO];
+                return `
+                  <div style="background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 8px; padding: 5px 8px;">
+                    <div style="display:flex; justify-content:space-between; color:#ffffff; font-weight:700; font-size:11px;">
+                      <span>📅 ${dISO}</span>
+                      <span style="color:#6ee7b7;">${listForDay.length} kishi</span>
                     </div>
-                  `;
-                }).join("")
-              : `<div style="color:#94a3b8; text-align:center; padding:8px 0;">Hali bu zakazda ishlangan kunlar qayd etilmagan.</div>`;
+                    <div style="color:#cbd5e1; font-size:10.5px; margin-top:2px;">${listForDay.join(", ")}</div>
+                  </div>
+                `;
+              }).join("")
+            : `<div style="color:#94a3b8; font-size:11px; text-align:center; padding:4px 0;">Hali ishlangan kunlar qayd etilmagan</div>`;
+
+          const safeTaskVal = String(orderObj.taskAnnouncement || "").replace(/"/g, "&quot;");
+
+          return `
+            <div class="order-item-panel ${isAct ? "active-order-panel" : ""}">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:7px;">
+                <div onclick="selectSavedWorkObject('${orderObj.id}')" style="cursor:pointer;">
+                  <div style="font-size:15px; font-weight:800; color:#ffffff;">
+                    ${isAct ? "🟢" : "🏢"} ${idx + 1}. ${orderObj.title}
+                  </div>
+                  <div style="font-size:11px; color:#38bdf8; font-weight:700; margin-top:2px;">⏳ ${elapsedDaysText}</div>
+                  <div style="font-size:11px; color:#6ee7b7; font-weight:700; margin-top:2px;">
+                    👷 Yollangan: ${assignedWorkers.length} kishi • Hozir ishda: ${workingNowOnOrder.length} kishi
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                  <button type="button" onclick="openOrderChatById('${orderObj.id}')" style="background:linear-gradient(135deg, #f59e0b, #d97706); color:#fff; border:none; border-radius:10px; padding:7px 10px; font-size:11.5px; font-weight:800; cursor:pointer; white-space:nowrap;">
+                    📷💬 Chat
+                  </button>
+                  <button type="button" onclick="deleteSavedWorkObject('${orderObj.id}')" title="Zakazni o‘chirish" style="background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.38); color:#fca5a5; border-radius:10px; padding:7px 9px; font-size:11.5px; font-weight:800; cursor:pointer;">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+
+              <div style="background:rgba(15,23,42,0.72); border:1px solid rgba(16,185,129,0.24); border-radius:11px; padding:8px; margin-bottom:8px;">
+                <div style="font-size:11px; font-weight:800; color:#6ee7b7; margin-bottom:5px;">👷 Shu zakazga yollangan ishchilar:</div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px;">${hiredChipsHtml}</div>
+                <div style="display:grid; grid-template-columns: 1fr auto; gap:6px;">
+                  <select id="hireWorkerSelect_${orderObj.id}" class="mini-input" style="font-size:11.5px; padding:6px 8px;">
+                    ${hireSelectOptions}
+                  </select>
+                  <button type="button" onclick="hireWorkerToOrder('${orderObj.id}')" class="mini-btn" style="background:linear-gradient(135deg, #10b981, #059669); padding:6px 10px; font-size:11.5px;">+ Yollash</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom:8px;">
+                <div style="font-size:11px; color:#fde68a; font-weight:700; margin-bottom:4px;">📝 Nima qilish kerakligi (Ishchilarga avtomatik ko‘rinadi):</div>
+                <div style="display:grid; grid-template-columns: 1fr auto; gap:6px;">
+                  <input id="orderTaskInput_${orderObj.id}" class="mini-input" type="text" value="${safeTaskVal}" placeholder="Vazifa va ko‘rsatmani yozing..." style="font-size:12px; padding:7px 9px;" />
+                  <button type="button" onclick="saveOrderTaskById('${orderObj.id}')" class="mini-btn" style="padding:7px 11px; font-size:11.5px;">Saqlash</button>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                ${breakdownHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        if (focusedId && focusedId.startsWith("orderTaskInput_")) {
+          const restoredInput = document.getElementById(focusedId);
+          if (restoredInput) {
+            restoredInput.value = focusedVal;
+            restoredInput.focus();
           }
-          if (taskInp && document.activeElement !== taskInp) {
-            taskInp.value = activeWp.taskAnnouncement || "";
-          }
-        } else {
-          activeOrderCard.classList.add("hidden");
         }
       }
 
       if (statusLabel) {
         statusLabel.textContent = objectsList.length > 0
-          ? `Faol zakazlar: ${objectsList.length} ta (${WORKPLACE_RADIUS_METERS} m radius)`
+          ? `Jami zakazlar: ${objectsList.length} ta (${WORKPLACE_RADIUS_METERS} m radius)`
           : "Zakaz joyi belgilanmagan (xaritadan bosing)";
       }
 
@@ -4224,37 +4481,7 @@
         adminMapLayerGroup = L.layerGroup().addTo(adminLeafletMap);
 
         adminLeafletMap.on("click", (e) => {
-          const nameInput = document.getElementById("workplaceNameInput");
-          const budgetInput = document.getElementById("workplaceBudgetInput");
-          const newTaskInput = document.getElementById("workplaceNewTaskInput");
-          const existingObjs = loadWorkObjectsList();
-          const title = (nameInput && nameInput.value.trim()) || `${existingObjs.length + 1}-zakaz`;
-          const budget = Math.max(0, Number(budgetInput?.value || 0));
-          const taskAnnouncement = (newTaskInput && newTaskInput.value.trim()) || "";
-
-          existingObjs.forEach((o) => { o.active = false; });
-          const newObj = {
-            id: `obj_${Date.now()}`,
-            title,
-            createdDate: getLocalDateISO(getCurrentNow()),
-            lat: Number(e.latlng.lat.toFixed(6)),
-            lng: Number(e.latlng.lng.toFixed(6)),
-            radius: WORKPLACE_RADIUS_METERS,
-            budget,
-            taskAnnouncement,
-            active: true
-          };
-          existingObjs.push(newObj);
-          saveWorkObjectsList(existingObjs);
-          existingObjs.forEach((o) => syncObjectToCloud(o));
-          localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(newObj));
-          if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveWorkplace) {
-            window.__cloudSync.saveWorkplace(newObj).catch(() => {});
-          }
-          if (nameInput) nameInput.value = "";
-          if (newTaskInput) newTaskInput.value = "";
-          renderAdminDashboard();
-          showToast(`📍 «${title}» (${WORKPLACE_RADIUS_METERS} m) xaritada saqlandi!`);
+          createNewOrderAtCoords(e.latlng.lat, e.latlng.lng);
         });
       }
 
@@ -5780,6 +6007,8 @@
       openDirectChatWithWorker(newWorker.id);
     }
 
+    let editingWorkerRestDaysTemp = [];
+
     function openEditWorkerModal(workerId) {
       if (!isBossAuthorized()) return;
       const worker = getWorkersList().find((w) => w.id === workerId);
@@ -5791,7 +6020,34 @@
       document.getElementById("editWorkerPassInput").value = worker.password || "";
       document.getElementById("editWorkerRateInput").value = getWorkerDailyRate(worker);
       document.getElementById("editWorkerOver10Input").value = getWorkerOver10Rate(worker);
+
+      const objectsList = loadWorkObjectsList();
+      const objSelect = document.getElementById("editWorkerObjectSelect");
+      if (objSelect) {
+        objSelect.innerHTML = [`<option value="">🏢 Barcha faol zakazlar</option>`]
+          .concat(objectsList.map((o) => `<option value="${o.id}" ${worker.assignedObjectId === o.id ? "selected" : ""}>📍 ${o.title}</option>`))
+          .join("");
+      }
+
+      editingWorkerRestDaysTemp = Array.isArray(worker.restDays) ? [...worker.restDays] : [];
+      renderEditWorkerRestDaysRow();
       document.getElementById("editWorkerModal").classList.remove("hidden");
+    }
+
+    function renderEditWorkerRestDaysRow() {
+      const row = document.getElementById("editWorkerRestDaysRow");
+      if (!row) return;
+      row.innerHTML = SHORT_WEEKDAYS.map((wd) => {
+        const isRest = editingWorkerRestDaysTemp.includes(wd.day);
+        return `<button type="button" onclick="toggleEditWorkerTempRestDay(${wd.day})" class="weekday-pill-btn ${isRest ? "active-rest" : ""}" style="padding:6px 10px; font-size:12px;">${wd.label}</button>`;
+      }).join("");
+    }
+
+    function toggleEditWorkerTempRestDay(dayIndex) {
+      const pos = editingWorkerRestDaysTemp.indexOf(dayIndex);
+      if (pos === -1) editingWorkerRestDaysTemp.push(dayIndex);
+      else editingWorkerRestDaysTemp.splice(pos, 1);
+      renderEditWorkerRestDaysRow();
     }
 
     function closeEditWorkerModal(event) {
@@ -5810,6 +6066,7 @@
       const password = document.getElementById("editWorkerPassInput").value.trim();
       const dailyRate = Number(document.getElementById("editWorkerRateInput").value);
       const over10HourlyRate = Math.max(0, Number(document.getElementById("editWorkerOver10Input").value || 0));
+      const assignedObjectId = document.getElementById("editWorkerObjectSelect")?.value || "";
 
       if (!fullName || !phone || !login || !password || !dailyRate) {
         showToast("⚠️ Barcha majburiy maydonlarni to‘ldiring!");
@@ -5833,7 +6090,9 @@
         password,
         dailyRate,
         hourlyRate: dailyRate,
-        over10HourlyRate
+        over10HourlyRate,
+        assignedObjectId,
+        restDays: [...editingWorkerRestDaysTemp]
       };
 
       saveWorkersList(workers);
