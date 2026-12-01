@@ -809,7 +809,7 @@
       font-weight: 600;
       text-align: center;
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-      z-index: 100;
+      z-index: 260;
     }
 
     .confirm-modal-backdrop {
@@ -954,6 +954,79 @@
       padding: 16px;
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
     }
+
+    .chat-modal-card {
+      width: 100%;
+      max-width: 440px;
+      height: 82vh;
+      max-height: 620px;
+      display: flex;
+      flex-direction: column;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(16, 185, 129, 0.48);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.7);
+    }
+
+    .chat-messages-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 6px;
+      margin: 10px 0;
+      background: rgba(9, 13, 22, 0.72);
+      border-radius: 15px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .chat-bubble.mine {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-bubble.theirs {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.95);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble-meta {
+      font-size: 10px;
+      opacity: 0.85;
+      margin-top: 3px;
+      text-align: right;
+    }
+
+    .unread-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      margin-left: 4px;
+    }
   </style>
 </head>
 <body>
@@ -970,6 +1043,42 @@
         <button type="button" onclick="closeHamburgerMenu()" style="background:rgba(148,163,184,0.18); border:none; color:#fff; width:32px; height:32px; border-radius:10px; font-weight:800; cursor:pointer;">✕</button>
       </div>
       <div id="hamburgerDrawerItems" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <!-- Umumiy Gruppa Chat oynasi ("SamRaf") -->
+  <div id="groupChatModal" class="confirm-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeSamRafGroupChat(event)">
+    <div class="chat-modal-card" style="border-color: rgba(56, 189, 248, 0.55);" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="min-width:0;">
+          <div style="font-size:16px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">👥 SamRaf</div>
+          <div id="groupChatMembersSubtitle" style="font-size:11px; color:#7dd3fc;">Umumiy jamoa guruhi • Barcha ishchilar va Boshqaruvchi</div>
+        </div>
+        <button type="button" onclick="closeSamRafGroupChat()" style="background:rgba(148,163,184,0.2); border:none; color:#fff; width:34px; height:34px; border-radius:11px; font-weight:800; cursor:pointer; flex-shrink:0;">✕</button>
+      </div>
+      <div id="groupChatMessagesList" class="chat-messages-area"></div>
+      <form onsubmit="handleSendSamRafGroupMessage(event)" style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center;">
+        <input id="groupChatInput" class="mini-input" type="text" placeholder="SamRaf guruhiga xabar yozing..." autocomplete="off" style="padding:11px 12px; font-size:13.5px;" />
+        <button type="submit" class="primary-btn" style="width:auto; padding:11px 16px; font-size:13.5px; border-radius:13px; background: linear-gradient(135deg, #0284c7, #0369a1);">📤</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 1-ga-1 Chat oynasi (Boshliq <-> Ishchi) -->
+  <div id="directChatModal" class="confirm-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeDirectChatModal(event)">
+    <div class="chat-modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="min-width:0;">
+          <div id="directChatTitle" style="font-size:15.5px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">💬 Chat</div>
+          <div id="directChatSubtitle" style="font-size:11px; color:#6ee7b7;">Shaxsiy xabarlar</div>
+        </div>
+        <button type="button" onclick="closeDirectChatModal()" style="background:rgba(148,163,184,0.2); border:none; color:#fff; width:34px; height:34px; border-radius:11px; font-weight:800; cursor:pointer; flex-shrink:0;">✕</button>
+      </div>
+      <div id="directChatMessagesList" class="chat-messages-area"></div>
+      <form onsubmit="handleSendDirectChatMessage(event)" style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center;">
+        <input id="directChatInput" class="mini-input" type="text" placeholder="Xabar yozing..." autocomplete="off" style="padding:11px 12px; font-size:13.5px;" />
+        <button type="submit" class="primary-btn" style="width:auto; padding:11px 16px; font-size:13.5px; border-radius:13px;">📤</button>
+      </form>
     </div>
   </div>
 
@@ -1049,6 +1158,12 @@
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+          <button id="workerHeaderGroupBtn" type="button" onclick="openSamRafGroupChat()" style="background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.38); border-radius: 12px; padding: 8px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;">
+            👥 SamRaf<span id="workerHeaderGroupUnreadBadge" class="unread-badge hidden">0</span>
+          </button>
+          <button id="workerHeaderChatBtn" type="button" onclick="openDirectChatWithBoss()" style="background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.38); border-radius: 12px; padding: 8px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;">
+            💬 Chat<span id="workerHeaderUnreadBadge" class="unread-badge hidden">0</span>
+          </button>
           <button type="button" class="logout-btn" onclick="handleLogout()">Chiqish</button>
         </div>
       </header>
@@ -1099,10 +1214,13 @@
           </div>
 
           <div id="restDayBanner" class="rest-day-banner hidden">
-            <div>🌙 Bugun dam olish kuni belgilandi.<br />Ish vaqti hisoblanmaydi — xotirjam dam oling!</div>
-            <button type="button" onclick="handleCancelRestAndWorkToday()" style="margin-top: 10px; background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 12px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">
-              🔄 Rejani o‘zgartirish (Ishga chiqaman)
-            </button>
+            🌙 Bugun dam olish kuni belgilandi.<br />
+            Ishga kelish tugmasi o‘chirilgan — xotirjam dam oling!
+            <div style="margin-top: 10px;">
+              <button type="button" onclick="handleReopenWorkPlanToday()" style="background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 12px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                🔄 Rejani o‘zgartirish (Ishga chiqaman)
+              </button>
+            </div>
           </div>
 
           <div class="live-metrics">
@@ -1209,15 +1327,21 @@
         <div id="workerExpensesListContainer"></div>
       </section>
 
-      <nav class="bottom-nav">
-        <button id="navDavomatBtn" type="button" class="nav-btn active" onclick="switchTab('davomat')">
+      <nav class="bottom-nav" style="grid-template-columns: repeat(5, 1fr); gap: 3px; padding: 5px;">
+        <button id="navDavomatBtn" type="button" class="nav-btn active" onclick="switchTab('davomat')" style="font-size: 10.5px; padding: 10px 2px;">
           🕒 Davomat
         </button>
-        <button id="navHistoryBtn" type="button" class="nav-btn" onclick="switchTab('history')">
-          💰 Kunlar & Pul
+        <button id="navHistoryBtn" type="button" class="nav-btn" onclick="switchTab('history')" style="font-size: 10.5px; padding: 10px 2px;">
+          💰 Kunlar
         </button>
-        <button id="navExpensesBtn" type="button" class="nav-btn" onclick="switchTab('expenses')">
-          🧾 Xarajatlar
+        <button id="navExpensesBtn" type="button" class="nav-btn" onclick="switchTab('expenses')" style="font-size: 10.5px; padding: 10px 2px;">
+          🧾 Xarajat
+        </button>
+        <button id="navWorkerGroupBtn" type="button" class="nav-btn" onclick="openSamRafGroupChat()" style="font-size: 10.5px; padding: 10px 2px;">
+          👥 SamRaf<span id="workerNavGroupUnreadBadge" class="unread-badge hidden">0</span>
+        </button>
+        <button id="navWorkerChatBtn" type="button" class="nav-btn" onclick="openDirectChatWithBoss()" style="font-size: 10.5px; padding: 10px 2px;">
+          💬 Chat<span id="workerNavUnreadBadge" class="unread-badge hidden">0</span>
         </button>
       </nav>
     </div>
@@ -1233,6 +1357,9 @@
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+          <button id="adminHeaderGroupBtn" type="button" onclick="openSamRafGroupChat()" style="background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.42); border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">
+            👥 SamRaf<span id="adminHeaderGroupUnreadBadge" class="unread-badge hidden">0</span>
+          </button>
           <button type="button" class="logout-btn" onclick="handleLogout()">Chiqish</button>
         </div>
       </header>
@@ -1451,13 +1578,12 @@
 
       <section id="adminTabTools" class="card hidden" style="margin-top: 14px;">
         <div style="font-size: 16px; font-weight: 800; margin-bottom: 4px;">🔧 Asbob-uskunalar (Sklad) nazorati</div>
-        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Perforator, bolgarka, lazer uroven va boshqa asboblar kimda, nechta va qaysi zakazda ekanini kuzating</div>
+        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Perforator, bolgarka, lazer uroven va boshqa asboblar kimda va qaysi zakazda ekanini kuzating</div>
 
         <div class="advance-box" style="border-color: rgba(245, 158, 11, 0.38);">
           <div style="font-size: 13.5px; font-weight: 700; color: #fde68a; margin-bottom: 8px;">➕ Yangi asbob qo‘shish</div>
-          <div style="display: grid; grid-template-columns: 1fr 92px; gap: 7px; margin-bottom: 8px;">
-            <input id="newToolNameInput" class="mini-input" type="text" placeholder="Asbob nomi (masalan: Perforator Bosch)" />
-            <input id="newToolQtyInput" class="mini-input" type="number" min="1" step="1" value="1" placeholder="Nechta" />
+          <div class="form-group" style="margin-bottom: 8px;">
+            <input id="newToolNameInput" class="mini-input" type="text" placeholder="Asbob nomi (masalan: Perforator Bosch, Lazer uroven)" />
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px;">
             <select id="newToolWorkerSelect" class="mini-input"></select>
@@ -1471,7 +1597,7 @@
 
       <section id="adminTabWorkers" class="card hidden" style="margin-top: 14px;">
         <div style="font-size: 16px; font-weight: 800; margin-bottom: 4px;">👥 Ishchilar boshqaruvi</div>
-        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Yangi ishchi qo‘shish, stavka belgilash, obyekt va dam olish kunini sozlash</div>
+        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Yangi ishchi qo‘shish, shaxsiy chat, stavka va dam olish kunini sozlash</div>
 
         <form onsubmit="handleAdminCreateWorker(event)" class="advance-box" style="border-color: rgba(16, 185, 129, 0.38);">
           <div style="font-size: 13.5px; font-weight: 700; color: #6ee7b7; margin-bottom: 8px;">➕ Yangi ishchi qo‘shish</div>
@@ -1487,7 +1613,7 @@
             <input id="newWorkerRate" class="mini-input" type="number" min="1000" step="1000" placeholder="Soatlik stavka (so'm)" required />
             <input id="newWorkerOver10Rate" class="mini-input" type="number" min="1000" step="1000" placeholder="10+ soat stavka (ixtiyoriy)" />
           </div>
-          <button type="submit" class="primary-btn" style="padding: 11px; font-size: 13.5px;">✅ Ishchini saqlash</button>
+          <button type="submit" class="primary-btn" style="padding: 11px; font-size: 13.5px;">✅ Ishchini saqlash va guruhga qo‘shish</button>
         </form>
 
         <div style="font-size: 13.5px; font-weight: 800; color: #cbd5e1; margin-bottom: 8px;">📋 Ro‘yxatdagi ishchilar</div>
@@ -1550,6 +1676,8 @@
     const STORAGE_ANNOUNCEMENT_KEY = "samraf_boss_announcement_v1";
     const STORAGE_SEEN_ANN_IDS_KEY = "samraf_seen_announcement_ids_v2";
     const STORAGE_PERSISTENT_ALERTS_KEY = "samraf_admin_alerts_10h_v1";
+    const STORAGE_CHAT_MESSAGES_KEY = "samraf_direct_chat_messages_v1";
+    const STORAGE_GROUP_CHAT_KEY = "samraf_group_chat_messages_v1";
     const STORAGE_WORKERS_KEY = "samraf_workers_list_v3";
     const STORAGE_WORKPLACE_KEY = "samraf_workplace_coords_v1";
     const STORAGE_GEO_GRANTED_KEY = "samraf_geo_permitted_v1";
@@ -1567,7 +1695,6 @@
 
     let currentUser = null;
     let clockIntervalId = null;
-    let openedViaPersonalInvite = false;
 
     function isBossAuthorized() {
       return Boolean(currentUser && currentUser.role === "admin");
@@ -1808,6 +1935,28 @@
       }
     }
 
+    function syncChatMessageToCloud(msgObj) {
+      if (msgObj && window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveChatMessage) {
+        window.__cloudSync.saveChatMessage(msgObj).catch(() => {});
+      }
+    }
+
+    function syncGroupChatMessageToCloud(msgObj) {
+      if (msgObj && window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveGroupChatMessage) {
+        window.__cloudSync.saveGroupChatMessage(msgObj).catch(() => {});
+      }
+    }
+
+    function formatSmsTicksHTML(isDelivered, isRead, readCountLabel = "") {
+      if (isRead) {
+        return `<span title="O‘qildi${readCountLabel}" style="color:#38bdf8; font-weight:900; letter-spacing:-1px; margin-left:4px;">✓✓${readCountLabel}</span>`;
+      }
+      if (isDelivered) {
+        return `<span title="Yuborildi" style="color:rgba(255,255,255,0.82); font-weight:700; margin-left:4px;">✓</span>`;
+      }
+      return "";
+    }
+
     function getActiveBossAnnouncements() {
       try {
         const raw = localStorage.getItem(STORAGE_ANNOUNCEMENT_KEY);
@@ -1825,38 +1974,16 @@
       }
     }
 
-    window.__onCloudWorkersUpdate = (list) => {
-      cloudWorkersCache = Array.isArray(list) ? list : [];
-      localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(cloudWorkersCache));
-      if (currentUser && currentUser.role === "admin") {
-        renderAdminDashboard();
-      } else if (currentUser && currentUser.role === "worker") {
-        const updatedMe = cloudWorkersCache.find((w) => w.id === currentUser.id);
-        if (updatedMe) {
-          currentUser = { ...updatedMe, role: "worker" };
-          localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
-          renderApp();
-        }
-      }
-    };
-
-    window.__onCloudReadyPushLocal = () => {
-      getLocalSavedWorkersOnly().forEach((w) => syncWorkerToCloud(w));
-      const recs = loadRecordsMap();
-      Object.keys(recs).forEach((k) => syncRecordToCloud(k, recs[k]));
-      loadAdvancesList().forEach((a) => syncAdvanceToCloud(a));
-      loadExpensesList().forEach((e) => syncExpenseToCloud(e));
-      const pays = loadPayoutsMap();
-      Object.keys(pays).forEach((pk) => syncPayoutToCloud(pk, pays[pk]));
-      loadWorkObjectsList().forEach((o) => syncObjectToCloud(o));
-    };
-
     let cloudWorkersCache = null;
     let cloudRecordsCache = null;
     let cloudAdvancesCache = null;
     let cloudExpensesCache = null;
     let cloudPayoutsCache = null;
     let cloudObjectsCache = null;
+    let cloudChatsCache = null;
+    let cloudGroupChatsCache = null;
+    let activeDirectChatWorkerId = null;
+    let isGroupChatOpen = false;
 
     function getLocalSavedWorkersOnly() {
       try {
@@ -1977,6 +2104,349 @@
       }
     }
 
+    function loadDirectChatMessages() {
+      if (Array.isArray(cloudChatsCache)) {
+        return cloudChatsCache;
+      }
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_CHAT_MESSAGES_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDirectChatMessages(list) {
+      localStorage.setItem(STORAGE_CHAT_MESSAGES_KEY, JSON.stringify(list));
+      if (Array.isArray(cloudChatsCache)) {
+        cloudChatsCache = list;
+      }
+    }
+
+    function loadGroupChatMessages() {
+      if (Array.isArray(cloudGroupChatsCache)) {
+        return cloudGroupChatsCache;
+      }
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_GROUP_CHAT_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveGroupChatMessages(list) {
+      localStorage.setItem(STORAGE_GROUP_CHAT_KEY, JSON.stringify(list));
+      if (Array.isArray(cloudGroupChatsCache)) {
+        cloudGroupChatsCache = list;
+      }
+    }
+
+    function getSamRafGroupMembers() {
+      const workers = getWorkersList();
+      return [
+        { id: ADMIN_CREDENTIALS.id, fullName: ADMIN_CREDENTIALS.fullName, role: "admin" },
+        ...workers.map((w) => ({ id: w.id, fullName: w.fullName, role: "worker" }))
+      ];
+    }
+
+    function getUnreadGroupCountForCurrentUser() {
+      if (!currentUser) return 0;
+      return loadGroupChatMessages().filter((m) => {
+        if (m.senderId === currentUser.id) return false;
+        const readBy = Array.isArray(m.readBy) ? m.readBy : [];
+        return !readBy.includes(currentUser.id);
+      }).length;
+    }
+
+    function markSamRafGroupAsRead() {
+      if (!currentUser) return;
+      const list = loadGroupChatMessages();
+      let changed = false;
+      list.forEach((m) => {
+        if (!Array.isArray(m.readBy)) m.readBy = m.senderId ? [m.senderId] : [];
+        if (!m.readBy.includes(currentUser.id)) {
+          m.readBy.push(currentUser.id);
+          changed = true;
+          syncGroupChatMessageToCloud(m);
+        }
+      });
+      if (changed) {
+        saveGroupChatMessages(list);
+      }
+    }
+
+    function updateGroupChatUnreadBadges() {
+      const unread = getUnreadGroupCountForCurrentUser();
+      const badges = [
+        document.getElementById("workerHeaderGroupUnreadBadge"),
+        document.getElementById("workerNavGroupUnreadBadge"),
+        document.getElementById("adminHeaderGroupUnreadBadge")
+      ];
+      badges.forEach((b) => {
+        if (!b) return;
+        if (unread > 0) {
+          b.textContent = unread;
+          b.classList.remove("hidden");
+        } else {
+          b.classList.add("hidden");
+        }
+      });
+    }
+
+    function openSamRafGroupChat() {
+      if (!currentUser) return;
+      isGroupChatOpen = true;
+      markSamRafGroupAsRead();
+      updateGroupChatUnreadBadges();
+
+      const members = getSamRafGroupMembers();
+      const subEl = document.getElementById("groupChatMembersSubtitle");
+      if (subEl) {
+        subEl.textContent = `👥 ${members.length} ta a’zo • Barcha qo‘shilgan ishchilar va Boshqaruvchi`;
+      }
+
+      renderSamRafGroupMessages();
+      const modal = document.getElementById("groupChatModal");
+      if (modal) modal.classList.remove("hidden");
+      setTimeout(() => document.getElementById("groupChatInput")?.focus(), 120);
+    }
+
+    function closeSamRafGroupChat(event) {
+      if (event && event.target && event.target.id !== "groupChatModal") return;
+      isGroupChatOpen = false;
+      const modal = document.getElementById("groupChatModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function renderSamRafGroupMessages() {
+      const container = document.getElementById("groupChatMessagesList");
+      if (!container || !currentUser) return;
+
+      const members = getSamRafGroupMembers();
+      const otherMembersCount = Math.max(0, members.length - 1);
+      const msgs = loadGroupChatMessages().sort((a, b) => Number(a.timestamp || 0) - Number(b.timestamp || 0));
+
+      if (msgs.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12.5px; margin:auto 0; padding:20px;">👥 <b>SamRaf</b> guruhiga xush kelibsiz!<br/>Bu guruhda Boshqaruvchi va barcha qo‘shilgan ishchilar birga yozishlari mumkin.</div>`;
+        return;
+      }
+
+      container.innerHTML = msgs.map((m) => {
+        const isMine = m.senderId === currentUser.id;
+        const senderTitle = isMine
+          ? "Siz"
+          : (m.senderRole === "admin" ? "👑 Boshqaruvchi" : `👷 ${m.senderName || "Ishchi"}`);
+
+        const readByList = Array.isArray(m.readBy) ? m.readBy : [];
+        const readersExcludingSender = readByList.filter((uid) => uid !== m.senderId);
+        const isReadBySomeone = readersExcludingSender.length > 0;
+        const readCountTag = isMine && otherMembersCount > 1 && isReadBySomeone
+          ? ` (${readersExcludingSender.length}/${otherMembersCount})`
+          : "";
+        const ticksHTML = isMine ? formatSmsTicksHTML(true, isReadBySomeone, readCountTag) : "";
+
+        return `
+          <div class="chat-bubble ${isMine ? "mine" : "theirs"}">
+            <div style="font-size:10.5px; font-weight:800; opacity:0.9; margin-bottom:2px; color:${isMine ? "#ecfdf5" : (m.senderRole === "admin" ? "#fde68a" : "#7dd3fc")};">${senderTitle}</div>
+            <div>${String(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+            <div class="chat-bubble-meta">${m.timeStr || ""}${ticksHTML}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function handleSendSamRafGroupMessage(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+      const input = document.getElementById("groupChatInput");
+      const text = input ? input.value.trim() : "";
+      if (!text) return;
+
+      const now = getCurrentNow();
+      const msgObj = {
+        id: `grp_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+        groupName: "SamRaf",
+        senderId: currentUser.id,
+        senderRole: currentUser.role,
+        senderName: currentUser.fullName,
+        text,
+        date: getLocalDateISO(now),
+        timeStr: `${getLocalDateISO(now).slice(5)} ${getLocalTimeHM(now)}`,
+        timestamp: now.getTime(),
+        readBy: [currentUser.id]
+      };
+
+      const list = loadGroupChatMessages();
+      list.push(msgObj);
+      saveGroupChatMessages(list);
+      syncGroupChatMessageToCloud(msgObj);
+
+      if (input) input.value = "";
+      renderSamRafGroupMessages();
+      updateGroupChatUnreadBadges();
+    }
+
+    function getUnreadChatCountForWorker(workerId, viewerRole) {
+      const msgs = loadDirectChatMessages();
+      return msgs.filter((m) => {
+        if (m.workerId !== workerId) return false;
+        if (viewerRole === "admin") {
+          return m.senderRole === "worker" && !m.readByAdmin;
+        }
+        return m.senderRole === "admin" && !m.readByWorker;
+      }).length;
+    }
+
+    function markDirectChatThreadAsRead(workerId, viewerRole) {
+      const msgs = loadDirectChatMessages();
+      let changed = false;
+      msgs.forEach((m) => {
+        if (m.workerId !== workerId) return;
+        if (viewerRole === "admin" && m.senderRole === "worker" && !m.readByAdmin) {
+          m.readByAdmin = true;
+          changed = true;
+          syncChatMessageToCloud(m);
+        } else if (viewerRole === "worker" && m.senderRole === "admin" && !m.readByWorker) {
+          m.readByWorker = true;
+          changed = true;
+          syncChatMessageToCloud(m);
+        }
+      });
+      if (changed) {
+        saveDirectChatMessages(msgs);
+      }
+    }
+
+    function updateWorkerChatUnreadBadges() {
+      if (!currentUser || currentUser.role !== "worker") return;
+      const unread = getUnreadChatCountForWorker(currentUser.id, "worker");
+      const b1 = document.getElementById("workerHeaderUnreadBadge");
+      const b2 = document.getElementById("workerNavUnreadBadge");
+      [b1, b2].forEach((b) => {
+        if (!b) return;
+        if (unread > 0) {
+          b.textContent = unread;
+          b.classList.remove("hidden");
+        } else {
+          b.classList.add("hidden");
+        }
+      });
+    }
+
+    function openDirectChatWithWorker(workerId) {
+      if (!isBossAuthorized()) return;
+      const worker = getWorkersList().find((w) => w.id === workerId);
+      if (!worker) return;
+      activeDirectChatWorkerId = worker.id;
+      markDirectChatThreadAsRead(worker.id, "admin");
+
+      const titleEl = document.getElementById("directChatTitle");
+      const subEl = document.getElementById("directChatSubtitle");
+      if (titleEl) titleEl.textContent = `💬 ${worker.fullName}`;
+      if (subEl) subEl.textContent = `Boshqaruvchi ↔ ${worker.fullName} (1-ga-1 shaxsiy chat)`;
+
+      renderDirectChatMessages();
+      const modal = document.getElementById("directChatModal");
+      if (modal) modal.classList.remove("hidden");
+      renderAdminDashboard();
+      setTimeout(() => document.getElementById("directChatInput")?.focus(), 120);
+    }
+
+    function openDirectChatWithBoss() {
+      if (!currentUser || currentUser.role !== "worker") return;
+      activeDirectChatWorkerId = currentUser.id;
+      markDirectChatThreadAsRead(currentUser.id, "worker");
+      updateWorkerChatUnreadBadges();
+
+      const titleEl = document.getElementById("directChatTitle");
+      const subEl = document.getElementById("directChatSubtitle");
+      if (titleEl) titleEl.textContent = "💬 Boshqaruvchi bilan chat";
+      if (subEl) subEl.textContent = "Rahbarga to‘g‘ridan-to‘g‘ri xabar yozing";
+
+      renderDirectChatMessages();
+      const modal = document.getElementById("directChatModal");
+      if (modal) modal.classList.remove("hidden");
+      setTimeout(() => document.getElementById("directChatInput")?.focus(), 120);
+    }
+
+    function closeDirectChatModal(event) {
+      if (event && event.target && event.target.id !== "directChatModal") return;
+      activeDirectChatWorkerId = null;
+      const modal = document.getElementById("directChatModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function renderDirectChatMessages() {
+      const container = document.getElementById("directChatMessagesList");
+      if (!container || !activeDirectChatWorkerId || !currentUser) return;
+
+      const myRole = currentUser.role;
+      const thread = loadDirectChatMessages()
+        .filter((m) => m.workerId === activeDirectChatWorkerId)
+        .sort((a, b) => Number(a.timestamp || 0) - Number(b.timestamp || 0));
+
+      if (thread.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12.5px; margin:auto 0; padding:20px;">💬 Hali xabarlar yo‘q.<br/>Birinchi bo‘lib xabar yozing!</div>`;
+        return;
+      }
+
+      container.innerHTML = thread.map((m) => {
+        const isMine = m.senderRole === myRole;
+        const senderTag = isMine ? "Siz" : (m.senderRole === "admin" ? "👑 Boshqaruvchi" : `👷 ${m.workerName || "Ishchi"}`);
+        const isRead = myRole === "admin" ? Boolean(m.readByWorker) : Boolean(m.readByAdmin);
+        const ticksHTML = isMine ? formatSmsTicksHTML(true, isRead) : "";
+        return `
+          <div class="chat-bubble ${isMine ? "mine" : "theirs"}">
+            <div style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:2px;">${senderTag}</div>
+            <div>${String(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+            <div class="chat-bubble-meta">${m.timeStr || ""}${ticksHTML}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function handleSendDirectChatMessage(event) {
+      event.preventDefault();
+      if (!currentUser || !activeDirectChatWorkerId) return;
+      const input = document.getElementById("directChatInput");
+      const text = input ? input.value.trim() : "";
+      if (!text) return;
+
+      const worker = getWorkersList().find((w) => w.id === activeDirectChatWorkerId);
+      const now = getCurrentNow();
+      const msgObj = {
+        id: `msg_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+        workerId: activeDirectChatWorkerId,
+        workerName: worker ? worker.fullName : (currentUser.role === "worker" ? currentUser.fullName : "Ishchi"),
+        senderRole: currentUser.role,
+        senderName: currentUser.fullName,
+        text,
+        date: getLocalDateISO(now),
+        timeStr: `${getLocalDateISO(now).slice(5)} ${getLocalTimeHM(now)}`,
+        timestamp: now.getTime(),
+        readByAdmin: currentUser.role === "admin",
+        readByWorker: currentUser.role === "worker"
+      };
+
+      const msgs = loadDirectChatMessages();
+      msgs.push(msgObj);
+      saveDirectChatMessages(msgs);
+      syncChatMessageToCloud(msgObj);
+
+      if (input) input.value = "";
+      renderDirectChatMessages();
+      if (currentUser.role === "admin") {
+        renderAdminDashboard();
+      } else {
+        updateWorkerChatUnreadBadges();
+      }
+    }
+
     function loadToolsInventoryList() {
       try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_TOOLS_KEY) || "[]");
@@ -2048,9 +2518,6 @@
         }
       }
       saveOfflineQueue(remaining);
-      if (remaining.length === 0) {
-        showToast("🌐 Internet ulandi! Oflayn saqlangan ma’lumotlar bulut va Telegramga yuborildi.");
-      }
     }
 
     window.addEventListener("online", () => {
@@ -2060,11 +2527,9 @@
     function handleAddToolItem() {
       if (!isBossAuthorized()) return;
       const nameInput = document.getElementById("newToolNameInput");
-      const qtyInput = document.getElementById("newToolQtyInput");
       const workerSel = document.getElementById("newToolWorkerSelect");
       const objSel = document.getElementById("newToolObjectSelect");
       const toolName = nameInput ? nameInput.value.trim() : "";
-      const quantity = Math.max(1, Math.floor(Number(qtyInput ? qtyInput.value : 1) || 1));
       if (!toolName) {
         showToast("⚠️ Asbob nomini kiriting!");
         return;
@@ -2082,7 +2547,6 @@
       list.unshift({
         id: `tool_${Date.now()}`,
         name: toolName,
-        quantity,
         holderWorkerId: wId,
         holderName: wObj ? wObj.fullName : "Skladda (Boshqaruvchida)",
         objectId: oId,
@@ -2091,23 +2555,8 @@
       });
       saveToolsInventoryList(list);
       if (nameInput) nameInput.value = "";
-      if (qtyInput) qtyInput.value = "1";
       renderAdminDashboard();
-      showToast(`🔧 «${toolName} — ${quantity} ta» ro‘yxatga qo‘shildi!`);
-    }
-
-    function handleUpdateToolQuantity(toolId, delta) {
-      if (!isBossAuthorized()) return;
-      const list = loadToolsInventoryList();
-      const idx = list.findIndex((t) => t.id === toolId);
-      if (idx === -1) return;
-      const currentQty = Math.max(1, Number(list[idx].quantity) || 1);
-      const nextQty = Math.max(1, currentQty + delta);
-      const now = getCurrentNow();
-      list[idx].quantity = nextQty;
-      list[idx].updatedAt = `${getLocalDateISO(now)} ${getLocalTimeHM(now)}`;
-      saveToolsInventoryList(list);
-      renderAdminDashboard();
+      showToast(`🔧 «${toolName}» ro‘yxatga qo‘shildi!`);
     }
 
     function handleReassignToolHolder(toolId, newWorkerId) {
@@ -2226,6 +2675,7 @@
       if (currentUser && currentUser.role === "admin") {
         if (subEl) subEl.textContent = "👑 Boshqaruvchi menyusi";
         itemsEl.innerHTML = `
+          <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); openSamRafGroupChat();">👥 «SamRaf» umumiy gruppasi</button>
           <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); switchAdminTab('overview');">📊 Oylik va Jonli Nazorat</button>
           <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); switchAdminTab('advances');">💸 Avanslar boshqaruvi</button>
           <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); switchAdminTab('expenses');">🧾 Obyekt xarajatlari</button>
@@ -2238,9 +2688,11 @@
       } else if (currentUser && currentUser.role === "worker") {
         if (subEl) subEl.textContent = `👷 ${currentUser.fullName}`;
         itemsEl.innerHTML = `
+          <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); openSamRafGroupChat();">👥 «SamRaf» umumiy gruppasi</button>
           <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); switchTab('davomat');">🕒 Bugungi Davomat</button>
           <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); switchTab('history');">💰 Kunlar, Kalendar & Pul</button>
           <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); switchTab('expenses');">🧾 Obyekt xarajatlari</button>
+          <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); openDirectChatWithBoss();">💬 Boshqaruvchi bilan chat</button>
           <button type="button" class="drawer-nav-item" onclick="closeHamburgerMenu(); retryWorkerGpsPermission();">📍 GPS joylashuvni tekshirish</button>
           <button type="button" class="drawer-nav-item" style="color:#fca5a5; border-color:rgba(239,68,68,0.35);" onclick="closeHamburgerMenu(); handleLogout();">🚪 Tizimdan chiqish</button>
         `;
@@ -2420,6 +2872,10 @@
           </div>
           ${totalLateMins > 0 ? `<div style="font-size:11px; color:#fca5a5; margin-top:5px;">⏰ Umumiy kechikish: ${totalLateMins} daqiqa</div>` : ""}
         </div>
+
+        <button type="button" onclick="closeWorkerDetailModal(); openDirectChatWithWorker('${worker.id}');" style="width:100%; background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; border-radius:12px; padding:10px; font-size:13px; font-weight:800; cursor:pointer;">
+          💬 ${worker.fullName} bilan shaxsiy chat
+        </button>
 
         ${payoutButtonsHTML}
 
@@ -3193,7 +3649,6 @@
 
     let adminLeafletMap = null;
     let adminMapLayerGroup = null;
-    let adminMapHasInitialView = false;
 
     function renderAdminLiveMap(workers, recordsMap, todayISO) {
       const mapEl = document.getElementById("adminLiveMapContainer");
@@ -3259,7 +3714,6 @@
           attribution: "&copy; OpenStreetMap"
         }).addTo(adminLeafletMap);
         adminMapLayerGroup = L.layerGroup().addTo(adminLeafletMap);
-        adminMapHasInitialView = true;
 
         adminLeafletMap.on("click", (e) => {
           const nameInput = document.getElementById("workplaceNameInput");
@@ -3503,7 +3957,7 @@
               <th>Ishchi ismi</th>
               <th>Kelgan vaqt</th>
               <th>Ketgan vaqt</th>
-              <th>Ish soati</th>
+              <th>Sof ish soati</th>
               <th>Kechikish</th>
               <th>Kunlik hisob</th>
             </tr>
@@ -3612,6 +4066,32 @@
       event.target.value = "";
     }
 
+    window.__onCloudWorkersUpdate = (list) => {
+      cloudWorkersCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(cloudWorkersCache));
+      if (currentUser && currentUser.role === "admin") {
+        renderAdminDashboard();
+      } else if (currentUser && currentUser.role === "worker") {
+        const updatedMe = cloudWorkersCache.find((w) => w.id === currentUser.id);
+        if (updatedMe) {
+          currentUser = { ...updatedMe, role: "worker" };
+          localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
+          renderApp();
+        }
+      }
+    };
+
+    window.__onCloudReadyPushLocal = () => {
+      getLocalSavedWorkersOnly().forEach((w) => syncWorkerToCloud(w));
+      const recs = loadRecordsMap();
+      Object.keys(recs).forEach((k) => syncRecordToCloud(k, recs[k]));
+      loadAdvancesList().forEach((a) => syncAdvanceToCloud(a));
+      loadExpensesList().forEach((e) => syncExpenseToCloud(e));
+      const pays = loadPayoutsMap();
+      Object.keys(pays).forEach((pk) => syncPayoutToCloud(pk, pays[pk]));
+      loadWorkObjectsList().forEach((o) => syncObjectToCloud(o));
+    };
+
     window.__onCloudWorkplaceUpdate = () => {
       if (currentUser && currentUser.role === "admin") renderAdminDashboard();
     };
@@ -3652,6 +4132,31 @@
       localStorage.setItem(STORAGE_PAYOUTS_KEY, JSON.stringify(cloudPayoutsCache));
       if (currentUser && currentUser.role === "admin") renderAdminDashboard();
       else if (currentUser && currentUser.role === "worker") renderHistoryList();
+    };
+
+    window.__onCloudChatsUpdate = (list) => {
+      cloudChatsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_CHAT_MESSAGES_KEY, JSON.stringify(cloudChatsCache));
+      if (activeDirectChatWorkerId && currentUser) {
+        markDirectChatThreadAsRead(activeDirectChatWorkerId, currentUser.role);
+        renderDirectChatMessages();
+      }
+      if (currentUser && currentUser.role === "admin") {
+        renderAdminDashboard();
+      } else if (currentUser && currentUser.role === "worker") {
+        updateWorkerChatUnreadBadges();
+      }
+      updateGroupChatUnreadBadges();
+    };
+
+    window.__onCloudGroupChatsUpdate = (list) => {
+      cloudGroupChatsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_GROUP_CHAT_KEY, JSON.stringify(cloudGroupChatsCache));
+      if (isGroupChatOpen && currentUser) {
+        markSamRafGroupAsRead();
+        renderSamRafGroupMessages();
+      }
+      updateGroupChatUnreadBadges();
     };
 
     function refreshWorkerLiveLocationSilently() {
@@ -3755,7 +4260,9 @@
     }
 
     async function sendTelegramNotification(messageText) {
-      if (!BOT_TOKEN || !CHANNEL_CHAT_ID) return;
+      if (!BOT_TOKEN || !CHANNEL_CHAT_ID) {
+        return;
+      }
 
       if (!navigator.onLine) {
         enqueueOfflineTask({ type: "telegram", text: messageText });
@@ -3788,8 +4295,6 @@
         if (!wParam) return;
         const decoded = JSON.parse(decodeURIComponent(escape(atob(wParam))));
         if (!decoded || !decoded.login || !decoded.password) return;
-
-        openedViaPersonalInvite = true;
 
         if (decoded.wp && typeof decoded.wp.lat === "number" && typeof decoded.wp.lng === "number") {
           localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify({
@@ -3880,20 +4385,19 @@
           const cloudErr = window.__cloudSync && window.__cloudSync.error;
           const workersCount = getWorkersList().length;
           if (cloudErr) {
-            errorBox.innerHTML = `❌ <b>Firebase bazaga ulanish xatosi (${cloudErr})!</b> Firebase Console → Firestore Database → Rules bo‘limida <code>allow read, write: if true;</code> qilib Publish bosing.`;
+            errorBox.innerHTML = `❌ <b>Firebase bazaga ulanish xatosi (${cloudErr})!</b>`;
           } else if (workersCount === 0) {
-            errorBox.innerHTML = "❌ <b>Bazadan ishchilar yuklanmadi!</b> Boshqaruvchi (admin) o‘z telefonida ilovani ochib ishchini saqlaganini tekshiring.";
+            errorBox.innerHTML = "❌ <b>Bazadan ishchilar yuklanmadi!</b> Boshqaruvchi (admin) o‘z telefonida yangi ilovani ochib ishchini saqlaganini tekshiring.";
           } else {
             errorBox.textContent = "❌ Login yoki parol noto‘g‘ri! Rahbar bergan login-parolni kichik harflarda, bo‘sh joylarsiz kiriting.";
           }
           errorBox.classList.remove("hidden");
         }
-      }, 2200);
+      }, 1500);
     }
 
     function handleLogout() {
       currentUser = null;
-      adminMapHasInitialView = false;
       localStorage.removeItem(STORAGE_USER_KEY);
       if (clockIntervalId) clearInterval(clockIntervalId);
       if (window._geoTrackerId) clearInterval(window._geoTrackerId);
@@ -3911,6 +4415,8 @@
       populateMonthOptions();
       renderApp();
       renderBossAnnouncementUI(true);
+      updateWorkerChatUnreadBadges();
+      updateGroupChatUnreadBadges();
 
       requestOneTimeLocationPermissionOnSetup();
 
@@ -3919,6 +4425,8 @@
         checkAutoShiftClosure(getCurrentNow());
         updateClockAndLiveShift();
         renderBossAnnouncementUI(false);
+        updateWorkerChatUnreadBadges();
+        updateGroupChatUnreadBadges();
       }, 1000);
 
       refreshWorkerLiveLocationSilently();
@@ -3930,7 +4438,6 @@
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("mainAppView").classList.add("hidden");
       document.getElementById("adminAppView").classList.remove("hidden");
-      adminMapHasInitialView = false;
       if (clockIntervalId) clearInterval(clockIntervalId);
       const manualDateEl = document.getElementById("manualAttDateInput");
       if (manualDateEl && !manualDateEl.value) {
@@ -3939,6 +4446,7 @@
       populateAdminMonthOptions();
       renderAdminDashboard();
       renderBossAnnouncementUI();
+      updateGroupChatUnreadBadges();
 
       setTimeout(() => {
         const localWorkers = getLocalSavedWorkersOnly();
@@ -3948,12 +4456,13 @@
       clockIntervalId = setInterval(() => {
         if (currentUser && currentUser.role === "admin") {
           renderAdminDashboard();
+          updateGroupChatUnreadBadges();
         }
       }, 5000);
     }
 
-    function handleCancelRestAndWorkToday() {
-      if (!currentUser || currentUser.role === "admin") return;
+    function handleReopenWorkPlanToday() {
+      if (!currentUser || currentUser.role !== "worker") return;
       const now = getCurrentNow();
       const todayISO = getLocalDateISO(now);
       const recordsMap = loadRecordsMap();
@@ -3983,7 +4492,6 @@
         syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
 
         btnRow.classList.add("hidden");
-        feedbackEl.style.color = "#6ee7b7";
         feedbackEl.textContent = "✅ Rahmat! Yaxshi ish kuni tilaymiz! Ishga kelganingizda «🟢 Ishga keldim» tugmasini bosing.";
         feedbackEl.classList.remove("hidden");
 
@@ -3999,7 +4507,6 @@
           setTimeout(() => {
             planCard.classList.add("hidden");
             planCard.classList.remove("collapsing");
-            renderApp();
           }, 560);
         }, 1400);
       } else {
@@ -4012,7 +4519,7 @@
 
         btnRow.classList.add("hidden");
         feedbackEl.style.color = "#c7d2fe";
-        feedbackEl.textContent = "🌙 Bugun dam olish kuni sifatida belgilandi. Ishni boshlash tugmasi bloklandi.";
+        feedbackEl.textContent = "🌙 Bugun dam olish kuni sifatida belgilandi. Ishga kelish tugmasi o‘chirildi.";
         feedbackEl.classList.remove("hidden");
 
         sendTelegramNotification(
@@ -4054,7 +4561,7 @@
       const rec = getOrCreateRecord(recordsMap, currentUser.id, todayISO);
 
       if (rec.planStatus === "resting") {
-        showToast("🌙 Bugun «Yo‘q, chiqmayman» deb belgilagansiz. Ishga chiqish uchun avval rejani o‘zgartiring.");
+        showToast("🌙 Siz bugun «Yo‘q, chiqmayman» deb belgilagansiz. Ishga chiqish uchun avval rejani o‘zgartiring.");
         return;
       }
 
@@ -4117,59 +4624,54 @@
 
         const latestMap = loadRecordsMap();
         const isFirstWorkerToday = !Object.values(latestMap).some(
-          (r) => r && r.date === todayISO && r.checkInTs
+          (r) => r && r.date === todayISO && r.checkInTs && r.workerId !== currentUser.id
         );
+
         const latestRec = getOrCreateRecord(latestMap, currentUser.id, todayISO);
         latestRec.planStatus = "working";
         latestRec.checkInTs = pressTs;
         latestRec.checkInStr = timeStr;
-        latestRec.checkOutTs = null;
-        latestRec.checkOutStr = null;
+        latestRec.lateMinutes = lateMins;
+        latestRec.checkInGeo = geo;
+        latestRec.lastGeo = geo;
         latestRec.isPausedOutside = false;
         latestRec.pauseStartedTs = null;
         latestRec.pausedTotalSeconds = 0;
-        latestRec.lateMinutes = lateMins;
-        latestRec.overtimeSeconds = 0;
-        latestRec.autoClosed = false;
-        latestRec.checkInGeo = geo;
-        latestRec.lastGeo = geo;
-        latestRec.currentSiteTitle = distInfo.matchedSiteTitle || "";
+        latestRec.currentSiteTitle = distInfo.matchedSiteTitle || "Ish hududi";
         latestRec.currentSiteId = distInfo.matchedSiteId || "";
 
         saveRecordsMap(latestMap);
         syncRecordToCloud(getRecordKey(currentUser.id, todayISO), latestRec);
-        renderApp();
 
         if (geoBanner) {
           geoBanner.style.background = "rgba(16, 185, 129, 0.14)";
           geoBanner.style.borderColor = "rgba(16, 185, 129, 0.35)";
           geoBanner.style.color = "#6ee7b7";
-          geoBanner.innerHTML = `📍 <b>Joylashuv tasdiqlandi:</b> ${distInfo.statusLine}`;
+          geoBanner.innerHTML = `📍 Joylashuv tasdiqlandi: ${distInfo.statusLine}`;
         }
 
-        if (lateMins > 0) {
-          showToast(`⏰ Ish boshlandi (${timeStr}). Eslatma: ${formatMinutesReadable(lateMins)} kechikish qayd etildi.`);
+        populateMonthOptions();
+        renderApp();
+
+        if (isFirstWorkerToday) {
+          showToast(`🏆 Bugun birinchi bo‘lib ish boshladingiz (${timeStr})!`);
+        } else if (lateMins > 0) {
+          showToast(`⏰ Ish boshlandi (${timeStr}) — ${lateMins} daqiqa kechikish qayd etildi.`);
         } else {
-          showToast(`✅ Ish boshlandi (${timeStr}). O‘z vaqtida keldingiz!`);
+          showToast(`✅ Ish boshlandi (${timeStr})! Yaxshi ish kuni tilaymiz!`);
         }
 
-        const mapLink = `https://maps.google.com/?q=${geo.lat},${geo.lng}`;
-        const dayStartedBanner = isFirstWorkerToday
-          ? `🌅 <b>BUGUNGI ISH BOSHLANDI (${todayISO})</b>\n`
-          : "";
+        const geoLine = `\n📍 <b>Joylashuv:</b> ${distInfo.statusLine}\n🗺️ <a href="https://maps.google.com/?q=${geo.lat},${geo.lng}">Xaritada ko‘rish</a>`;
+        const firstBadgeLine = isFirstWorkerToday ? `\n🏆 <b>Bugun birinchi bo‘lib ishga keldi!</b>` : "";
         const lateLine = lateMins > 0
-          ? `\n⚠️ <b>Kechikish:</b> ${formatMinutesReadable(lateMins)} (08:00 dan keyin)`
-          : `\n✅ <b>Vaqt intizomi:</b> O‘z vaqtida keldi`;
+          ? `\n⚠️ <b>Holat:</b> ${lateMins} daqiqa kechikib keldi (08:00 dan keyin)`
+          : `\n✅ <b>Holat:</b> O‘z vaqtida keldi`;
 
         sendTelegramNotification(
-          dayStartedBanner +
           `🟢 <b>ISHGA KELDI</b>\n` +
           `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
           `📅 <b>Sana:</b> ${todayISO}\n` +
-          `⏰ <b>Kelgan vaqti:</b> ${timeStr}` +
-          lateLine +
-          `\n📍 <b>Joylashuv:</b> ${distInfo.statusLine}\n` +
-          `🗺️ <a href="${mapLink}">Xaritada ko‘rish</a>`
+          `⏰ <b>Kelgan vaqt:</b> ${timeStr}${firstBadgeLine}${lateLine}${geoLine}`
         );
       });
     }
@@ -4177,47 +4679,59 @@
     function handleCheckOut() {
       if (!currentUser || currentUser.role === "admin") return;
       const now = getCurrentNow();
-      const nowMs = now.getTime();
       const todayISO = getLocalDateISO(now);
+      const timeStr = getLocalTimeHM(now);
       const recordsMap = loadRecordsMap();
-      const rec = recordsMap[getRecordKey(currentUser.id, todayISO)];
+      const rec = getOrCreateRecord(recordsMap, currentUser.id, todayISO);
 
-      if (!rec || !rec.checkInTs || rec.checkOutTs) {
+      if (!rec.checkInTs) {
+        showToast("⚠️ Avval «🟢 Ishga keldim» tugmasini bosing.");
+        return;
+      }
+      if (rec.checkOutTs) {
+        showToast("ℹ️ Bugungi ish vaqtingiz allaqachon yakunlangan.");
         return;
       }
 
+      const nowMs = now.getTime();
       if (rec.isPausedOutside && rec.pauseStartedTs) {
         rec.pausedTotalSeconds = Number(rec.pausedTotalSeconds || 0) + Math.max(0, Math.floor((nowMs - rec.pauseStartedTs) / 1000));
         rec.isPausedOutside = false;
         rec.pauseStartedTs = null;
       }
 
-      const timeStr = getLocalTimeHM(now);
-      const totalSeconds = getEffectiveWorkedSeconds(rec, nowMs);
+      const workedSec = getEffectiveWorkedSeconds(rec, nowMs);
+      const workedMins = Math.round(workedSec / 60);
+      const dailyPay = calculateDailyEarningsByTier(workedSec, currentUser);
       const overtimeSec = calculateOvertimeSeconds(todayISO, rec.checkInTs, nowMs);
-      const hoursDecimal = totalSeconds / 3600;
-      const earnedMoney = calculateDailyEarningsByTier(totalSeconds, currentUser);
 
       rec.checkOutTs = nowMs;
       rec.checkOutStr = timeStr;
-      rec.workedSeconds = totalSeconds;
+      rec.workedSeconds = workedSec;
       rec.overtimeSeconds = overtimeSec;
       rec.autoClosed = false;
 
       saveRecordsMap(recordsMap);
       syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
-
-      const hasAnyActiveWorkerLeft = Object.values(recordsMap).some(
-        (r) => r && r.date === todayISO && r.checkInTs && !r.checkOutTs
-      );
-      const isLastWorkerFinishingToday = !hasAnyActiveWorkerLeft;
-
       renderApp();
-      showToast(`🔴 Ish yakunlandi (${timeStr}). Yaxshi dam oling!`);
+      showToast(`🔴 Ish yakunlandi! Bugungi hisob: ${formatMoney(dailyPay)}`);
 
-      captureWorkerGeolocation((geo, errReason) => {
-        const distInfo = buildWorkplaceDistanceNote(geo);
-        const geoBanner = document.getElementById("workerGeoStatusBanner");
+      const finishFinishNotify = (geoLine) => {
+        const overtimeLine = overtimeSec >= 60
+          ? `\n🔥 <b>Qo‘shimcha ish (18:00 dan keyin):</b> +${formatMinutesReadable(Math.round(overtimeSec / 60))}`
+          : "";
+        sendTelegramNotification(
+          `🔴 <b>ISHDAN KETDI</b>\n` +
+          `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
+          `📅 <b>Sana:</b> ${todayISO}\n` +
+          `⏰ <b>Kelgan vaqt:</b> ${rec.checkInStr}\n` +
+          `🏁 <b>Ketgan vaqt:</b> ${timeStr}\n` +
+          `⏳ <b>Sof ish vaqti:</b> ${formatMinutesReadable(workedMins)}${overtimeLine}\n` +
+          `💰 <b>Bugungi hisob:</b> ${formatMoney(dailyPay)}${geoLine}`
+        );
+      };
+
+      captureWorkerGeolocation((geo) => {
         if (geo) {
           const latestMap = loadRecordsMap();
           const latestRec = getOrCreateRecord(latestMap, currentUser.id, todayISO);
@@ -4225,46 +4739,11 @@
           latestRec.lastGeo = geo;
           saveRecordsMap(latestMap);
           syncRecordToCloud(getRecordKey(currentUser.id, todayISO), latestRec);
-
-          if (geoBanner) {
-            geoBanner.style.background = "rgba(16, 185, 129, 0.14)";
-            geoBanner.style.borderColor = "rgba(16, 185, 129, 0.35)";
-            geoBanner.style.color = "#6ee7b7";
-            geoBanner.innerHTML = `📍 <b>Ketish joylashuvi:</b> ${distInfo.statusLine}`;
-          }
-        } else if (geoBanner) {
-          geoBanner.style.background = "rgba(245, 158, 11, 0.16)";
-          geoBanner.style.borderColor = "rgba(245, 158, 11, 0.42)";
-          geoBanner.style.color = "#fde68a";
-          geoBanner.innerHTML = errReason === "denied"
-            ? "⚠️ <b>Joylashuv ruxsati o‘chiq!</b> Brauzer sozlamasidan <b>Location → Allow</b> ni yoqing."
-            : "⚠️ <b>Telefoningizda Mestopolojeni (GPS) o‘chiq!</b> Iltimos, GPS ni yoqib qo‘ying.";
+          const distInfo = buildWorkplaceDistanceNote(geo, currentUser);
+          finishFinishNotify(`\n📍 <b>Ketish joyi:</b> ${distInfo.statusLine}\n🗺️ <a href="https://maps.google.com/?q=${geo.lat},${geo.lng}">Xaritada ko‘rish</a>`);
+        } else {
+          finishFinishNotify("");
         }
-
-        const geoLine = geo
-          ? `\n📍 <b>Joylashuv:</b> ${distInfo.statusLine}\n🗺️ <a href="https://maps.google.com/?q=${geo.lat},${geo.lng}">Xaritada ko‘rish</a>`
-          : `\n📍 <b>Joylashuv:</b> ⚠️ Ishchi telefonida GPS o‘chiq!`;
-
-        const extraOver10Sec = Math.max(0, totalSeconds - REGULAR_DAILY_SECONDS_LIMIT);
-        const over10Line = extraOver10Sec > 60
-          ? `\n🔥 <b>10 soatdan oshgan vaqt:</b> ${(extraOver10Sec / 3600).toFixed(2)} soat (${formatMoney(getWorkerOver10Rate(currentUser))}/soat)`
-          : "";
-
-        const dayFinishedBanner = isLastWorkerFinishingToday
-          ? `\n\n🌇 <b>BUGUNGI ISH TUGATILDI (${todayISO})</b>`
-          : "";
-
-        sendTelegramNotification(
-          `🔴 <b>ISHDAN KETDI</b>\n` +
-          `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
-          `📅 <b>Sana:</b> ${todayISO}\n` +
-          `⏰ <b>Ketgan vaqti:</b> ${timeStr}\n` +
-          `⏱️ <b>Ish vaqti:</b> ${hoursDecimal.toFixed(2)} soat (${formatDurationHMS(totalSeconds)})` +
-          over10Line +
-          `\n💰 <b>Bugungi hisob:</b> ${formatMoney(earnedMoney)}` +
-          geoLine +
-          dayFinishedBanner
-        );
       });
     }
 
@@ -4273,41 +4752,44 @@
       const workers = getWorkersList();
       let changed = false;
 
-      Object.values(recordsMap).forEach((rec) => {
-        if (!rec.checkInTs || rec.checkOutTs) return;
+      Object.keys(recordsMap).forEach((key) => {
+        const rec = recordsMap[key];
+        if (!rec || !rec.checkInTs || rec.checkOutTs) return;
 
         const [y, m, d] = rec.date.split("-").map(Number);
-        const autoEndDeadline = new Date(y, m - 1, d + 1, AUTO_END_NEXT_DAY_HOUR, AUTO_END_MINUTE, 0);
+        const deadlineDate = new Date(y, m - 1, d + 1, AUTO_END_NEXT_DAY_HOUR, AUTO_END_MINUTE, 0);
 
-        if (now.getTime() >= autoEndDeadline.getTime()) {
-          const deadlineMs = autoEndDeadline.getTime();
+        if (now.getTime() >= deadlineDate.getTime()) {
+          const closeTs = deadlineDate.getTime();
           if (rec.isPausedOutside && rec.pauseStartedTs) {
-            rec.pausedTotalSeconds = Number(rec.pausedTotalSeconds || 0) + Math.max(0, Math.floor((deadlineMs - rec.pauseStartedTs) / 1000));
+            rec.pausedTotalSeconds = Number(rec.pausedTotalSeconds || 0) + Math.max(0, Math.floor((closeTs - rec.pauseStartedTs) / 1000));
             rec.isPausedOutside = false;
             rec.pauseStartedTs = null;
           }
+          const workedSec = getEffectiveWorkedSeconds(rec, closeTs);
+          const workedMins = Math.round(workedSec / 60);
+          const workerObj = workers.find((w) => w.id === rec.workerId);
+          const dailyPay = calculateDailyEarningsByTier(workedSec, workerObj);
+          const overtimeSec = calculateOvertimeSeconds(rec.date, rec.checkInTs, closeTs);
 
-          const totalSeconds = getEffectiveWorkedSeconds(rec, deadlineMs);
-          rec.checkOutTs = deadlineMs;
-          rec.checkOutStr = `${pad2(AUTO_END_NEXT_DAY_HOUR)}:${pad2(AUTO_END_MINUTE)}`;
-          rec.workedSeconds = totalSeconds;
-          rec.overtimeSeconds = calculateOvertimeSeconds(rec.date, rec.checkInTs, deadlineMs);
+          rec.checkOutTs = closeTs;
+          rec.checkOutStr = "04:00 (avto)";
+          rec.workedSeconds = workedSec;
+          rec.overtimeSeconds = overtimeSec;
           rec.autoClosed = true;
           changed = true;
-          syncRecordToCloud(getRecordKey(rec.workerId, rec.date), rec);
+          syncRecordToCloud(key, rec);
 
-          const workerObj = workers.find((w) => w.id === rec.workerId) || currentUser;
           const workerName = workerObj ? workerObj.fullName : rec.workerId;
-          const hoursDecimal = totalSeconds / 3600;
-          const earnedMoney = calculateDailyEarningsByTier(totalSeconds, workerObj);
-
           sendTelegramNotification(
-            `⚠️ <b>AVTOMATIK ISH YAKUNLANDI (04:00)</b>\n` +
+            `⚠️ <b>AVTOMATIK YOPILDI (04:00)</b>\n` +
             `👤 <b>Ishchi:</b> ${workerName}\n` +
             `📅 <b>Sana:</b> ${rec.date}\n` +
-            `⏰ <b>Yopilgan vaqt:</b> ${rec.checkOutStr} (keyingi kun)\n` +
-            `⏱️ <b>Jami vaqt:</b> ${hoursDecimal.toFixed(2)} soat\n` +
-            `💰 <b>Hisoblangan summa:</b> ${formatMoney(earnedMoney)}`
+            `⏰ <b>Kelgan vaqt:</b> ${rec.checkInStr}\n` +
+            `🏁 <b>Yopilgan vaqt:</b> 04:00 (keyingi kun)\n` +
+            `⏳ <b>Sof ish vaqti:</b> ${formatMinutesReadable(workedMins)}\n` +
+            `💰 <b>Hisoblangan summa:</b> ${formatMoney(dailyPay)}\n` +
+            `ℹ️ <i>Ishchi «Ishdan ketdim» tugmasini bosmagani sababli tungi 04:00 da avtomatik yopildi.</i>`
           );
         }
       });
@@ -4317,205 +4799,223 @@
       }
     }
 
-    function renderApp() {
+    function updateClockAndLiveShift() {
       if (!currentUser || currentUser.role === "admin") return;
-
-      document.getElementById("workerNameDisplay").textContent = currentUser.fullName;
-      const over10Rate = getWorkerOver10Rate(currentUser);
-      const rateSubtitle = over10Rate !== Number(currentUser.hourlyRate)
-        ? `10 soatgacha: ${formatMoney(currentUser.hourlyRate)} • 10+ soat: ${formatMoney(over10Rate)}`
-        : `Stavka: ${formatMoney(currentUser.hourlyRate)}/soat • Ish vaqti: 08:00–18:00`;
-      document.getElementById("workerRateDisplay").textContent = rateSubtitle;
-
-      renderBossAnnouncementUI(true);
-
       const now = getCurrentNow();
       const todayISO = getLocalDateISO(now);
       const recordsMap = loadRecordsMap();
       const rec = getOrCreateRecord(recordsMap, currentUser.id, todayISO);
-      const scheduledRestToday = isScheduledRestDayForWorker(currentUser, now);
-
-      const planCard = document.getElementById("morningPlanCard");
-      const btnRow = document.getElementById("planButtonsRow");
-      const feedbackEl = document.getElementById("planFeedbackText");
-      const restBanner = document.getElementById("restDayBanner");
-
-      if (rec.planStatus === "pending" && !rec.checkInTs && !scheduledRestToday) {
-        planCard.classList.remove("hidden", "collapsing");
-        btnRow.classList.remove("hidden");
-        feedbackEl.classList.add("hidden");
-      } else {
-        planCard.classList.add("hidden");
-      }
-
-      const isRestingToday = (rec.planStatus === "resting" || scheduledRestToday) && !rec.checkInTs;
-      if (isRestingToday) {
-        restBanner.classList.remove("hidden");
-      } else {
-        restBanner.classList.add("hidden");
-      }
-
-      const checkInBtn = document.getElementById("checkInBtn");
-      const checkOutBtn = document.getElementById("checkOutBtn");
-      const resumeExtraBtn = document.getElementById("resumeExtraShiftBtn");
-
-      if (!rec.checkInTs) {
-        checkInBtn.disabled = isRestingToday;
-        checkOutBtn.disabled = true;
-        if (resumeExtraBtn) resumeExtraBtn.classList.add("hidden");
-      } else if (rec.checkInTs && !rec.checkOutTs) {
-        checkInBtn.disabled = true;
-        checkOutBtn.disabled = false;
-        if (resumeExtraBtn) resumeExtraBtn.classList.add("hidden");
-      } else {
-        checkInBtn.disabled = true;
-        checkOutBtn.disabled = true;
-        if (resumeExtraBtn) resumeExtraBtn.classList.remove("hidden");
-      }
-
-      updateClockAndLiveShift();
-      renderHistoryList();
-      renderWorkerExpenses();
-    }
-
-    function updateClockAndLiveShift() {
-      if (!currentUser || currentUser.role === "admin") return;
-      const now = getCurrentNow();
-      const nowMs = now.getTime();
-      const todayISO = getLocalDateISO(now);
 
       document.getElementById("liveClockTime").textContent = getLocalTimeHMS(now);
       document.getElementById("liveClockDate").textContent = formatFullUzDate(now);
 
-      const recordsMap = loadRecordsMap();
-      const rec = getOrCreateRecord(recordsMap, currentUser.id, todayISO);
-      const scheduledRestToday = isScheduledRestDayForWorker(currentUser, now);
-
       evaluateMorningReminder(now, rec);
 
+      const checkInBtn = document.getElementById("checkInBtn");
+      const checkOutBtn = document.getElementById("checkOutBtn");
+      const resumeShiftBtn = document.getElementById("resumeExtraShiftBtn");
       const statusPill = document.getElementById("shiftStatusPill");
-      const durationEl = document.getElementById("workedDurationDisplay");
-      const earnedEl = document.getElementById("earnedTodayDisplay");
-      const reminder18Box = document.getElementById("reminder18Box");
       const friendlyStatus = document.getElementById("workerFriendlyStatus");
+      const reminder18Box = document.getElementById("reminder18Box");
+      const restBanner = document.getElementById("restDayBanner");
+      const planCard = document.getElementById("morningPlanCard");
       const metaBadgesEl = document.getElementById("workerScheduleMetaBadges");
 
-      const currentWorkedSec = rec.checkOutTs
-        ? Number(rec.workedSeconds || 0)
-        : rec.checkInTs
-          ? getEffectiveWorkedSeconds(rec, nowMs)
-          : 0;
-      const extraOver10Sec = Math.max(0, currentWorkedSec - REGULAR_DAILY_SECONDS_LIMIT);
+      const scheduledRestToday = isScheduledRestDayForWorker(currentUser, now);
+
+      if (rec.planStatus !== "pending" || rec.checkInTs || scheduledRestToday) {
+        if (!planCard.classList.contains("collapsing")) {
+          planCard.classList.add("hidden");
+        }
+      } else {
+        planCard.classList.remove("hidden");
+        document.getElementById("planButtonsRow").classList.remove("hidden");
+        document.getElementById("planFeedbackText").classList.add("hidden");
+      }
+
+      if (rec.planStatus === "resting" && !rec.checkInTs) {
+        restBanner.classList.remove("hidden");
+        checkInBtn.disabled = true;
+        checkOutBtn.disabled = true;
+        if (resumeShiftBtn) resumeShiftBtn.classList.add("hidden");
+        reminder18Box.classList.add("hidden");
+        if (metaBadgesEl) metaBadgesEl.innerHTML = "";
+        statusPill.textContent = "🌙 Bugun dam olish kuni";
+        statusPill.style.background = "rgba(99, 102, 241, 0.2)";
+        statusPill.style.color = "#c7d2fe";
+        friendlyStatus.textContent = "🌙 Bugun dam olish kuni belgilandi — ishga kelish tugmasi o‘chirilgan.";
+        document.getElementById("workedDurationDisplay").textContent = "00:00:00";
+        document.getElementById("earnedTodayDisplay").textContent = "0 so'm";
+        return;
+      } else {
+        restBanner.classList.add("hidden");
+      }
+
+      if (scheduledRestToday && !rec.checkInTs) {
+        checkInBtn.disabled = true;
+        checkOutBtn.disabled = true;
+        if (resumeShiftBtn) resumeShiftBtn.classList.add("hidden");
+        reminder18Box.classList.add("hidden");
+        if (metaBadgesEl) metaBadgesEl.innerHTML = "";
+        statusPill.textContent = "🌙 Haftalik dam olish kuni";
+        statusPill.style.background = "rgba(99, 102, 241, 0.2)";
+        statusPill.style.color = "#c7d2fe";
+        friendlyStatus.textContent = "🌙 Bugun sizning haftalik dam olish kuningiz — ishga kelish tugmasi o‘chirilgan.";
+        document.getElementById("workedDurationDisplay").textContent = "00:00:00";
+        document.getElementById("earnedTodayDisplay").textContent = "0 so'm";
+        return;
+      }
+
+      if (!rec.checkInTs) {
+        checkInBtn.disabled = false;
+        checkOutBtn.disabled = true;
+        if (resumeShiftBtn) resumeShiftBtn.classList.add("hidden");
+        reminder18Box.classList.add("hidden");
+        if (metaBadgesEl) metaBadgesEl.innerHTML = "";
+        statusPill.textContent = "🕒 Ish vaqti: 08:00 – 18:00";
+        statusPill.style.background = "rgba(16, 185, 129, 0.15)";
+        statusPill.style.color = "#6ee7b7";
+        friendlyStatus.textContent = "✨ Ishni boshlash uchun «🟢 Ishga keldim» tugmasini bosing";
+        document.getElementById("workedDurationDisplay").textContent = "00:00:00";
+        document.getElementById("earnedTodayDisplay").textContent = "0 so'm";
+        return;
+      }
+
+      const nowMs = now.getTime();
+      const workedSec = getEffectiveWorkedSeconds(rec, nowMs);
+      const earnedToday = calculateDailyEarningsByTier(workedSec, currentUser);
+
+      document.getElementById("workedDurationDisplay").textContent = formatDurationHMS(workedSec);
+      document.getElementById("earnedTodayDisplay").textContent = formatMoney(earnedToday);
+
+      const liveLateMins = Number(rec.lateMinutes || 0);
+      const liveOvertimeSec = rec.checkOutTs
+        ? Number(rec.overtimeSeconds || 0)
+        : calculateOvertimeSeconds(todayISO, rec.checkInTs, nowMs);
 
       if (metaBadgesEl) {
         const badges = [];
-        if (rec.lateMinutes > 0) {
-          badges.push(`<span style="background:rgba(239,68,68,0.16); color:#fca5a5; border:1px solid rgba(239,68,68,0.32); padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;">⏰ Kechikish: ${formatMinutesReadable(rec.lateMinutes)}</span>`);
+        if (liveLateMins > 0) {
+          badges.push(`<span style="background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;">⏰ Kechikish: ${liveLateMins} daqiqa</span>`);
+        } else {
+          badges.push(`<span style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.32); color:#6ee7b7; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;">✅ O‘z vaqtida kelgan</span>`);
         }
-        if (extraOver10Sec > 0) {
-          badges.push(`<span style="background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35); padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;">🔥 10+ soat (${formatMoney(getWorkerOver10Rate(currentUser))}/soat): ${(extraOver10Sec / 3600).toFixed(2)} s</span>`);
+        if (liveOvertimeSec >= 60) {
+          badges.push(`<span style="background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.38); color:#7dd3fc; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;">🔥 18:00 dan keyin: +${formatMinutesReadable(Math.round(liveOvertimeSec / 60))}</span>`);
+        }
+        if (workedSec > REGULAR_DAILY_SECONDS_LIMIT) {
+          const extra10Mins = Math.round((workedSec - REGULAR_DAILY_SECONDS_LIMIT) / 60);
+          const over10Rate = getWorkerOver10Rate(currentUser);
+          badges.push(`<span style="background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.42); color:#fde68a; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;">⚡ 10 soatdan oshdi: +${formatMinutesReadable(extra10Mins)} (${formatMoney(over10Rate)}/soat)</span>`);
         }
         metaBadgesEl.innerHTML = badges.join("");
       }
 
-      if (rec.checkInTs && !rec.checkOutTs) {
-        const elapsedSec = getEffectiveWorkedSeconds(rec, nowMs);
-        const earned = calculateDailyEarningsByTier(elapsedSec, currentUser);
+      if (!rec.checkOutTs) {
+        checkInBtn.disabled = true;
+        checkOutBtn.disabled = false;
+        if (resumeShiftBtn) resumeShiftBtn.classList.add("hidden");
+
+        if (now.getHours() >= SHIFT_END_REMINDER_HOUR) {
+          reminder18Box.classList.remove("hidden");
+        } else {
+          reminder18Box.classList.add("hidden");
+        }
 
         if (rec.isPausedOutside) {
-          const pauseStartStr = rec.pauseStartedTs ? getLocalTimeHM(new Date(rec.pauseStartedTs)) : getLocalTimeHM(now);
-          statusPill.textContent = `⏸️ Yo‘lda / Pauzada (${pauseStartStr} dan)`;
-          statusPill.style.background = "rgba(245, 158, 11, 0.22)";
-          statusPill.style.color = "#fde68a";
+          statusPill.textContent = "⏸️ PAUZA — Ish hududidan tashqarida";
+          statusPill.style.background = "rgba(239, 68, 68, 0.22)";
+          statusPill.style.color = "#fca5a5";
+          friendlyStatus.textContent = "⏸️ Ish hududidan chiqqaningiz uchun vaqt va pul hisobi to‘xtatildi. Hududga qaytsangiz avtomatik davom etadi.";
         } else {
-          const activeSiteTag = rec.currentSiteTitle ? ` • ${rec.currentSiteTitle}` : "";
-          statusPill.textContent = `🟢 Ishda (${rec.checkInStr})${activeSiteTag}`;
+          statusPill.textContent = `🟢 Ish jarayonda (${rec.checkInStr} dan)`;
           statusPill.style.background = "rgba(16, 185, 129, 0.2)";
           statusPill.style.color = "#6ee7b7";
+          friendlyStatus.textContent = `⚡ Ish vaqti ketmoqda (${rec.checkInStr} dan boshlangan)`;
         }
-
-        durationEl.textContent = formatDurationHMS(elapsedSec);
-        earnedEl.textContent = formatMoney(earned);
-
-        if (rec.isPausedOutside) {
-          reminder18Box.classList.add("hidden");
-          const fromSite = rec.pausedFromSiteTitle ? `«${rec.pausedFromSiteTitle}»dan` : "ish hududidan";
-          friendlyStatus.textContent = `⏸️ Siz ${fromSite} chiqdingiz — vaqt va pul hisobi avtomatik pauzada. Keyingi zakaz hududiga (250 m) yetib borishingiz bilan davomidan hisoblanadi.`;
-        } else if (now.getHours() >= SHIFT_END_REMINDER_HOUR) {
-          reminder18Box.classList.remove("hidden");
-          friendlyStatus.textContent = extraOver10Sec > 0
-            ? `🔥 10 soatdan oshgan vaqt uchun ${formatMoney(getWorkerOver10Rate(currentUser))}/soat stavka bo‘yicha hisoblanmoqda!`
-            : "🔔 Asosiy ish vaqti (18:00) yakunlandi. Ish tugagach «🔴 Ishdan ketdim» ni bosing.";
-          if (!rec.reminder18Shown) {
-            rec.reminder18Shown = true;
-            recordsMap[getRecordKey(currentUser.id, todayISO)] = rec;
-            saveRecordsMap(recordsMap);
-            syncRecordToCloud(getRecordKey(currentUser.id, todayISO), rec);
-            triggerWorkerPhoneAlert(
-              "🔔 18:00 bo‘ldi! Ovozli xabar: Asosiy ish vaqti yakunlandi, ishingiz tugasa «Ishdan ketdim» ni bosing!",
-              `Diqqat ${currentUser.fullName}! Soat 18:00 bo‘ldi, asosiy ish vaqti yakunlandi. Ishingiz tugagan bo‘lsa, ishdan ketdim tugmasini bosing.`
-            );
-            sendTelegramNotification(
-              `🔔 <b>18:00 ISH VAQTI ESLATMASI (OVOZLI SMS)</b>\n` +
-              `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
-              `📅 <b>Sana:</b> ${todayISO}\n` +
-              `⏰ <b>Eslatma:</b> Asosiy ish vaqti (18:00) tugadi — «Ishdan ketdim» tugmasini bosish eslatildi.`
-            );
-          }
-        } else {
-          reminder18Box.classList.add("hidden");
-          friendlyStatus.textContent = extraOver10Sec > 0
-            ? `🔥 10 soatdan oshgan vaqtingiz ${formatMoney(getWorkerOver10Rate(currentUser))}/soat stavka bilan hisoblanmoqda!`
-            : "💪 Ish vaqtingiz faol hisoblanmoqda. Ish tugagach «🔴 Ishdan ketdim» tugmasini bosing.";
-        }
-      } else if (rec.checkInTs && rec.checkOutTs) {
-        reminder18Box.classList.add("hidden");
-        const earned = calculateDailyEarningsByTier(rec.workedSeconds, currentUser);
-
-        statusPill.textContent = `✅ Yakunlandi: ${rec.checkInStr} – ${rec.checkOutStr}`;
-        statusPill.style.background = "rgba(56, 189, 248, 0.16)";
-        statusPill.style.color = "#7dd3fc";
-
-        durationEl.textContent = formatDurationHMS(rec.workedSeconds);
-        earnedEl.textContent = formatMoney(earned);
-
-        friendlyStatus.textContent = rec.autoClosed
-          ? "⚠️ Smena tungi 04:00 da avtomatik yakunlandi."
-          : `🌟 Bugun ${rec.checkInStr} dan ${rec.checkOutStr} gacha ishladingiz. Rahmat!`;
       } else {
+        checkInBtn.disabled = true;
+        checkOutBtn.disabled = true;
+        if (resumeShiftBtn) resumeShiftBtn.classList.remove("hidden");
         reminder18Box.classList.add("hidden");
-        durationEl.textContent = "00:00:00";
-        earnedEl.textContent = "0 so'm";
+        statusPill.textContent = `🏁 Yakunlandi: ${rec.checkInStr} – ${rec.checkOutStr}`;
+        statusPill.style.background = "rgba(56, 189, 248, 0.18)";
+        statusPill.style.color = "#7dd3fc";
+        friendlyStatus.textContent = `✅ Bugungi ish yakunlandi (${rec.checkInStr} – ${rec.checkOutStr}). Yana ishga qaytsangiz pastdagi tugmani bosing.`;
+      }
+    }
 
-        if (rec.planStatus === "resting" || scheduledRestToday) {
-          statusPill.textContent = "🌙 Bugun dam olish kuni";
-          statusPill.style.background = "rgba(129, 140, 248, 0.18)";
-          statusPill.style.color = "#c7d2fe";
-          friendlyStatus.textContent = "🌙 Bugun dam olish kuni belgilangan — «🟢 Ishga keldim» tugmasi o‘chirilgan.";
-        } else {
-          statusPill.textContent = "🕒 Ish vaqti: 08:00 – 18:00";
-          statusPill.style.background = "rgba(148, 163, 184, 0.16)";
-          statusPill.style.color = "#cbd5e1";
-          friendlyStatus.textContent = "✨ Ishni boshlash uchun «🟢 Ishga keldim» tugmasini bosing";
-        }
+    function renderApp() {
+      if (!currentUser || currentUser.role === "admin") return;
+      document.getElementById("workerNameDisplay").textContent = currentUser.fullName;
+      document.getElementById("workerRateDisplay").textContent = "Ish vaqti: 08:00 – 18:00";
+      updateClockAndLiveShift();
+      renderHistoryList();
+      renderWorkerExpenses();
+      updateWorkerChatUnreadBadges();
+      updateGroupChatUnreadBadges();
+    }
+
+    function switchTab(tabName) {
+      const davomatSec = document.getElementById("tabDavomat");
+      const historySec = document.getElementById("tabHistory");
+      const expSec = document.getElementById("tabWorkerExpenses");
+      const navDav = document.getElementById("navDavomatBtn");
+      const navHist = document.getElementById("navHistoryBtn");
+      const navExp = document.getElementById("navExpensesBtn");
+
+      davomatSec.classList.add("hidden");
+      historySec.classList.add("hidden");
+      if (expSec) expSec.classList.add("hidden");
+      navDav.classList.remove("active");
+      navHist.classList.remove("active");
+      if (navExp) navExp.classList.remove("active");
+
+      if (tabName === "davomat") {
+        davomatSec.classList.remove("hidden");
+        navDav.classList.add("active");
+      } else if (tabName === "expenses") {
+        if (expSec) expSec.classList.remove("hidden");
+        if (navExp) navExp.classList.add("active");
+        renderWorkerExpenses();
+      } else {
+        historySec.classList.remove("hidden");
+        navHist.classList.add("active");
+        populateMonthOptions();
+        renderHistoryList();
       }
     }
 
     function populateMonthOptions() {
-      const select = document.getElementById("monthSelect");
+      if (!currentUser) return;
+      const selectEl = document.getElementById("monthSelect");
+      const previousVal = selectEl.value;
+      const currentMonth = getMonthKey(getLocalDateISO(getCurrentNow()));
       const recordsMap = loadRecordsMap();
-      const monthsSet = new Set([getMonthKey(getLocalDateISO(getCurrentNow()))]);
+      const advancesList = loadAdvancesList();
 
+      const monthSet = new Set([currentMonth]);
       Object.values(recordsMap).forEach((rec) => {
-        if (currentUser && rec.workerId === currentUser.id && rec.date) {
-          monthsSet.add(getMonthKey(rec.date));
+        if (rec.workerId === currentUser.id && rec.date) {
+          monthSet.add(getMonthKey(rec.date));
+        }
+      });
+      advancesList.forEach((adv) => {
+        if (adv.workerId === currentUser.id && adv.monthKey) {
+          monthSet.add(adv.monthKey);
         }
       });
 
-      const sortedMonths = Array.from(monthsSet).sort().reverse();
-      select.innerHTML = sortedMonths
-        .map((mk) => `<option value="${mk}">${formatMonthTitle(mk)}</option>`)
+      const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+      selectEl.innerHTML = sortedMonths
+        .map((mKey) => `<option value="${mKey}">${formatMonthTitle(mKey)}</option>`)
         .join("");
+
+      if (previousVal && sortedMonths.includes(previousVal)) {
+        selectEl.value = previousVal;
+      } else {
+        selectEl.value = currentMonth;
+      }
     }
 
     function handleAddWorkerAdvance() {
@@ -4526,772 +5026,364 @@
       const note = noteInput.value.trim() || "Avans so‘rovi";
 
       if (!amount || amount <= 0) {
-        showToast("⚠️ Avans summasini kiriting!");
+        showToast("⚠️ Avans summasini to‘g‘ri kiriting!");
         return;
       }
 
       const now = getCurrentNow();
-      const dateISO = getLocalDateISO(now);
-      const selectedMonth = document.getElementById("monthSelect").value || getMonthKey(dateISO);
-      const advances = loadAdvancesList();
+      const todayISO = getLocalDateISO(now);
+      const selectedMonth = document.getElementById("monthSelect").value || getMonthKey(todayISO);
 
-      const advObj = {
+      const newAdvance = {
         id: `adv_${Date.now()}`,
         workerId: currentUser.id,
         workerName: currentUser.fullName,
         monthKey: selectedMonth,
-        date: dateISO,
+        date: todayISO,
         amount,
         note,
         status: "pending"
       };
-      advances.unshift(advObj);
-      saveAdvancesList(advances);
-      syncAdvanceToCloud(advObj);
+
+      const advancesList = loadAdvancesList();
+      advancesList.unshift(newAdvance);
+      saveAdvancesList(advancesList);
+      syncAdvanceToCloud(newAdvance);
 
       amountInput.value = "";
       noteInput.value = "";
       renderHistoryList();
-      showToast(`📩 ${formatMoney(amount)} avans so‘rovi Rahbarga yuborildi!`);
+      showToast(`📩 ${formatMoney(amount)} avans so‘rovi Boshqaruvchiga yuborildi!`);
 
       sendTelegramNotification(
-        `📩 <b>YANGI AVANS SO‘ROVI</b>\n` +
+        `📩 <b>AVANS SO‘ROVI (TASDIQLASH KUTILMOQDA)</b>\n` +
         `👤 <b>Ishchi:</b> ${currentUser.fullName}\n` +
-        `📅 <b>Sana:</b> ${dateISO}\n` +
+        `📅 <b>Sana:</b> ${todayISO}\n` +
         `💵 <b>So‘ralgan summa:</b> ${formatMoney(amount)}\n` +
         `📝 <b>Sababi:</b> ${note}\n` +
-        `⏳ <i>Holati: Rahbar tasdiqlashi kutilmoqda</i>`
+        `⏳ <i>Boshqaruvchi panelidan tasdiqlanishi kutilmoqda.</i>`
       );
+    }
+
+    function handleDeleteAdvance(advId) {
+      const advancesList = loadAdvancesList().filter((a) => a.id !== advId);
+      saveAdvancesList(advancesList);
+      if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteAdvance) {
+        window.__cloudSync.deleteAdvance(advId).catch(() => {});
+      }
+      if (currentUser && currentUser.role === "admin") {
+        renderAdminDashboard();
+      } else {
+        renderHistoryList();
+      }
+      showToast("🗑️ Avans yozuvi o‘chirildi.");
+    }
+
+    function renderWorkerMonthlyCalendar(selectedMonth, workerRecords, now, todayISO) {
+      const calGrid = document.getElementById("workerCalendarGrid");
+      if (!calGrid || !currentUser) return;
+
+      const [year, month] = selectedMonth.split("-").map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const firstDayWeekday = new Date(year, month - 1, 1).getDay();
+      const startOffset = firstDayWeekday === 0 ? 6 : firstDayWeekday - 1;
+
+      const recByDate = {};
+      workerRecords.forEach((r) => { recByDate[r.date] = r; });
+
+      const headers = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
+        .map((d) => `<div style="font-size:10.5px; font-weight:700; color:#94a3b8; padding-bottom:3px;">${d}</div>`)
+        .join("");
+
+      let cells = "";
+      for (let i = 0; i < startOffset; i++) {
+        cells += `<div></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateISO = `${selectedMonth}-${pad2(day)}`;
+        const dObj = new Date(year, month - 1, day);
+        const rec = recByDate[dateISO];
+        const isFuture = dateISO > todayISO;
+        const isToday = dateISO === todayISO;
+        const isScheduledRest = isScheduledRestDayForWorker(currentUser, dObj);
+
+        let bg = "rgba(30, 41, 59, 0.55)";
+        let color = "#94a3b8";
+        let border = isToday ? "1.5px solid #ffffff" : "1px solid rgba(148, 163, 184, 0.14)";
+
+        if (rec && rec.checkInTs) {
+          bg = "rgba(16, 185, 129, 0.28)";
+          color = "#6ee7b7";
+          border = isToday ? "1.5px solid #34d399" : "1px solid rgba(16, 185, 129, 0.45)";
+        } else if ((rec && rec.planStatus === "resting") || isScheduledRest) {
+          bg = "rgba(99, 102, 241, 0.24)";
+          color = "#c7d2fe";
+          border = isToday ? "1.5px solid #818cf8" : "1px solid rgba(129, 140, 248, 0.4)";
+        } else if (!isFuture && (!rec || !rec.checkInTs)) {
+          if (!isToday || now.getHours() >= 18) {
+            bg = "rgba(239, 68, 68, 0.22)";
+            color = "#fca5a5";
+            border = "1px solid rgba(239, 68, 68, 0.38)";
+          }
+        }
+
+        cells += `<div style="background:${bg}; color:${color}; border:${border}; border-radius:8px; padding:5px 0; font-size:11.5px; font-weight:700;">${day}</div>`;
+      }
+
+      calGrid.innerHTML = headers + cells;
     }
 
     function renderHistoryList() {
       if (!currentUser || currentUser.role === "admin") return;
-      const selectedMonth = document.getElementById("monthSelect").value || getMonthKey(getLocalDateISO(getCurrentNow()));
-      const recordsMap = loadRecordsMap();
-      const payoutsMap = loadPayoutsMap();
-      const container = document.getElementById("historyListContainer");
+      const selectedMonth = document.getElementById("monthSelect").value;
       const now = getCurrentNow();
       const todayISO = getLocalDateISO(now);
+      const recordsMap = loadRecordsMap();
+      const advancesList = loadAdvancesList();
 
-      const monthRecords = Object.values(recordsMap)
-        .filter((r) => r.workerId === currentUser.id && r.date && r.date.startsWith(selectedMonth))
+      const workerRecords = Object.values(recordsMap)
+        .filter((rec) => rec.workerId === currentUser.id && rec.date && rec.date.startsWith(selectedMonth))
         .sort((a, b) => b.date.localeCompare(a.date));
 
+      renderWorkerMonthlyCalendar(selectedMonth, workerRecords, now, todayISO);
+
+      let totalWorkedSeconds = 0;
       let workedDaysCount = 0;
-      let totalSecondsAll = 0;
-      let totalMoneyAll = 0;
+      let totalEarnedMonth = 0;
 
-      const itemsHTML = monthRecords.map((rec) => {
-        if (rec.checkInTs) {
-          workedDaysCount += 1;
-          const sec = rec.checkOutTs
-            ? rec.workedSeconds
-            : rec.date === todayISO
-              ? getEffectiveWorkedSeconds(rec, now.getTime())
-              : rec.workedSeconds;
-          totalSecondsAll += sec;
-          const pay = calculateDailyEarningsByTier(sec, currentUser);
-          totalMoneyAll += pay;
-
-          const statusTag = rec.checkOutTs
-            ? `${rec.checkInStr} – ${rec.checkOutStr}${rec.autoClosed ? " (avto)" : rec.manualEditedByAdmin ? " (rahbar)" : ""}`
-            : `${rec.checkInStr} – hozir ishda`;
-
-          const extras = [];
-          if (rec.lateMinutes > 0) extras.push(`⏰ Kechikish: ${rec.lateMinutes} daq`);
-          const extraOver10 = Math.max(0, sec - REGULAR_DAILY_SECONDS_LIMIT);
-          if (extraOver10 > 60) extras.push(`🔥 10+ soat: ${(extraOver10 / 3600).toFixed(1)} s`);
-          const extraLine = extras.length ? `<div style="font-size:11px; color:#fde68a; margin-top:2px;">${extras.join(" • ")}</div>` : "";
-
-          return `
-            <div class="history-item">
-              <div>
-                <div class="hist-date">📅 ${rec.date}</div>
-                <div class="hist-times">⏰ ${statusTag}</div>
-                ${extraLine}
+      const rowsHtml = workerRecords
+        .filter((rec) => rec.checkInTs || rec.planStatus === "resting")
+        .map((rec) => {
+          if (rec.planStatus === "resting" && !rec.checkInTs) {
+            return `
+              <div class="history-item">
+                <div>
+                  <div class="hist-date">${rec.date}</div>
+                  <div class="hist-times" style="color: #a5b4fc;">🌙 Dam olish kuni</div>
+                </div>
+                <div class="hist-right">
+                  <div class="hist-pay" style="color: #94a3b8;">0 so'm</div>
+                </div>
               </div>
-              <div class="hist-right">
-                <div class="hist-pay">${formatMoney(pay)}</div>
-                <div class="hist-hours">${(sec / 3600).toFixed(2)} soat</div>
-              </div>
-            </div>
-          `;
-        } else if (rec.planStatus === "resting") {
-          return `
-            <div class="history-item">
-              <div>
-                <div class="hist-date">📅 ${rec.date}</div>
-                <div class="hist-times" style="color: #a5b4fc;">🌙 Dam olish kuni</div>
-              </div>
-              <div class="hist-right">
-                <div class="hist-hours">0 soat</div>
-              </div>
-            </div>
-          `;
-        }
-        return "";
-      }).join("");
-
-      const calGrid = document.getElementById("workerCalendarGrid");
-      if (calGrid) {
-        const [calY, calM] = selectedMonth.split("-").map(Number);
-        const daysInMonth = new Date(calY, calM, 0).getDate();
-        const firstWeekday = (new Date(calY, calM - 1, 1).getDay() + 6) % 7;
-        const headers = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
-          .map((d) => `<div style="font-size:10px; font-weight:700; color:#94a3b8; padding-bottom:3px;">${d}</div>`)
-          .join("");
-        const blanks = Array(firstWeekday).fill(`<div></div>`).join("");
-        let dayCells = "";
-
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dISO = `${selectedMonth}-${pad2(d)}`;
-          const dDate = new Date(calY, calM - 1, d);
-          const dRec = recordsMap[getRecordKey(currentUser.id, dISO)];
-          const isSchedRest = isScheduledRestDayForWorker(currentUser, dDate);
-
-          let bg = "rgba(30, 41, 59, 0.55)";
-          let border = "rgba(148, 163, 184, 0.14)";
-          let color = "#94a3b8";
-
-          if (dRec && dRec.checkInTs) {
-            bg = "rgba(16, 185, 129, 0.25)";
-            border = "rgba(16, 185, 129, 0.55)";
-            color = "#6ee7b7";
-          } else if ((dRec && dRec.planStatus === "resting") || isSchedRest) {
-            bg = "rgba(99, 102, 241, 0.22)";
-            border = "rgba(129, 140, 248, 0.48)";
-            color = "#c7d2fe";
-          } else if (dISO < todayISO) {
-            bg = "rgba(239, 68, 68, 0.18)";
-            border = "rgba(239, 68, 68, 0.42)";
-            color = "#fca5a5";
+            `;
           }
 
-          dayCells += `<div style="background:${bg}; border:1px solid ${border}; color:${color}; border-radius:8px; padding:5px 0; font-size:11px; font-weight:800;">${d}</div>`;
-        }
-        calGrid.innerHTML = headers + blanks + dayCells;
-      }
+          workedDaysCount += 1;
+          const isOngoingToday = rec.date === todayISO && !rec.checkOutTs;
+          const sec = isOngoingToday ? getEffectiveWorkedSeconds(rec, now.getTime()) : Number(rec.workedSeconds || 0);
+          totalWorkedSeconds += sec;
 
-      const advancesList = loadAdvancesList().filter(
-        (a) => a.workerId === currentUser.id && a.monthKey === selectedMonth
+          const dayPay = calculateDailyEarningsByTier(sec, currentUser);
+          totalEarnedMonth += dayPay;
+          const hoursDecimal = (sec / 3600).toFixed(2);
+          const timeRange = rec.checkOutStr
+            ? `${rec.checkInStr} – ${rec.checkOutStr}`
+            : `${rec.checkInStr} – hozir ishda`;
+
+          return `
+            <div class="history-item">
+              <div>
+                <div class="hist-date">${rec.date}</div>
+                <div class="hist-times">🕒 ${timeRange}</div>
+              </div>
+              <div class="hist-right">
+                <div class="hist-pay">${formatMoney(dayPay)}</div>
+                <div class="hist-hours">${hoursDecimal} soat</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const monthAdvances = advancesList.filter(
+        (adv) => adv.workerId === currentUser.id && adv.monthKey === selectedMonth
       );
-      const totalAdvance = advancesList
-        .filter((a) => a.status !== "pending" && a.status !== "rejected")
-        .reduce((sum, a) => sum + Number(a.amount || 0), 0);
-      const netBalance = totalMoneyAll - totalAdvance;
+      const totalAdvances = monthAdvances
+        .filter((adv) => adv.status !== "pending" && adv.status !== "rejected")
+        .reduce((sum, adv) => sum + Number(adv.amount || 0), 0);
+
+      const netBalance = totalEarnedMonth - totalAdvances;
+      const totalHoursText = `${(totalWorkedSeconds / 3600).toFixed(1)} soat`;
 
       document.getElementById("monthSummaryHeader").textContent = `📅 ${formatMonthTitle(selectedMonth)} — Umumiy hisob`;
       document.getElementById("summaryDaysVal").textContent = `${workedDaysCount} kun`;
-      document.getElementById("summaryHoursVal").textContent = `${(totalSecondsAll / 3600).toFixed(1)} soat`;
-      document.getElementById("summaryMoneyVal").textContent = formatMoney(totalMoneyAll);
-      document.getElementById("summaryAdvanceVal").textContent = formatMoney(totalAdvance);
+      document.getElementById("summaryHoursVal").textContent = totalHoursText;
+      document.getElementById("summaryMoneyVal").textContent = formatMoney(totalEarnedMonth);
+      document.getElementById("summaryAdvanceVal").textContent = formatMoney(totalAdvances);
       document.getElementById("summaryNetVal").textContent = formatMoney(netBalance);
 
       const paidBadgeEl = document.getElementById("workerMonthPaidStatusBadge");
-      const payoutRec = payoutsMap[getPayoutKey(currentUser.id, selectedMonth)];
+      const payoutInfo = loadPayoutsMap()[getPayoutKey(currentUser.id, selectedMonth)];
       if (paidBadgeEl) {
-        if (payoutRec) {
+        if (payoutInfo) {
           paidBadgeEl.classList.remove("hidden");
-          paidBadgeEl.textContent = `✅ Ushbu oy maoshingiz (${formatMoney(payoutRec.netPaid)}) yopilgan — ${payoutRec.paidAt}`;
+          paidBadgeEl.textContent = `✅ ${formatMonthTitle(selectedMonth)} oyligi yopildi (${formatMoney(payoutInfo.netPaid)} berilgan • ${payoutInfo.paidAt})`;
         } else {
           paidBadgeEl.classList.add("hidden");
         }
       }
 
       const advContainer = document.getElementById("advanceListContainer");
-      advContainer.innerHTML = advancesList.length
-        ? advancesList
-            .map((a) => {
-              const badge = a.status === "pending"
-                ? `<span style="color:#fde68a; font-size:11px;">⏳ Kutilmoqda</span>`
-                : a.status === "rejected"
-                  ? `<span style="color:#fca5a5; font-size:11px;">❌ Rad etilgan</span>`
-                  : `<span style="color:#6ee7b7; font-size:11px;">✅ Tasdiqlangan</span>`;
-              const amountColor = a.status === "rejected" ? "#94a3b8" : "#fbbf24";
-              const amountPrefix = a.status === "pending" || a.status === "rejected" ? "" : "-";
+      if (monthAdvances.length === 0) {
+        advContainer.innerHTML = `<div style="font-size: 12px; color: #94a3b8; margin-top: 8px;">Bu oyda hali avans olinmagan.</div>`;
+      } else {
+        advContainer.innerHTML = monthAdvances
+          .map((adv) => {
+            if (adv.status === "pending") {
               return `
-                <div class="advance-item">
+                <div class="advance-item" style="border: 1px solid rgba(245, 158, 11, 0.35);">
                   <div>
-                    <b>${a.note}</b> <span style="color:#94a3b8; font-size:11px;">(${a.date})</span><br/>
-                    ${badge}
+                    <b style="color: #fde68a;">⏳ ${formatMoney(adv.amount)}</b> <span style="font-size: 11px; color: #fbbf24;">(Kutilmoqda)</span>
+                    <div style="font-size: 11px; color: #94a3b8;">${adv.date} • ${adv.note}</div>
                   </div>
-                  <div style="color:#fbbf24; font-weight:700; color:${amountColor};">${amountPrefix}${formatMoney(a.amount)}</div>
+                  <button type="button" onclick="handleDeleteAdvance('${adv.id}')" style="background:none; border:none; color:#fca5a5; cursor:pointer; font-size:13px;" title="So‘rovni bekor qilish">✕</button>
                 </div>
               `;
-            })
-            .join("")
-        : "";
-
-      container.innerHTML = itemsHTML.trim()
-        ? itemsHTML
-        : `<div style="text-align: center; color: #94a3b8; font-size: 13px; padding: 18px 0;">Bu oyda hali ishlangan kunlar yo‘q.</div>`;
-    }
-
-    function switchTab(tabName) {
-      const tabDavomat = document.getElementById("tabDavomat");
-      const tabHistory = document.getElementById("tabHistory");
-      const tabExpenses = document.getElementById("tabWorkerExpenses");
-      const navDavomat = document.getElementById("navDavomatBtn");
-      const navHistory = document.getElementById("navHistoryBtn");
-      const navExpenses = document.getElementById("navExpensesBtn");
-
-      tabDavomat.classList.add("hidden");
-      tabHistory.classList.add("hidden");
-      if (tabExpenses) tabExpenses.classList.add("hidden");
-      navDavomat.classList.remove("active");
-      navHistory.classList.remove("active");
-      if (navExpenses) navExpenses.classList.remove("active");
-
-      if (tabName === "davomat") {
-        tabDavomat.classList.remove("hidden");
-        navDavomat.classList.add("active");
-      } else if (tabName === "history") {
-        tabHistory.classList.remove("hidden");
-        navHistory.classList.add("active");
-        populateMonthOptions();
-        renderHistoryList();
-      } else if (tabName === "expenses") {
-        if (tabExpenses) tabExpenses.classList.remove("hidden");
-        if (navExpenses) navExpenses.classList.add("active");
-        renderWorkerExpenses();
+            }
+            if (adv.status === "rejected") {
+              return `
+                <div class="advance-item" style="opacity: 0.65;">
+                  <div>
+                    <b style="color: #fca5a5; text-decoration: line-through;">${formatMoney(adv.amount)}</b> <span style="font-size: 11px; color: #f87171;">(Rad etilgan)</span>
+                    <div style="font-size: 11px; color: #94a3b8;">${adv.date} • ${adv.note}</div>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="advance-item">
+                <div>
+                  <b style="color: #fcd34d;">✅ -${formatMoney(adv.amount)}</b>
+                  <span style="color: #94a3b8; font-size: 11.5px;"> (${adv.date} • ${adv.note})</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
       }
+
+      const listContainer = document.getElementById("historyListContainer");
+      listContainer.innerHTML =
+        rowsHtml ||
+        `<div style="text-align: center; color: #94a3b8; font-size: 13px; padding: 18px;">Bu oyda hali ish yozuvlari mavjud emas.</div>`;
     }
 
     function switchAdminTab(tabName) {
-      const tabs = {
-        overview: document.getElementById("adminTabOverview"),
-        advances: document.getElementById("adminTabAdvances"),
-        expenses: document.getElementById("adminTabExpenses"),
-        tools: document.getElementById("adminTabTools"),
-        workers: document.getElementById("adminTabWorkers")
+      const tabs = ["overview", "advances", "expenses", "tools", "workers"];
+      const mapIds = {
+        overview: ["adminTabOverview", "adminNavOverviewBtn"],
+        advances: ["adminTabAdvances", "adminNavAdvancesBtn"],
+        expenses: ["adminTabExpenses", "adminNavExpensesBtn"],
+        tools: ["adminTabTools", "adminNavToolsBtn"],
+        workers: ["adminTabWorkers", "adminNavWorkersBtn"]
       };
-      const navs = {
-        overview: document.getElementById("adminNavOverviewBtn"),
-        advances: document.getElementById("adminNavAdvancesBtn"),
-        expenses: document.getElementById("adminNavExpensesBtn"),
-        tools: document.getElementById("adminNavToolsBtn"),
-        workers: document.getElementById("adminNavWorkersBtn")
-      };
-
-      Object.values(tabs).forEach((el) => el && el.classList.add("hidden"));
-      Object.values(navs).forEach((el) => el && el.classList.remove("active"));
-
-      if (tabs[tabName]) tabs[tabName].classList.remove("hidden");
-      if (navs[tabName]) navs[tabName].classList.add("active");
+      tabs.forEach((t) => {
+        const [secId, btnId] = mapIds[t];
+        const sec = document.getElementById(secId);
+        const btn = document.getElementById(btnId);
+        if (sec) sec.classList.toggle("hidden", t !== tabName);
+        if (btn) btn.classList.toggle("active", t === tabName);
+      });
       renderAdminDashboard();
     }
 
     function populateAdminMonthOptions() {
-      const select = document.getElementById("adminMonthSelect");
-      const recordsMap = loadRecordsMap();
-      const monthsSet = new Set([getMonthKey(getLocalDateISO(getCurrentNow()))]);
-
-      Object.values(recordsMap).forEach((rec) => {
-        if (rec.date) monthsSet.add(getMonthKey(rec.date));
-      });
-
-      const sortedMonths = Array.from(monthsSet).sort().reverse();
-      select.innerHTML = sortedMonths
-        .map((mk) => `<option value="${mk}">${formatMonthTitle(mk)}</option>`)
-        .join("");
-    }
-
-    function renderAdminDashboard() {
-      if (!currentUser || currentUser.role !== "admin") return;
-
-      const now = getCurrentNow();
-      const nowMs = now.getTime();
-      const todayISO = getLocalDateISO(now);
-      const selectedMonth = document.getElementById("adminMonthSelect").value || getMonthKey(todayISO);
-
-      document.getElementById("adminLiveDateSubtitle").textContent = `${formatFullUzDate(now)} • ${getLocalTimeHM(now)}`;
-
-      const workers = getWorkersList();
+      const selectEl = document.getElementById("adminMonthSelect");
+      if (!selectEl) return;
+      const prevVal = selectEl.value;
+      const currentMonth = getMonthKey(getLocalDateISO(getCurrentNow()));
       const recordsMap = loadRecordsMap();
       const advancesList = loadAdvancesList();
-      const expensesList = loadExpensesList();
-      const payoutsMap = loadPayoutsMap();
-      const objectsList = loadWorkObjectsList();
 
-      let activeWorkingCount = 0;
-      let totalMonthEarnedAll = 0;
-      let totalMonthNetAll = 0;
+      const monthSet = new Set([currentMonth]);
+      Object.values(recordsMap).forEach((rec) => {
+        if (rec && rec.date) monthSet.add(getMonthKey(rec.date));
+      });
+      advancesList.forEach((adv) => {
+        if (adv && adv.monthKey) monthSet.add(adv.monthKey);
+      });
 
-      const attentionAlerts = [];
-      const persistentAbsentAlerts = evaluateDailyAbsentAndPersistentAlerts(now, workers, recordsMap);
-      persistentAbsentAlerts.forEach((a) => attentionAlerts.push(a.text));
-
-      const leaderboardRows = [];
-
-      const workerCardsHTML = workers.map((w) => {
-        const todayRec = recordsMap[getRecordKey(w.id, todayISO)];
-        const isScheduledRest = isScheduledRestDayForWorker(w, now);
-        let statusChipHTML = `<span class="status-chip chip-idle">⏳ Hali kelmadi</span>`;
-        let todayDetailLine = "Bugun ish boshlanmagan";
-
-        if (todayRec && todayRec.checkInTs && !todayRec.checkOutTs) {
-          activeWorkingCount += 1;
-          const liveSec = getEffectiveWorkedSeconds(todayRec, nowMs);
-          const livePay = calculateDailyEarningsByTier(liveSec, w);
-          if (todayRec.isPausedOutside) {
-            statusChipHTML = `<span class="status-chip" style="background:rgba(245,158,11,0.2); color:#fde68a; border:1px solid rgba(245,158,11,0.4);">⏸️ Pauzada</span>`;
-            todayDetailLine = `Keldi: <b>${todayRec.checkInStr}</b> • Hozircha: <b>${formatDurationHMS(liveSec)}</b> (${formatMoney(livePay)})`;
-          } else {
-            statusChipHTML = `<span class="status-chip chip-working">🟢 Ishda (${todayRec.checkInStr})</span>`;
-            const siteNote = todayRec.currentSiteTitle ? ` • 🏢 ${todayRec.currentSiteTitle}` : "";
-            todayDetailLine = `Ishlamoqda: <b>${formatDurationHMS(liveSec)}</b> • Bugun: <b style="color:#34d399;">${formatMoney(livePay)}</b>${siteNote}`;
-          }
-
-          if (now.getHours() > 19 || (now.getHours() === 19 && now.getMinutes() >= 30)) {
-            attentionAlerts.push(`🔔 <b>${w.fullName}</b> hali «Ishdan ketdim» tugmasini bosmadi (soat 19:30 dan o‘tdi).`);
-          }
-        } else if (todayRec && todayRec.checkInTs && todayRec.checkOutTs) {
-          const dayPay = calculateDailyEarningsByTier(todayRec.workedSeconds, w);
-          statusChipHTML = `<span class="status-chip chip-done">✅ Tugatdi (${todayRec.checkInStr}–${todayRec.checkOutStr})</span>`;
-          todayDetailLine = `Bugun ishladi: <b>${(todayRec.workedSeconds / 3600).toFixed(2)} soat</b> • <b style="color:#34d399;">${formatMoney(dayPay)}</b>`;
-        } else if ((todayRec && todayRec.planStatus === "resting") || isScheduledRest) {
-          statusChipHTML = `<span class="status-chip chip-rest">🌙 Dam olish kuni</span>`;
-          todayDetailLine = isScheduledRest ? "Jadval bo‘yicha dam olish kuni" : "Bugun ishga chiqmasligini bildirdi";
-        } else if (todayRec && todayRec.planStatus === "working") {
-          statusChipHTML = `<span class="status-chip chip-idle">☀️ Bugun chiqadi</span>`;
-          todayDetailLine = "Ishga chiqishini tasdiqladi, hali kelmadi";
-        }
-
-        const wMonthRecords = Object.values(recordsMap).filter(
-          (r) => r.workerId === w.id && r.date && r.date.startsWith(selectedMonth) && r.checkInTs
-        );
-        let wMonthSec = 0;
-        let wMonthEarned = 0;
-        let wMonthLateMins = 0;
-        wMonthRecords.forEach((r) => {
-          const sec = r.checkOutTs
-            ? r.workedSeconds
-            : r.date === todayISO
-              ? getEffectiveWorkedSeconds(r, nowMs)
-              : r.workedSeconds;
-          wMonthSec += sec;
-          wMonthEarned += calculateDailyEarningsByTier(sec, w);
-          wMonthLateMins += Number(r.lateMinutes || 0);
-        });
-
-        const wMonthAdv = advancesList
-          .filter((a) => a.workerId === w.id && a.monthKey === selectedMonth && a.status !== "pending" && a.status !== "rejected")
-          .reduce((sum, a) => sum + Number(a.amount || 0), 0);
-        const wMonthNet = wMonthEarned - wMonthAdv;
-
-        totalMonthEarnedAll += wMonthEarned;
-        totalMonthNetAll += wMonthNet;
-        leaderboardRows.push({
-          fullName: w.fullName,
-          days: wMonthRecords.length,
-          hours: wMonthSec / 3600,
-          lateMins: wMonthLateMins
-        });
-
-        const wGeo = todayRec ? (todayRec.lastGeo || todayRec.checkInGeo) : null;
-        const wDistInfo = wGeo ? buildWorkplaceDistanceNote(wGeo, w) : null;
-        const gpsBadgeLine = wGeo
-          ? `<div style="margin-top: 6px; font-size: 11.5px; color: #7dd3fc;">📍 ${wDistInfo.statusLine} • <a href="https://maps.google.com/?q=${wGeo.lat},${wGeo.lng}" target="_blank" style="color: #38bdf8; font-weight: 700; text-decoration: underline;">Xaritada ochish</a></div>`
-          : "";
-
-        const phoneLinkHTML = w.phone
-          ? `<a href="tel:${w.phone}" style="color: #7dd3fc; text-decoration: none; font-size: 11.5px; font-weight: 600;">📞 ${w.phone}</a>`
-          : "";
-
-        const over10R = getWorkerOver10Rate(w);
-        const rateInfoStr = over10R !== Number(w.hourlyRate)
-          ? `${formatMoney(w.hourlyRate)} • 10+ s: ${formatMoney(over10R)}`
-          : `${formatMoney(w.hourlyRate)}/soat`;
-
-        const payoutRec = payoutsMap[getPayoutKey(w.id, selectedMonth)];
-        const paidBadge = payoutRec
-          ? `<span style="background:rgba(16,185,129,0.22); color:#6ee7b7; border:1px solid rgba(16,185,129,0.45); padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:700;">✅ Oylik berildi</span>`
-          : "";
-
-        return `
-          <div class="admin-worker-card" onclick="openWorkerDetailModal('${w.id}', '${selectedMonth}')" style="cursor:pointer;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px;">
-              <div>
-                <div style="font-size: 14.5px; font-weight: 800; color: #ffffff;">👷 ${w.fullName} ${paidBadge}</div>
-                <div style="font-size: 11.5px; color: #94a3b8;">${rateInfoStr} ${phoneLinkHTML ? "• " + phoneLinkHTML : ""}</div>
-              </div>
-              ${statusChipHTML}
-            </div>
-            <div style="font-size: 12px; color: #cbd5e1; margin-bottom: 6px;">${todayDetailLine}</div>
-            ${gpsBadgeLine}
-            <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,0.14); display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #94a3b8;">
-              <span>📅 ${wMonthRecords.length} kun (${(wMonthSec / 3600).toFixed(1)} s)</span>
-              <span>Avans: <b style="color:#fbbf24;">-${formatMoney(wMonthAdv)}</b></span>
-              <span>Qoldiq: <b style="color:#34d399;">${formatMoney(wMonthNet)}</b></span>
-            </div>
-            <div style="margin-top: 7px; text-align: right; font-size: 11px; font-weight: 700; color: #38bdf8;">
-              👆 Bosib barcha kelgan kunlarini ko‘rish va chek yuborish →
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      const alertsBox = document.getElementById("adminAttentionAlertsBox");
-      const alertsListEl = document.getElementById("adminAttentionAlertsList");
-      if (alertsBox && alertsListEl) {
-        if (attentionAlerts.length > 0) {
-          alertsBox.classList.remove("hidden");
-          alertsListEl.innerHTML = attentionAlerts.map((msg) => `<div>• ${msg}</div>`).join("");
-        } else {
-          alertsBox.classList.add("hidden");
-        }
-      }
-
-      const monthExpenses = expensesList.filter((e) => e.monthKey === selectedMonth);
-      const totalMonthExpenses = monthExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const grandOutflow = totalMonthEarnedAll + totalMonthExpenses;
-
-      document.getElementById("adminMonthSummaryTitle").textContent = `📅 ${formatMonthTitle(selectedMonth)} — Umumiy jamlanma`;
-      document.getElementById("adminActiveCountVal").textContent = `${activeWorkingCount} / ${workers.length}`;
-      document.getElementById("adminTotalEarnedVal").textContent = formatMoney(totalMonthEarnedAll);
-      document.getElementById("adminTotalNetVal").textContent = formatMoney(totalMonthNetAll);
-
-      const monthExpEl = document.getElementById("adminMonthExpensesVal");
-      const grandOutflowEl = document.getElementById("adminGrandOutflowVal");
-      if (monthExpEl) monthExpEl.textContent = formatMoney(totalMonthExpenses);
-      if (grandOutflowEl) grandOutflowEl.textContent = formatMoney(grandOutflow);
-
-      const activeWp = getSavedWorkplace();
-      const activeBudget = activeWp ? Number(activeWp.budget || 0) : 0;
-      const netProfit = activeBudget - grandOutflow;
-      const budgetEl = document.getElementById("adminActiveBudgetVal");
-      const profitEl = document.getElementById("adminNetProfitVal");
-      if (budgetEl) budgetEl.textContent = activeBudget > 0 ? formatMoney(activeBudget) : "Kiritilmagan";
-      if (profitEl) {
-        profitEl.textContent = activeBudget > 0 ? formatMoney(netProfit) : "—";
-        profitEl.style.color = netProfit >= 0 ? "#6ee7b7" : "#fca5a5";
-      }
-
-      const allClientPays = loadClientPaymentsList();
-      const targetPays = activeWp
-        ? allClientPays.filter((p) => p.objectId === activeWp.id || p.objectId === "general")
-        : allClientPays;
-      const totalClientPaid = targetPays.reduce((s, p) => s + Number(p.amount || 0), 0);
-      const clientRemaining = Math.max(0, activeBudget - totalClientPaid);
-
-      const clientPaidEl = document.getElementById("adminClientPaidVal");
-      const clientRemEl = document.getElementById("adminClientRemainingVal");
-      const clientTargetLbl = document.getElementById("adminClientPaymentTargetLabel");
-      const clientListEl = document.getElementById("adminClientPaymentsList");
-
-      if (clientPaidEl) clientPaidEl.textContent = formatMoney(totalClientPaid);
-      if (clientRemEl) clientRemEl.textContent = activeBudget > 0 ? formatMoney(clientRemaining) : "Byudjet kiritilmagan";
-      if (clientTargetLbl) clientTargetLbl.textContent = activeWp ? activeWp.title : "Umumiy zakaz";
-      if (clientListEl) {
-        clientListEl.innerHTML = targetPays.length
-          ? targetPays.slice(0, 6).map((p) => `
-              <div class="advance-item">
-                <div>
-                  <b>${p.note}</b> <span style="font-size:11px; color:#94a3b8;">(${p.date})</span>
-                </div>
-                <div style="display:flex; align-items:center; gap:7px;">
-                  <b style="color:#6ee7b7;">+${formatMoney(p.amount)}</b>
-                  <button type="button" onclick="handleDeleteClientPayment('${p.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
-                </div>
-              </div>
-            `).join("")
-          : "";
-      }
-
-      const lbCard = document.getElementById("adminLeaderboardCard");
-      const lbContent = document.getElementById("adminLeaderboardContent");
-      if (lbCard && lbContent) {
-        if (leaderboardRows.length > 0 && leaderboardRows.some((r) => r.hours > 0)) {
-          lbCard.classList.remove("hidden");
-          const topHours = [...leaderboardRows].sort((a, b) => b.hours - a.hours)[0];
-          const mostPunctual = [...leaderboardRows].filter((r) => r.days > 0).sort((a, b) => a.lateMins - b.lateMins)[0];
-          lbContent.innerHTML = `
-            <div>🥇 Eng ko‘p ishlagan: <b>${topHours.fullName}</b> (${topHours.hours.toFixed(1)} soat / ${topHours.days} kun)</div>
-            ${mostPunctual ? `<div>⏱️ Eng intizomli: <b>${mostPunctual.fullName}</b> (${mostPunctual.lateMins === 0 ? "0 daqiqa kechikish" : mostPunctual.lateMins + " daq kechikish"})</div>` : ""}
-          `;
-        } else {
-          lbCard.classList.add("hidden");
-        }
-      }
-
-      document.getElementById("adminWorkersListContainer").innerHTML = workerCardsHTML.trim()
-        ? workerCardsHTML
-        : `<div style="text-align: center; color: #94a3b8; font-size: 13px; padding: 18px 0;">Hali ishchilar qo‘shilmagan. Pastdagi <b>«👥 Ishchi»</b> bo‘limidan yangi ishchi qo‘shing.</div>`;
-
-      const workerOptionsHTML = workers
-        .map((w) => `<option value="${w.id}">${w.fullName} (${w.login})</option>`)
+      const sorted = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+      selectEl.innerHTML = sorted
+        .map((mKey) => `<option value="${mKey}">${formatMonthTitle(mKey)}</option>`)
         .join("");
-      const advSelect = document.getElementById("adminAdvanceWorkerSelect");
-      if (advSelect) advSelect.innerHTML = workerOptionsHTML;
-      const manualAttSelect = document.getElementById("manualAttWorkerSelect");
-      if (manualAttSelect) {
-        const prevVal = manualAttSelect.value;
-        manualAttSelect.innerHTML = workerOptionsHTML;
-        if (prevVal && workers.some((w) => w.id === prevVal)) manualAttSelect.value = prevVal;
-      }
 
-      const pendingBox = document.getElementById("adminPendingAdvancesBox");
-      const pendingListEl = document.getElementById("adminPendingAdvancesList");
-      const pendingAdvs = advancesList.filter((a) => a.status === "pending");
-      if (pendingBox && pendingListEl) {
-        if (pendingAdvs.length > 0) {
-          pendingBox.classList.remove("hidden");
-          pendingListEl.innerHTML = pendingAdvs.map((a) => {
-            const wObj = workers.find((w) => w.id === a.workerId);
-            const wName = wObj ? wObj.fullName : a.workerName || a.workerId;
-            return `
-              <div class="advance-item" style="flex-direction: column; align-items: stretch; gap: 7px;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div><b>${wName}</b> • <span style="color:#fbbf24; font-weight:800;">${formatMoney(a.amount)}</span></div>
-                  <span style="font-size:11px; color:#94a3b8;">${a.date}</span>
-                </div>
-                <div style="font-size:12px; color:#cbd5e1;">📝 ${a.note}</div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px;">
-                  <button type="button" onclick="handleApproveAdvance('${a.id}')" style="background:#059669; color:#fff; border:none; border-radius:9px; padding:7px; font-size:12px; font-weight:700; cursor:pointer;">✅ Tasdiqlash</button>
-                  <button type="button" onclick="handleRejectAdvance('${a.id}')" style="background:rgba(239,68,68,0.22); color:#fca5a5; border:1px solid rgba(239,68,68,0.35); border-radius:9px; padding:7px; font-size:12px; font-weight:700; cursor:pointer;">❌ Rad etish</button>
-                </div>
-              </div>
-            `;
-          }).join("");
-        } else {
-          pendingBox.classList.add("hidden");
-        }
-      }
-
-      const monthAdvances = advancesList.filter((a) => a.monthKey === selectedMonth && a.status !== "pending");
-      document.getElementById("adminApprovedAdvancesList").innerHTML = monthAdvances.length
-        ? monthAdvances
-            .map((a) => {
-              const wObj = workers.find((w) => w.id === a.workerId);
-              const wName = wObj ? wObj.fullName : a.workerName || a.workerId;
-              const statusLbl = a.status === "rejected" ? `<span style="color:#fca5a5; font-size:11px;"> (Rad etilgan)</span>` : "";
-              return `
-                <div class="advance-item">
-                  <div>
-                    <b>${wName}</b> — ${a.note}${statusLbl}<br/>
-                    <span style="font-size:11px; color:#94a3b8;">📅 ${a.date}</span>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <b style="color:#fbbf24;">${formatMoney(a.amount)}</b>
-                    <button type="button" onclick="handleDeleteAdvance('${a.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:14px;">🗑️</button>
-                  </div>
-                </div>
-              `;
-            })
-            .join("")
-        : `<div style="text-align: center; color: #94a3b8; font-size: 12.5px; padding: 12px 0;">Bu oyda avanslar yo‘q.</div>`;
-
-      const expTotalEl = document.getElementById("adminExpensesTabTotalVal");
-      if (expTotalEl) expTotalEl.textContent = formatMoney(totalMonthExpenses);
-      const adminExpListEl = document.getElementById("adminExpensesListContainer");
-      if (adminExpListEl) {
-        adminExpListEl.innerHTML = monthExpenses.length
-          ? monthExpenses.map((e) => `
-              <div class="advance-item">
-                <div>
-                  <b>${e.title}</b> <span style="font-size:11px; color:#7dd3fc;">[${e.category}]</span><br/>
-                  <span style="font-size:11px; color:#94a3b8;">👤 ${e.workerName} • 📅 ${e.date} ${e.time || ""}</span>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <b style="color:#38bdf8;">${formatMoney(e.amount)}</b>
-                  <button type="button" onclick="handleDeleteExpense('${e.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:14px;">🗑️</button>
-                </div>
-              </div>
-            `).join("")
-          : `<div style="text-align: center; color: #94a3b8; font-size: 12.5px; padding: 12px 0;">Bu oyda obyekt xarajatlari kiritilmagan.</div>`;
-      }
-
-      const manageWorkersEl = document.getElementById("adminManageWorkersList");
-      if (manageWorkersEl) {
-        manageWorkersEl.innerHTML = workers.length
-          ? workers
-            .map((w) => {
-              const phoneBadge = w.phone ? ` • 📞 ${w.phone}` : "";
-              const over10R = getWorkerOver10Rate(w);
-              const ratesBadge = over10R !== Number(w.hourlyRate)
-                ? `${formatMoney(w.hourlyRate)}/soat • 10+ s: ${formatMoney(over10R)}/soat`
-                : `${formatMoney(w.hourlyRate)}/soat`;
-              const wRest = Array.isArray(w.restDays) ? w.restDays : [];
-
-              const weekdayBtns = SHORT_WEEKDAYS.map((wd) => {
-                const isRest = wRest.includes(wd.day);
-                return `<button type="button" onclick="toggleWorkerWeeklyRestDay('${w.id}', ${wd.day})" class="weekday-pill-btn ${isRest ? "active-rest" : ""}">${wd.label}</button>`;
-              }).join("");
-
-              const objOptions = [
-                `<option value="">🏢 Barcha zakazlar (Ochiq)</option>`,
-                ...objectsList.map((o) => `<option value="${o.id}" ${w.assignedObjectId === o.id ? "selected" : ""}>📍 ${o.title}</option>`)
-              ].join("");
-
-              return `
-                <div class="advance-item" style="flex-direction: column; align-items: stretch; gap: 8px;">
-                  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
-                    <div>
-                      <b>👷 ${w.fullName}</b>${phoneBadge}<br/>
-                      <span style="font-size:11.5px; color:#94a3b8;">Login: <b>${w.login}</b> • ${ratesBadge}</span><br/>
-                      <span style="font-size:11.5px; color:#6ee7b7;">🔑 Parol: <b>${w.password}</b></span>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-                      <button type="button" onclick="shareAppToWorker('${w.id}')" style="background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer;">📤 Yuborish</button>
-                      <button type="button" onclick="handleDeleteWorker('${w.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:14px;">🗑️</button>
-                    </div>
-                  </div>
-                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(148,163,184,0.14);">
-                    <span style="font-size:11px; color:#94a3b8;">🌙 Dam olish:</span>
-                    <div style="display:flex; gap:4px; flex-wrap:wrap;">${weekdayBtns}</div>
-                  </div>
-                  ${objectsList.length > 0 ? `
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                      <span style="font-size:11px; color:#94a3b8;">🏢 Zakaz joyi:</span>
-                      <select onchange="assignWorkerToWorkObject('${w.id}', this.value)" class="mini-input" style="width:auto; padding:4px 8px; font-size:11.5px;">
-                        ${objOptions}
-                      </select>
-                    </div>
-                  ` : ""}
-                </div>
-              `;
-            })
-            .join("")
-          : `<div style="text-align: center; color: #94a3b8; font-size: 12.5px; padding: 12px 0;">Hozircha ro‘yxatda ishchi yo‘q. Yuqoridagi formadan yangi ishchi qo‘shing.</div>`;
-      }
-
-      const toolWorkerSel = document.getElementById("newToolWorkerSelect");
-      const toolObjSel = document.getElementById("newToolObjectSelect");
-      const toolsContainer = document.getElementById("adminToolsListContainer");
-      if (toolWorkerSel) {
-        const curW = toolWorkerSel.value;
-        toolWorkerSel.innerHTML = `<option value="">👤 Skladda (Boshqaruvchida)</option>` +
-          workers.map((w) => `<option value="${w.id}">👷 ${w.fullName}</option>`).join("");
-        if (curW) toolWorkerSel.value = curW;
-      }
-      if (toolObjSel) {
-        const curO = toolObjSel.value;
-        toolObjSel.innerHTML = `<option value="">🏢 Asosiy sklad</option>` +
-          objectsList.map((o) => `<option value="${o.id}">📍 ${o.title}</option>`).join("");
-        if (curO) toolObjSel.value = curO;
-      }
-      if (toolsContainer) {
-        const toolsList = loadToolsInventoryList();
-        const totalToolsUnits = toolsList.reduce((sum, t) => sum + Math.max(1, Number(t.quantity) || 1), 0);
-        const toolsSummaryHeader = toolsList.length
-          ? `<div style="margin-bottom:8px; padding:8px 11px; border-radius:11px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); font-size:12px; color:#fde68a; display:flex; justify-content:space-between;">
-               <span>📦 Jami asbob turlari: <b>${toolsList.length} xil</b></span>
-               <span>🔢 Umumiy soni: <b>${totalToolsUnits} ta</b></span>
-             </div>`
-          : "";
-
-        toolsContainer.innerHTML = toolsList.length
-          ? toolsSummaryHeader + toolsList.map((t) => {
-              const qty = Math.max(1, Number(t.quantity) || 1);
-              const wOpts = `<option value="">👤 Skladda</option>` + workers.map((w) => `<option value="${w.id}" ${t.holderWorkerId === w.id ? "selected" : ""}>👷 ${w.fullName}</option>`).join("");
-              const oOpts = `<option value="">🏢 Asosiy sklad</option>` + objectsList.map((o) => `<option value="${o.id}" ${t.objectId === o.id ? "selected" : ""}>📍 ${o.title}</option>`).join("");
-              return `
-                <div class="advance-item" style="flex-direction: column; align-items: stretch; gap: 7px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                    <div>
-                      <b>🔧 ${t.name}</b>
-                      <span style="display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-size:11.5px; font-weight:800;">${qty} ta</span><br/>
-                      <span style="font-size:11px; color:#94a3b8;">🕒 Yangilangan: ${t.updatedAt || ""}</span>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:5px;">
-                      <button type="button" onclick="handleUpdateToolQuantity('${t.id}', -1)" style="width:26px; height:26px; border-radius:7px; border:1px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.85); color:#fff; font-weight:800; cursor:pointer;">−</button>
-                      <button type="button" onclick="handleUpdateToolQuantity('${t.id}', 1)" style="width:26px; height:26px; border-radius:7px; border:1px solid rgba(16,185,129,0.45); background:rgba(16,185,129,0.2); color:#6ee7b7; font-weight:800; cursor:pointer;">+</button>
-                      <button type="button" onclick="handleDeleteToolItem('${t.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:14px; margin-left:3px;">🗑️</button>
-                    </div>
-                  </div>
-                  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-                    <select onchange="handleReassignToolHolder('${t.id}', this.value)" class="mini-input" style="padding:5px 7px; font-size:11.5px;">${wOpts}</select>
-                    <select onchange="handleReassignToolObject('${t.id}', this.value)" class="mini-input" style="padding:5px 7px; font-size:11.5px;">${oOpts}</select>
-                  </div>
-                </div>
-              `;
-            }).join("")
-          : `<div style="text-align: center; color: #94a3b8; font-size: 12.5px; padding: 14px 0;">Hali asboblar ro‘yxatga kiritilmagan.</div>`;
-      }
-
-      renderAdminLiveMap(workers, recordsMap, todayISO);
+      selectEl.value = prevVal && sorted.includes(prevVal) ? prevVal : currentMonth;
     }
 
     function handleApproveAdvance(advId) {
-      const advances = loadAdvancesList();
-      const idx = advances.findIndex((a) => a.id === advId);
-      if (idx === -1) return;
-      advances[idx].status = "approved";
-      saveAdvancesList(advances);
-      syncAdvanceToCloud(advances[idx]);
+      const advancesList = loadAdvancesList();
+      const target = advancesList.find((a) => a.id === advId);
+      if (!target) return;
+      target.status = "approved";
+      saveAdvancesList(advancesList);
+      syncAdvanceToCloud(target);
       renderAdminDashboard();
-      showToast("✅ Avans so‘rovi tasdiqlandi!");
+      showToast(`✅ ${target.workerName} uchun ${formatMoney(target.amount)} avans tasdiqlandi!`);
+
       sendTelegramNotification(
         `✅ <b>AVANS TASDIQLANDI</b>\n` +
-        `👤 <b>Ishchi:</b> ${advances[idx].workerName}\n` +
-        `💵 <b>Summa:</b> ${formatMoney(advances[idx].amount)}\n` +
-        `📝 <b>Izoh:</b> ${advances[idx].note}`
+        `👤 <b>Ishchi:</b> ${target.workerName}\n` +
+        `💵 <b>Summa:</b> ${formatMoney(target.amount)}\n` +
+        `📝 <b>Izoh:</b> ${target.note}`
       );
     }
 
     function handleRejectAdvance(advId) {
-      const advances = loadAdvancesList();
-      const idx = advances.findIndex((a) => a.id === advId);
-      if (idx === -1) return;
-      advances[idx].status = "rejected";
-      saveAdvancesList(advances);
-      syncAdvanceToCloud(advances[idx]);
+      const advancesList = loadAdvancesList();
+      const target = advancesList.find((a) => a.id === advId);
+      if (!target) return;
+      target.status = "rejected";
+      saveAdvancesList(advancesList);
+      syncAdvanceToCloud(target);
       renderAdminDashboard();
-      showToast("❌ Avans so‘rovi rad etildi.");
+      showToast(`❌ ${target.workerName} avans so‘rovi rad etildi.`);
     }
 
     function handleAdminAddAdvance() {
       const workerId = document.getElementById("adminAdvanceWorkerSelect").value;
       const amount = Number(document.getElementById("adminAdvanceAmountInput").value);
-      const note = document.getElementById("adminAdvanceNoteInput").value.trim() || "Avans";
+      const note = document.getElementById("adminAdvanceNoteInput").value.trim() || "Boshqaruvchi bergan avans";
       const worker = getWorkersList().find((w) => w.id === workerId);
 
       if (!worker || !amount || amount <= 0) {
-        showToast("⚠️ Ishchi va avans summasini to‘g‘ri kiriting!");
+        showToast("⚠️ Ishchi va avans summasini kiriting!");
         return;
       }
 
       const now = getCurrentNow();
-      const dateISO = getLocalDateISO(now);
-      const selectedMonth = document.getElementById("adminMonthSelect").value || getMonthKey(dateISO);
-      const advances = loadAdvancesList();
+      const todayISO = getLocalDateISO(now);
+      const selectedMonth = document.getElementById("adminMonthSelect").value || getMonthKey(todayISO);
 
-      const advObj = {
+      const newAdvance = {
         id: `adv_${Date.now()}`,
         workerId: worker.id,
         workerName: worker.fullName,
         monthKey: selectedMonth,
-        date: dateISO,
+        date: todayISO,
         amount,
         note,
         status: "approved"
       };
-      advances.unshift(advObj);
 
-      saveAdvancesList(advances);
-      syncAdvanceToCloud(advObj);
+      const advancesList = loadAdvancesList();
+      advancesList.unshift(newAdvance);
+      saveAdvancesList(advancesList);
+      syncAdvanceToCloud(newAdvance);
+
       document.getElementById("adminAdvanceAmountInput").value = "";
       document.getElementById("adminAdvanceNoteInput").value = "";
       renderAdminDashboard();
-      showToast(`✅ ${worker.fullName} uchun ${formatMoney(amount)} avans saqlandi!`);
+      showToast(`✅ ${worker.fullName} uchun ${formatMoney(amount)} avans yozildi!`);
 
       sendTelegramNotification(
-        `💸 <b>AVANS BERILDI (Boshqaruvchi)</b>\n` +
+        `💸 <b>AVANS BERILDI (BOSHQARUVCHI)</b>\n` +
         `👤 <b>Ishchi:</b> ${worker.fullName}\n` +
-        `📅 <b>Sana:</b> ${dateISO}\n` +
-        `💵 <b>Summa:</b> ${formatMoney(amount)}\n` +
+        `📅 <b>Sana:</b> ${todayISO}\n` +
+        `💵 <b>Avans summasi:</b> ${formatMoney(amount)}\n` +
         `📝 <b>Izoh:</b> ${note}`
       );
-    }
-
-    function handleDeleteAdvance(advId) {
-      const advances = loadAdvancesList().filter((a) => a.id !== advId);
-      saveAdvancesList(advances);
-      if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteAdvance) {
-        window.__cloudSync.deleteAdvance(advId).catch(() => {});
-      }
-      renderAdminDashboard();
-      showToast("🗑️ Avans yozuvi o‘chirildi.");
     }
 
     function handleAdminCreateWorker(event) {
@@ -5301,17 +5393,17 @@
       const login = document.getElementById("newWorkerLogin").value.trim().toLowerCase().replace(/\s+/g, "");
       const password = document.getElementById("newWorkerPass").value.trim();
       const hourlyRate = Number(document.getElementById("newWorkerRate").value);
-      const over10Raw = Number(document.getElementById("newWorkerOver10Rate").value);
-      const over10HourlyRate = over10Raw > 0 ? over10Raw : hourlyRate;
+      const over10InputVal = Number(document.getElementById("newWorkerOver10Rate")?.value || 0);
+      const over10HourlyRate = over10InputVal > 0 ? over10InputVal : hourlyRate;
 
       if (!fullName || !phone || !login || !password || !hourlyRate) {
-        showToast("⚠️ Barcha maydonlarni (telefon raqam bilan) to‘ldiring!");
+        showToast("⚠️ Barcha maydonlarni to‘ldiring!");
         return;
       }
 
       const workers = getWorkersList();
       if (workers.some((w) => w.login === login) || login === ADMIN_CREDENTIALS.login) {
-        showToast("⚠️ Bu login band, boshqa login tanlang!");
+        showToast("⚠️ Bu login band! Boshqa login kiriting.");
         return;
       }
 
@@ -5323,19 +5415,75 @@
         phone,
         hourlyRate,
         over10HourlyRate,
-        restDays: [0]
+        restDays: []
       };
-      workers.push(newWorker);
 
+      workers.push(newWorker);
       saveWorkersList(workers);
       syncWorkerToCloud(newWorker);
+
+      const now = getCurrentNow();
+      const grpList = loadGroupChatMessages();
+      const welcomeMsg = {
+        id: `grp_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+        groupName: "SamRaf",
+        senderId: ADMIN_CREDENTIALS.id,
+        senderRole: "admin",
+        senderName: ADMIN_CREDENTIALS.fullName,
+        text: `👋 ${fullName} «SamRaf» guruhiga qo‘shildi!`,
+        date: getLocalDateISO(now),
+        timeStr: `${getLocalDateISO(now).slice(5)} ${getLocalTimeHM(now)}`,
+        timestamp: now.getTime(),
+        readBy: [ADMIN_CREDENTIALS.id]
+      };
+      grpList.push(welcomeMsg);
+      saveGroupChatMessages(grpList);
+      syncGroupChatMessageToCloud(welcomeMsg);
+      updateGroupChatUnreadBadges();
+
       document.getElementById("newWorkerName").value = "";
       document.getElementById("newWorkerPhone").value = "";
       document.getElementById("newWorkerLogin").value = "";
       document.getElementById("newWorkerPass").value = "";
+      document.getElementById("newWorkerRate").value = "";
       document.getElementById("newWorkerOver10Rate").value = "";
       renderAdminDashboard();
-      showToast(`✅ ${fullName} (${phone}) ro‘yxatga qo‘shildi!`);
+      showToast(`✅ ${fullName} (${phone}) ro‘yxatga va «SamRaf» gruppasiga qo‘shildi!`);
+      openSamRafGroupChat();
+    }
+
+    function handleUpdateWorkerRate(workerId) {
+      const inputEl = document.getElementById(`rateInput_${workerId}`);
+      const newRate = Number(inputEl ? inputEl.value : 0);
+      if (!newRate || newRate < 1000) {
+        showToast("⚠️ Stavkani to‘g‘ri kiriting!");
+        return;
+      }
+      const workers = getWorkersList();
+      const idx = workers.findIndex((w) => w.id === workerId);
+      if (idx === -1) return;
+      workers[idx].hourlyRate = newRate;
+      saveWorkersList(workers);
+      syncWorkerToCloud(workers[idx]);
+      renderAdminDashboard();
+      showToast(`✅ ${workers[idx].fullName} stavkasi ${formatMoney(newRate)}/soat ga yangilandi!`);
+    }
+
+    function handleUpdateWorkerOver10Rate(workerId) {
+      const inputEl = document.getElementById(`over10RateInput_${workerId}`);
+      const newOver10Rate = Number(inputEl ? inputEl.value : 0);
+      if (!newOver10Rate || newOver10Rate < 1000) {
+        showToast("⚠️ 10 soatdan keyingi stavkani to‘g‘ri kiriting!");
+        return;
+      }
+      const workers = getWorkersList();
+      const idx = workers.findIndex((w) => w.id === workerId);
+      if (idx === -1) return;
+      workers[idx].over10HourlyRate = newOver10Rate;
+      saveWorkersList(workers);
+      syncWorkerToCloud(workers[idx]);
+      renderAdminDashboard();
+      showToast(`⚡ ${workers[idx].fullName} 10+ soat stavkasi ${formatMoney(newOver10Rate)}/soat ga saqlandi!`);
     }
 
     function handleDeleteWorker(workerId) {
@@ -5349,64 +5497,49 @@
       const cancelBtn = document.getElementById("confirmDeleteCancelBtn");
 
       if (!modal || !yesBtn || !cancelBtn) return;
+      descEl.textContent = `«${target.fullName}» ismli ishchini ro‘yxatdan aniq o‘chirasizmi? Uning login, paroli va barcha ma’lumotlari o‘chiriladi.`;
 
-      if (descEl) {
-        descEl.innerHTML = `<b>${target.fullName}</b> (${target.login}) ning login, paroli, davomat va avans ma’lumotlari butunlay o‘chirilsinmi?`;
-      }
-
-      const closeModal = () => {
+      const closeConfirm = () => {
         modal.classList.add("hidden");
         yesBtn.onclick = null;
         cancelBtn.onclick = null;
       };
 
-      cancelBtn.onclick = closeModal;
-
+      cancelBtn.onclick = closeConfirm;
       yesBtn.onclick = () => {
-        closeModal();
-        const updated = getWorkersList().filter((w) => w.id !== workerId);
-        saveWorkersList(updated);
-        purgeWorkerLocalData(workerId);
+        closeConfirm();
+        const latestWorkers = getWorkersList().filter((w) => w.id !== workerId);
+        saveWorkersList(latestWorkers);
 
         if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteWorker) {
           window.__cloudSync.deleteWorker(workerId).catch(() => {});
         }
 
+        const recordsMap = loadRecordsMap();
+        Object.keys(recordsMap).forEach((k) => {
+          if (recordsMap[k] && recordsMap[k].workerId === workerId) {
+            delete recordsMap[k];
+            if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteRecord) {
+              window.__cloudSync.deleteRecord(k).catch(() => {});
+            }
+          }
+        });
+        saveRecordsMap(recordsMap);
+
+        const remainingAdvances = loadAdvancesList();
+        const filteredAdvances = remainingAdvances.filter((a) => a.workerId !== workerId);
+        if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.deleteAdvance) {
+          remainingAdvances
+            .filter((a) => a.workerId === workerId)
+            .forEach((a) => window.__cloudSync.deleteAdvance(a.id).catch(() => {}));
+        }
+        saveAdvancesList(filteredAdvances);
+
         renderAdminDashboard();
-        showToast(`🗑️ ${target.fullName} ning barcha ma’lumotlari o‘chirildi.`);
+        showToast(`🗑️ ${target.fullName} ro‘yxatdan butunlay o‘chirildi.`);
       };
 
       modal.classList.remove("hidden");
-    }
-
-    function purgeWorkerLocalData(workerId) {
-      try {
-        const rawWorkers = localStorage.getItem(STORAGE_WORKERS_KEY);
-        if (rawWorkers) {
-          const parsedWorkers = JSON.parse(rawWorkers);
-          if (Array.isArray(parsedWorkers)) {
-            localStorage.setItem(STORAGE_WORKERS_KEY, JSON.stringify(parsedWorkers.filter((w) => w.id !== workerId)));
-          }
-        }
-        const records = loadRecordsMap();
-        Object.keys(records).forEach((key) => {
-          if (records[key] && records[key].workerId === workerId) {
-            delete records[key];
-          }
-        });
-        saveRecordsMap(records);
-
-        const advances = loadAdvancesList().filter((a) => a.workerId !== workerId);
-        saveAdvancesList(advances);
-
-        const rawSavedUser = localStorage.getItem(STORAGE_USER_KEY);
-        if (rawSavedUser) {
-          const savedUser = JSON.parse(rawSavedUser);
-          if (savedUser && savedUser.id === workerId) {
-            localStorage.removeItem(STORAGE_USER_KEY);
-          }
-        }
-      } catch (e) {}
     }
 
     function sendAdminMonthlyReportToTelegram() {
@@ -5417,69 +5550,624 @@
       const recordsMap = loadRecordsMap();
       const advancesList = loadAdvancesList();
 
-      let lines = [`📊 <b>OYLIK HISOBOT (${formatMonthTitle(selectedMonth)})</b>\n`];
       let grandEarned = 0;
       let grandAdvance = 0;
-
-      workers.forEach((w) => {
+      const lines = workers.map((w) => {
         const wRecs = Object.values(recordsMap).filter(
           (r) => r.workerId === w.id && r.date && r.date.startsWith(selectedMonth) && r.checkInTs
         );
-        let wSec = 0;
-        let wEarned = 0;
+        let totalSec = 0;
+        let earned = 0;
         wRecs.forEach((r) => {
-          const sec = r.checkOutTs ? r.workedSeconds : (r.date === todayISO ? getEffectiveWorkedSeconds(r, now.getTime()) : r.workedSeconds);
-          wSec += sec;
-          wEarned += calculateDailyEarningsByTier(sec, w);
+          const dSec = r.checkOutTs ? r.workedSeconds : (r.date === todayISO ? getEffectiveWorkedSeconds(r, now.getTime()) : r.workedSeconds);
+          totalSec += dSec;
+          earned += calculateDailyEarningsByTier(dSec, w);
         });
-        const wAdv = advancesList
+        const adv = advancesList
           .filter((a) => a.workerId === w.id && a.monthKey === selectedMonth && a.status !== "pending" && a.status !== "rejected")
           .reduce((sum, a) => sum + Number(a.amount || 0), 0);
-        const wNet = wEarned - wAdv;
-
-        grandEarned += wEarned;
-        grandAdvance += wAdv;
-
-        lines.push(
-          `👷 <b>${w.fullName}</b>\n` +
-          `   • Kun: ${wRecs.length} kun (${(wSec / 3600).toFixed(1)} soat)\n` +
-          `   • Jami: ${formatMoney(wEarned)} | Avans: -${formatMoney(wAdv)}\n` +
-          `   • <b>Qoldiq: ${formatMoney(wNet)}</b>`
-        );
+        const net = earned - adv;
+        grandEarned += earned;
+        grandAdvance += adv;
+        return `👤 <b>${w.fullName}</b>: ${wRecs.length} kun (${(totalSec / 3600).toFixed(1)} s) | Hisob: ${formatMoney(earned)} | Avans: -${formatMoney(adv)} | <b>Qoldiq: ${formatMoney(net)}</b>`;
       });
 
-      lines.push(
-        `\n💰 <b>Umumiy maosh:</b> ${formatMoney(grandEarned)}\n` +
+      const reportText =
+        `📊 <b>OYLIK UMUMIY HISOBOT — ${formatMonthTitle(selectedMonth)}</b>\n\n` +
+        lines.join("\n") +
+        `\n\n💰 <b>Jami maosh:</b> ${formatMoney(grandEarned)}\n` +
         `💸 <b>Jami avanslar:</b> -${formatMoney(grandAdvance)}\n` +
-        `💵 <b>Jami beriladigan qoldiq:</b> ${formatMoney(grandEarned - grandAdvance)}`
-      );
+        `💵 <b>Beriladigan sof qoldiq:</b> ${formatMoney(grandEarned - grandAdvance)}`;
 
-      sendTelegramNotification(lines.join("\n"));
-      showToast("📤 Oylik hisobot Telegram kanalga yuborildi!");
+      sendTelegramNotification(reportText);
+      showToast("📤 Oylik umumiy hisobot Telegram kanalga yuborildi!");
+    }
+
+    function renderAdminDashboard() {
+      const now = getCurrentNow();
+      const todayISO = getLocalDateISO(now);
+      const selectedMonth = document.getElementById("adminMonthSelect")?.value || getMonthKey(todayISO);
+      const workers = getWorkersList();
+      const recordsMap = loadRecordsMap();
+      const advancesList = loadAdvancesList();
+      const expensesList = loadExpensesList();
+      const payoutsMap = loadPayoutsMap();
+
+      const liveSubEl = document.getElementById("adminLiveDateSubtitle");
+      if (liveSubEl) {
+        liveSubEl.textContent = `${formatFullUzDate(now)} • ${getLocalTimeHM(now)}`;
+      }
+      const sumTitleEl = document.getElementById("adminMonthSummaryTitle");
+      if (sumTitleEl) {
+        sumTitleEl.textContent = `📅 ${formatMonthTitle(selectedMonth)} — Umumiy jamlanma`;
+      }
+
+      let activeWorkersNow = 0;
+      let grandEarned = 0;
+      let grandAdvance = 0;
+      const attentionAlerts = [];
+      const workerLeaderboardStats = [];
+
+      const persistentAbsentAlerts = evaluateDailyAbsentAndPersistentAlerts(now, workers, recordsMap);
+      persistentAbsentAlerts.forEach((al) => {
+        if (al && al.text) attentionAlerts.push(al.text);
+      });
+
+      const workerCardsHtml = workers.map((w) => {
+        const todayRec = recordsMap[getRecordKey(w.id, todayISO)];
+        let statusChip = `<span class="status-chip chip-idle">⏳ Hali kelmagan</span>`;
+        let todayTimeInfo = "Bugun ishga kelmagan";
+
+        if (todayRec && todayRec.checkInTs && !todayRec.checkOutTs) {
+          activeWorkersNow += 1;
+          const liveSec = getEffectiveWorkedSeconds(todayRec, now.getTime());
+          statusChip = todayRec.isPausedOutside
+            ? `<span class="status-chip" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);">⏸️ Pauzada (tashqarida)</span>`
+            : `<span class="status-chip chip-working">🟢 Hozir ishda (${todayRec.checkInStr})</span>`;
+          todayTimeInfo = `Bugun: ${formatDurationHMS(liveSec)} (${formatMoney(calculateDailyEarningsByTier(liveSec, w))})`;
+
+          if (now.getHours() >= 19 && now.getMinutes() >= 30) {
+            attentionAlerts.push(`🔔 <b>${w.fullName}</b> hali «Ishdan ketdim» tugmasini bosmagan (${todayRec.checkInStr} dan beri).`);
+          }
+        } else if (todayRec && todayRec.checkOutTs) {
+          statusChip = `<span class="status-chip chip-done">🏁 Tugatdi (${todayRec.checkInStr}–${todayRec.checkOutStr})</span>`;
+          todayTimeInfo = `Bugun: ${(todayRec.workedSeconds / 3600).toFixed(2)} soat (${formatMoney(calculateDailyEarningsByTier(todayRec.workedSeconds, w))})`;
+        } else if ((todayRec && todayRec.planStatus === "resting") || isScheduledRestDayForWorker(w, now)) {
+          statusChip = `<span class="status-chip chip-rest">🌙 Dam olish kuni</span>`;
+          todayTimeInfo = "Bugun dam olish kuni";
+        }
+
+        const wMonthRecs = Object.values(recordsMap).filter(
+          (r) => r.workerId === w.id && r.date && r.date.startsWith(selectedMonth) && r.checkInTs
+        );
+        let wMonthSec = 0;
+        let wMonthLateMins = 0;
+        let wMonthEarned = 0;
+        wMonthRecs.forEach((r) => {
+          const dSec = r.checkOutTs ? r.workedSeconds : (r.date === todayISO ? getEffectiveWorkedSeconds(r, now.getTime()) : r.workedSeconds);
+          wMonthSec += dSec;
+          wMonthLateMins += Number(r.lateMinutes || 0);
+          wMonthEarned += calculateDailyEarningsByTier(dSec, w);
+        });
+
+        workerLeaderboardStats.push({
+          fullName: w.fullName,
+          hours: wMonthSec / 3600,
+          lateMins: wMonthLateMins,
+          days: wMonthRecs.length
+        });
+
+        const wMonthAdv = advancesList
+          .filter((a) => a.workerId === w.id && a.monthKey === selectedMonth && a.status !== "pending" && a.status !== "rejected")
+          .reduce((sum, a) => sum + Number(a.amount || 0), 0);
+
+        const wNet = wMonthEarned - wMonthAdv;
+        grandEarned += wMonthEarned;
+        grandAdvance += wMonthAdv;
+
+        const payoutRecord = payoutsMap[getPayoutKey(w.id, selectedMonth)];
+        const isPaid = Boolean(payoutRecord);
+        const unreadFromWorker = getUnreadChatCountForWorker(w.id, "admin");
+        const chatBtnBadge = unreadFromWorker > 0 ? `<span class="unread-badge">${unreadFromWorker}</span>` : "";
+
+        return `
+          <div class="admin-worker-card" style="${isPaid ? "border-color: rgba(16, 185, 129, 0.45);" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="min-width:0;">
+                <b style="font-size:14.5px; color:#ffffff; cursor:pointer; text-decoration:underline; text-decoration-color:rgba(56,189,248,0.55);" onclick="openWorkerDetailModal('${w.id}', '${selectedMonth}')">${w.fullName} ↗</b>
+                <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${todayTimeInfo}</div>
+              </div>
+              ${statusChip}
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-top:10px; padding-top:9px; border-top:1px solid rgba(148,163,184,0.14); font-size:11.5px;">
+              <div><span style="color:#94a3b8;">Oy soati:</span><br/><b>${wMonthRecs.length} kun (${(wMonthSec / 3600).toFixed(1)} s)</b></div>
+              <div><span style="color:#94a3b8;">Avans:</span><br/><b style="color:#fcd34d;">-${formatMoney(wMonthAdv)}</b></div>
+              <div style="text-align:right;"><span style="color:#94a3b8;">Qoldiq:</span><br/><b style="color:#34d399;">${formatMoney(wNet)}</b></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:9px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.14);">
+              <button type="button" onclick="openWorkerDetailModal('${w.id}', '${selectedMonth}')" style="background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.35); color:#7dd3fc; border-radius:9px; padding:5px 9px; font-size:11px; font-weight:700; cursor:pointer;">
+                📋 Kunlar & Chek
+              </button>
+              <button type="button" onclick="openDirectChatWithWorker('${w.id}')" style="background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.42); color:#6ee7b7; border-radius:9px; padding:5px 10px; font-size:11px; font-weight:800; cursor:pointer;">
+                💬 Chat${chatBtnBadge}
+              </button>
+              ${
+                isPaid
+                  ? `<span style="color:#6ee7b7; font-size:11px; font-weight:800;">✅ Berildi</span>`
+                  : `<button type="button" onclick="handleMarkMonthPaid('${w.id}', '${selectedMonth}')" style="background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.42); color:#6ee7b7; border-radius:9px; padding:5px 9px; font-size:11px; font-weight:700; cursor:pointer;">✅ Oylik berildi</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const monthExpenses = expensesList.filter((e) => e.monthKey === selectedMonth);
+      const totalMonthExpenses = monthExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const grandTotalOutflow = grandEarned + totalMonthExpenses;
+
+      document.getElementById("adminActiveCountVal").textContent = `${activeWorkersNow} / ${workers.length}`;
+      document.getElementById("adminTotalEarnedVal").textContent = formatMoney(grandEarned);
+      document.getElementById("adminTotalNetVal").textContent = formatMoney(grandEarned - grandAdvance);
+
+      const expValEl = document.getElementById("adminMonthExpensesVal");
+      const grandOutEl = document.getElementById("adminGrandOutflowVal");
+      if (expValEl) expValEl.textContent = formatMoney(totalMonthExpenses);
+      if (grandOutEl) grandOutEl.textContent = formatMoney(grandTotalOutflow);
+
+      const activeWp = getSavedWorkplace();
+      const activeBudget = activeWp ? Number(activeWp.budget || 0) : 0;
+      const netProfit = activeBudget - grandTotalOutflow;
+      const budgetEl = document.getElementById("adminActiveBudgetVal");
+      const profitEl = document.getElementById("adminNetProfitVal");
+      if (budgetEl) budgetEl.textContent = activeBudget > 0 ? formatMoney(activeBudget) : "Belgilanmagan";
+      if (profitEl) {
+        profitEl.textContent = activeBudget > 0 ? formatMoney(netProfit) : "—";
+        profitEl.style.color = netProfit >= 0 ? "#6ee7b7" : "#fca5a5";
+      }
+
+      const clientPayments = loadClientPaymentsList();
+      const activeObjId = activeWp ? activeWp.id : "general";
+      const objClientPayments = clientPayments.filter(
+        (p) => !activeWp || p.objectId === activeObjId || p.objectId === "general"
+      );
+      const totalClientPaid = objClientPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const clientRemaining = Math.max(0, activeBudget - totalClientPaid);
+
+      const clientTargetLbl = document.getElementById("adminClientPaymentTargetLabel");
+      const clientPaidEl = document.getElementById("adminClientPaidVal");
+      const clientRemEl = document.getElementById("adminClientRemainingVal");
+      const clientListEl = document.getElementById("adminClientPaymentsList");
+
+      if (clientTargetLbl) clientTargetLbl.textContent = activeWp ? `🏢 ${activeWp.title}` : "Umumiy zakaz";
+      if (clientPaidEl) clientPaidEl.textContent = formatMoney(totalClientPaid);
+      if (clientRemEl) clientRemEl.textContent = activeBudget > 0 ? formatMoney(clientRemaining) : "—";
+      if (clientListEl) {
+        clientListEl.innerHTML = objClientPayments.slice(0, 5).map((p) => `
+          <div class="advance-item" style="margin-top:6px;">
+            <div>
+              <b style="color:#6ee7b7;">+${formatMoney(p.amount)}</b>
+              <span style="font-size:11.5px; color:#94a3b8;"> (${p.date} • ${p.note})</span>
+            </div>
+            <button type="button" onclick="handleDeleteClientPayment('${p.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:12px;">✕</button>
+          </div>
+        `).join("");
+      }
+
+      const alertsBox = document.getElementById("adminAttentionAlertsBox");
+      const alertsListEl = document.getElementById("adminAttentionAlertsList");
+      if (alertsBox && alertsListEl) {
+        if (attentionAlerts.length > 0) {
+          alertsBox.classList.remove("hidden");
+          alertsListEl.innerHTML = attentionAlerts.map((line) => `<div>• ${line}</div>`).join("");
+        } else {
+          alertsBox.classList.add("hidden");
+        }
+      }
+
+      const lbCard = document.getElementById("adminLeaderboardCard");
+      const lbContent = document.getElementById("adminLeaderboardContent");
+      if (lbCard && lbContent) {
+        const activeStats = workerLeaderboardStats.filter((s) => s.days > 0);
+        if (activeStats.length > 0) {
+          lbCard.classList.remove("hidden");
+          const topHardworking = [...activeStats].sort((a, b) => b.hours - a.hours)[0];
+          const mostPunctual = [...activeStats].sort((a, b) => a.lateMins - b.lateMins || b.hours - a.hours)[0];
+          lbContent.innerHTML =
+            `<div>🥇 <b>Eng ko‘p ishlagan:</b> ${topHardworking.fullName} (${topHardworking.hours.toFixed(1)} soat)</div>` +
+            `<div>⏱️ <b>Eng intizomli (kam kechikkan):</b> ${mostPunctual.fullName} (${mostPunctual.lateMins} daq kechikish)</div>`;
+        } else {
+          lbCard.classList.add("hidden");
+        }
+      }
+
+      document.getElementById("adminWorkersListContainer").innerHTML = workerCardsHtml;
+
+      const manualWorkerSelect = document.getElementById("manualAttWorkerSelect");
+      if (manualWorkerSelect) {
+        const prevManualW = manualWorkerSelect.value;
+        manualWorkerSelect.innerHTML = workers
+          .map((w) => `<option value="${w.id}">${w.fullName}</option>`)
+          .join("");
+        if (prevManualW && workers.some((w) => w.id === prevManualW)) {
+          manualWorkerSelect.value = prevManualW;
+        }
+      }
+
+      const pendingAdvances = advancesList.filter((a) => a.status === "pending");
+      const pendingBox = document.getElementById("adminPendingAdvancesBox");
+      const pendingListEl = document.getElementById("adminPendingAdvancesList");
+      if (pendingAdvances.length > 0) {
+        pendingBox.classList.remove("hidden");
+        pendingListEl.innerHTML = pendingAdvances
+          .map((a) => `
+            <div class="advance-item" style="flex-direction: column; align-items: stretch; gap: 7px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div><b>${a.workerName}</b> • <b style="color:#fde68a;">${formatMoney(a.amount)}</b></div>
+                <span style="font-size:11px; color:#94a3b8;">${a.date}</span>
+              </div>
+              <div style="font-size:11.5px; color:#cbd5e1;">📝 ${a.note}</div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 7px;">
+                <button type="button" onclick="handleApproveAdvance('${a.id}')" style="background:#10b981; color:#fff; border:none; border-radius:9px; padding:7px; font-size:12px; font-weight:700; cursor:pointer;">✅ Tasdiqlash</button>
+                <button type="button" onclick="handleRejectAdvance('${a.id}')" style="background:rgba(239,68,68,0.22); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); border-radius:9px; padding:7px; font-size:12px; font-weight:700; cursor:pointer;">❌ Rad etish</button>
+              </div>
+            </div>
+          `)
+          .join("");
+      } else {
+        pendingBox.classList.add("hidden");
+      }
+
+      const workerSelect = document.getElementById("adminAdvanceWorkerSelect");
+      if (workerSelect) {
+        const prevWorker = workerSelect.value;
+        workerSelect.innerHTML = workers
+          .map((w) => `<option value="${w.id}">${w.fullName}</option>`)
+          .join("");
+        if (prevWorker && workers.some((w) => w.id === prevWorker)) {
+          workerSelect.value = prevWorker;
+        }
+      }
+
+      const monthAdvances = advancesList.filter(
+        (a) => a.monthKey === selectedMonth && a.status !== "pending" && a.status !== "rejected"
+      );
+      document.getElementById("adminApprovedAdvancesList").innerHTML = monthAdvances.length
+        ? monthAdvances
+            .map((a) => `
+              <div class="advance-item">
+                <div>
+                  <b>${a.workerName}</b> — <span style="color:#fcd34d; font-weight:700;">${formatMoney(a.amount)}</span>
+                  <div style="font-size:11px; color:#94a3b8;">${a.date} • ${a.note}</div>
+                </div>
+                <button type="button" onclick="handleDeleteAdvance('${a.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;" title="O‘chirish">🗑️</button>
+              </div>
+            `)
+            .join("")
+        : `<div style="text-align:center; color:#94a3b8; font-size:12.5px; padding:14px;">Bu oyda tasdiqlangan avanslar yo‘q.</div>`;
+
+      const expTabTotalEl = document.getElementById("adminExpensesTabTotalVal");
+      if (expTabTotalEl) expTabTotalEl.textContent = formatMoney(totalMonthExpenses);
+
+      const adminExpListEl = document.getElementById("adminExpensesListContainer");
+      if (adminExpListEl) {
+        adminExpListEl.innerHTML = monthExpenses.length
+          ? monthExpenses.map((e) => `
+              <div class="advance-item">
+                <div>
+                  <b>${e.title}</b> <span style="font-size:11px; color:#7dd3fc;">[${e.category}]</span>
+                  <div style="font-size:11px; color:#94a3b8;">👤 ${e.workerName} • 📅 ${e.date} ${e.time || ""}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <b style="color:#38bdf8;">${formatMoney(e.amount)}</b>
+                  <button type="button" onclick="handleDeleteExpense('${e.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
+                </div>
+              </div>
+            `).join("")
+          : `<div style="text-align:center; color:#94a3b8; font-size:12.5px; padding:14px;">Bu oyda obyekt xarajatlari kiritilmagan.</div>`;
+      }
+
+      const workObjects = loadWorkObjectsList();
+      const toolWorkerSel = document.getElementById("newToolWorkerSelect");
+      const toolObjSel = document.getElementById("newToolObjectSelect");
+      if (toolWorkerSel) {
+        const prevTW = toolWorkerSel.value;
+        toolWorkerSel.innerHTML =
+          `<option value="">📦 Skladda (Boshqaruvchi)</option>` +
+          workers.map((w) => `<option value="${w.id}">👷 ${w.fullName}</option>`).join("");
+        if (prevTW) toolWorkerSel.value = prevTW;
+      }
+      if (toolObjSel) {
+        const prevTO = toolObjSel.value;
+        toolObjSel.innerHTML =
+          `<option value="">🏠 Asosiy sklad</option>` +
+          workObjects.map((o) => `<option value="${o.id}">🏢 ${o.title}</option>`).join("");
+        if (prevTO) toolObjSel.value = prevTO;
+      }
+
+      const toolsListEl = document.getElementById("adminToolsListContainer");
+      if (toolsListEl) {
+        const tools = loadToolsInventoryList();
+        toolsListEl.innerHTML = tools.length
+          ? tools.map((t) => {
+              const wOpts =
+                `<option value="" ${!t.holderWorkerId ? "selected" : ""}>📦 Skladda</option>` +
+                workers.map((w) => `<option value="${w.id}" ${t.holderWorkerId === w.id ? "selected" : ""}>👷 ${w.fullName}</option>`).join("");
+              const oOpts =
+                `<option value="" ${!t.objectId ? "selected" : ""}>🏠 Asosiy sklad</option>` +
+                workObjects.map((o) => `<option value="${o.id}" ${t.objectId === o.id ? "selected" : ""}>🏢 ${o.title}</option>`).join("");
+
+              return `
+                <div class="admin-worker-card" style="padding:11px 12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:7px;">
+                    <div>
+                      <b style="font-size:14px; color:#fde68a;">🔧 ${t.name}</b>
+                      <div style="font-size:11px; color:#94a3b8;">🕒 Yangilangan: ${t.updatedAt || ""}</div>
+                    </div>
+                    <button type="button" onclick="handleDeleteToolItem('${t.id}')" style="background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; border-radius:8px; padding:4px 8px; font-size:11px; cursor:pointer;">🗑️</button>
+                  </div>
+                  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                    <select class="mini-input" style="font-size:11.5px; padding:6px 8px;" onchange="handleReassignToolHolder('${t.id}', this.value)">${wOpts}</select>
+                    <select class="mini-input" style="font-size:11.5px; padding:6px 8px;" onchange="handleReassignToolObject('${t.id}', this.value)">${oOpts}</select>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<div style="text-align:center; color:#94a3b8; font-size:12.5px; padding:14px;">Hali asbob-uskunalar ro‘yxati bo‘sh.</div>`;
+      }
+
+      const manageWorkersEl = document.getElementById("adminManageWorkersList");
+      if (manageWorkersEl) {
+        manageWorkersEl.innerHTML = workers
+          .map((w) => {
+            const restDays = Array.isArray(w.restDays) ? w.restDays : [];
+            const weekdayPills = SHORT_WEEKDAYS.map((wd) => {
+              const isRest = restDays.includes(wd.day);
+              return `<button type="button" class="weekday-pill-btn ${isRest ? "active-rest" : ""}" onclick="toggleWorkerWeeklyRestDay('${w.id}', ${wd.day})">${wd.label}</button>`;
+            }).join("");
+
+            const objectOptions =
+              `<option value="" ${!w.assignedObjectId ? "selected" : ""}>🌐 Barcha zakazlar (ixtiyoriy)</option>` +
+              workObjects.map((o) => `<option value="${o.id}" ${w.assignedObjectId === o.id ? "selected" : ""}>🏢 ${o.title}</option>`).join("");
+
+            const over10Val = getWorkerOver10Rate(w);
+            const unreadCount = getUnreadChatCountForWorker(w.id, "admin");
+            const unreadPill = unreadCount > 0 ? `<span class="unread-badge">${unreadCount}</span>` : "";
+
+            return `
+              <div class="admin-worker-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <div>
+                    <b style="font-size:14px;">${w.fullName}</b>
+                    <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">
+                      📞 ${w.phone || "—"} • Login: <b style="color:#e2e8f0;">${w.login}</b> • Parol: <b style="color:#e2e8f0;">${w.password}</b>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+                    <button type="button" onclick="openDirectChatWithWorker('${w.id}')" style="background:rgba(16,185,129,0.24); border:1px solid rgba(16,185,129,0.48); color:#6ee7b7; border-radius:9px; padding:5px 9px; font-size:11px; font-weight:800; cursor:pointer;">💬 Chat${unreadPill}</button>
+                    <button type="button" onclick="shareAppToWorker('${w.id}')" style="background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.38); color:#7dd3fc; border-radius:9px; padding:5px 8px; font-size:11px; font-weight:700; cursor:pointer;">📲 Yuborish</button>
+                    <button type="button" onclick="handleDeleteWorker('${w.id}')" style="background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; border-radius:9px; padding:5px 8px; font-size:11px; font-weight:700; cursor:pointer;">🗑️</button>
+                  </div>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:8px;">
+                  <div style="display:flex; gap:4px; align-items:center;">
+                    <input id="rateInput_${w.id}" class="mini-input" type="number" min="1000" step="1000" value="${w.hourlyRate}" title="Asosiy stavka (10 soatgacha)" style="padding:6px 8px; font-size:12px;" />
+                    <button type="button" onclick="handleUpdateWorkerRate('${w.id}')" class="mini-btn" style="padding:6px 8px; font-size:11px;">Asosiy</button>
+                  </div>
+                  <div style="display:flex; gap:4px; align-items:center;">
+                    <input id="over10RateInput_${w.id}" class="mini-input" type="number" min="1000" step="1000" value="${over10Val}" title="10 soatdan keyingi stavka" style="padding:6px 8px; font-size:12px; border-color:rgba(245,158,11,0.4);" />
+                    <button type="button" onclick="handleUpdateWorkerOver10Rate('${w.id}')" class="mini-btn" style="padding:6px 8px; font-size:11px; background:linear-gradient(135deg,#0284c7,#0369a1);">10+ s</button>
+                  </div>
+                </div>
+                <div style="margin-top:8px;">
+                  <select class="mini-input" style="font-size:11.5px; padding:6px 9px;" onchange="assignWorkerToWorkObject('${w.id}', this.value)">
+                    ${objectOptions}
+                  </select>
+                </div>
+                <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px;">
+                  <span style="font-size:11px; color:#94a3b8;">🌙 Dam olish kunlari:</span>
+                  <div style="display:flex; gap:4px;">${weekdayPills}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      renderAdminLiveMap(workers, recordsMap, todayISO);
     }
 
     (function initApp() {
       importWorkerFromInviteUrl();
+      flushOfflineSyncQueue();
+
       const savedUserRaw = localStorage.getItem(STORAGE_USER_KEY);
       if (savedUserRaw) {
         try {
           const parsed = JSON.parse(savedUserRaw);
-          if (parsed && parsed.role === "admin" && parsed.login === ADMIN_CREDENTIALS.login) {
-            currentUser = { ...ADMIN_CREDENTIALS };
-            enterAdminApp();
-            return;
-          }
-          const validWorker = getWorkersList().find((w) => w.id === parsed.id);
-          if (validWorker) {
-            currentUser = { ...validWorker, role: "worker" };
-            enterApp();
-            return;
+          if (parsed && parsed.login) {
+            if (parsed.role === "admin" && parsed.login === ADMIN_CREDENTIALS.login) {
+              currentUser = { ...ADMIN_CREDENTIALS };
+              enterAdminApp();
+              return;
+            }
+            const validWorker = getWorkersList().find((w) => w.id === parsed.id || w.login === parsed.login);
+            if (validWorker) {
+              currentUser = { ...validWorker, role: "worker" };
+              enterApp();
+              return;
+            }
           }
         } catch (e) {
           localStorage.removeItem(STORAGE_USER_KEY);
         }
       }
     })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      remove,
+      onValue,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+    const FIREBASE_CONFIG = {
+      databaseURL: "https://samraf-davomat-default-rtdb.firebaseio.com"
+    };
+
+    const statusLabel = document.getElementById("loginCloudStatusLabel");
+
+    try {
+      const fbApp = initializeApp(FIREBASE_CONFIG);
+      const db = getDatabase(fbApp);
+
+      window.__cloudSync = {
+        enabled: true,
+        error: null,
+        saveWorker: (w) => set(ref(db, `samraf/workers/${w.id}`), w),
+        deleteWorker: (id) => remove(ref(db, `samraf/workers/${id}`)),
+        saveRecord: (key, rec) => set(ref(db, `samraf/records/${key}`), rec),
+        deleteRecord: (key) => remove(ref(db, `samraf/records/${key}`)),
+        saveAdvance: (adv) => set(ref(db, `samraf/advances/${adv.id}`), adv),
+        deleteAdvance: (id) => remove(ref(db, `samraf/advances/${id}`)),
+        saveExpense: (exp) => set(ref(db, `samraf/expenses/${exp.id}`), exp),
+        deleteExpense: (id) => remove(ref(db, `samraf/expenses/${id}`)),
+        savePayout: (key, payObj) => set(ref(db, `samraf/payouts/${key}`), payObj),
+        deletePayout: (key) => remove(ref(db, `samraf/payouts/${key}`)),
+        saveObject: (obj) => set(ref(db, `samraf/objects/${obj.id}`), obj),
+        deleteObject: (id) => remove(ref(db, `samraf/objects/${id}`)),
+        saveChatMessage: (msg) => set(ref(db, `samraf/chats/${msg.id}`), msg),
+        saveGroupChatMessage: (msg) => set(ref(db, `samraf/group_chats/${msg.id}`), msg),
+        saveAnnouncement: (annObj) => set(ref(db, "samraf/announcement"), annObj),
+        saveWorkplace: (wp) => set(ref(db, "samraf/workplace"), { ...wp, deleted: false }),
+        deleteWorkplace: () => set(ref(db, "samraf/workplace"), { deleted: true })
+      };
+
+      const setCloudConnectedUI = () => {
+        if (statusLabel) {
+          statusLabel.textContent = "🟢 Bulutli baza ulangan (real vaqt)";
+          statusLabel.style.color = "#6ee7b7";
+        }
+      };
+
+      onValue(ref(db, ".info/connected"), (snap) => {
+        if (snap.val() === true) {
+          setCloudConnectedUI();
+          if (typeof window.__onCloudReadyPushLocal === "function") {
+            window.__onCloudReadyPushLocal();
+          }
+        }
+      });
+
+      const handleWorkersSnap = (snap) => {
+        setCloudConnectedUI();
+        const val = snap.val();
+        const arr = val && typeof val === "object" ? Object.values(val) : [];
+        if (typeof window.__onCloudWorkersUpdate === "function") {
+          window.__onCloudWorkersUpdate(arr);
+        }
+      };
+
+      get(ref(db, "samraf/workers"))
+        .then(handleWorkersSnap)
+        .catch((err) => {
+          window.__cloudSync.error = err && err.code ? err.code : "PERMISSION_DENIED";
+          if (statusLabel) {
+            statusLabel.textContent = `🔴 Baza xatosi: ${window.__cloudSync.error}`;
+            statusLabel.style.color = "#fca5a5";
+          }
+        });
+
+      onValue(ref(db, "samraf/workers"), handleWorkersSnap);
+
+      onValue(ref(db, "samraf/workplace"), (snap) => {
+        const val = snap.val();
+        if (val && val.deleted === true) {
+          localStorage.removeItem("samraf_workplace_coords_v1");
+        } else if (val && typeof val.lat === "number" && typeof val.lng === "number") {
+          localStorage.setItem("samraf_workplace_coords_v1", JSON.stringify(val));
+        }
+        if (typeof window.__onCloudWorkplaceUpdate === "function") {
+          window.__onCloudWorkplaceUpdate();
+        }
+      });
+
+      onValue(ref(db, "samraf/records"), (snap) => {
+        const val = snap.val();
+        const map = val && typeof val === "object" ? val : {};
+        if (typeof window.__onCloudRecordsUpdate === "function") {
+          window.__onCloudRecordsUpdate(map);
+        }
+      });
+
+      onValue(ref(db, "samraf/advances"), (snap) => {
+        const val = snap.val();
+        const arr = val && typeof val === "object" ? Object.values(val) : [];
+        if (typeof window.__onCloudAdvancesUpdate === "function") {
+          window.__onCloudAdvancesUpdate(arr);
+        }
+      });
+
+      onValue(ref(db, "samraf/expenses"), (snap) => {
+        const val = snap.val();
+        const arr = val && typeof val === "object" ? Object.values(val) : [];
+        if (typeof window.__onCloudExpensesUpdate === "function") {
+          window.__onCloudExpensesUpdate(arr);
+        }
+      });
+
+      onValue(ref(db, "samraf/payouts"), (snap) => {
+        const val = snap.val();
+        const map = val && typeof val === "object" ? val : {};
+        if (typeof window.__onCloudPayoutsUpdate === "function") {
+          window.__onCloudPayoutsUpdate(map);
+        }
+      });
+
+      onValue(ref(db, "samraf/objects"), (snap) => {
+        const val = snap.val();
+        const arr = val && typeof val === "object" ? Object.values(val) : [];
+        if (typeof window.__onCloudObjectsUpdate === "function") {
+          window.__onCloudObjectsUpdate(arr);
+        }
+      });
+
+      onValue(ref(db, "samraf/chats"), (snap) => {
+        const val = snap.val();
+        const arr = val && typeof val === "object" ? Object.values(val) : [];
+        if (typeof window.__onCloudChatsUpdate === "function") {
+          window.__onCloudChatsUpdate(arr);
+        }
+      });
+
+      onValue(ref(db, "samraf/group_chats"), (snap) => {
+        const val = snap.val();
+        const arr = val && typeof val === "object" ? Object.values(val) : [];
+        if (typeof window.__onCloudGroupChatsUpdate === "function") {
+          window.__onCloudGroupChatsUpdate(arr);
+        }
+      });
+
+      onValue(ref(db, "samraf/announcement"), (snap) => {
+        const val = snap.val();
+        if (val && typeof val === "object") {
+          localStorage.setItem("samraf_boss_announcement_v1", JSON.stringify(val));
+        } else {
+          localStorage.removeItem("samraf_boss_announcement_v1");
+        }
+        if (typeof window.__onCloudAnnouncementUpdate === "function") {
+          window.__onCloudAnnouncementUpdate();
+        }
+      });
+    } catch (e) {
+      if (statusLabel) {
+        statusLabel.textContent = "🟠 Oflayn rejim (faqat shu telefon xotirasi)";
+      }
+    }
   </script>
 </body>
 </html>
