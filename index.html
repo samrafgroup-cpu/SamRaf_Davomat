@@ -34,7 +34,11 @@
 
         ctx.fillStyle = "#34d399";
         ctx.beginPath();
-        ctx.roundRect(116, 174, 84, 13, 6.5);
+        if (ctx.roundRect) {
+          ctx.roundRect(116, 174, 84, 13, 6.5);
+        } else {
+          ctx.rect(116, 174, 84, 13);
+        }
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
@@ -1947,6 +1951,18 @@
       }
     }
 
+    function syncToolsToCloud(list) {
+      if (Array.isArray(list) && window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveTools) {
+        window.__cloudSync.saveTools(list).catch(() => {});
+      }
+    }
+
+    function syncClientPaymentsToCloud(list) {
+      if (Array.isArray(list) && window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveClientPayments) {
+        window.__cloudSync.saveClientPayments(list).catch(() => {});
+      }
+    }
+
     function formatSmsTicksHTML(isDelivered, isRead, readCountLabel = "") {
       if (isRead) {
         return `<span title="O‘qildi${readCountLabel}" style="color:#38bdf8; font-weight:900; letter-spacing:-1px; margin-left:4px;">✓✓${readCountLabel}</span>`;
@@ -1980,6 +1996,8 @@
     let cloudExpensesCache = null;
     let cloudPayoutsCache = null;
     let cloudObjectsCache = null;
+    let cloudToolsCache = null;
+    let cloudClientPaymentsCache = null;
     let cloudChatsCache = null;
     let cloudGroupChatsCache = null;
     let activeDirectChatWorkerId = null;
@@ -2448,6 +2466,9 @@
     }
 
     function loadToolsInventoryList() {
+      if (Array.isArray(cloudToolsCache)) {
+        return cloudToolsCache;
+      }
       try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_TOOLS_KEY) || "[]");
         return Array.isArray(parsed) ? parsed : [];
@@ -2458,9 +2479,16 @@
 
     function saveToolsInventoryList(list) {
       localStorage.setItem(STORAGE_TOOLS_KEY, JSON.stringify(list));
+      if (Array.isArray(cloudToolsCache)) {
+        cloudToolsCache = list;
+      }
+      syncToolsToCloud(list);
     }
 
     function loadClientPaymentsList() {
+      if (Array.isArray(cloudClientPaymentsCache)) {
+        return cloudClientPaymentsCache;
+      }
       try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_CLIENT_PAYMENTS_KEY) || "[]");
         return Array.isArray(parsed) ? parsed : [];
@@ -2471,6 +2499,10 @@
 
     function saveClientPaymentsList(list) {
       localStorage.setItem(STORAGE_CLIENT_PAYMENTS_KEY, JSON.stringify(list));
+      if (Array.isArray(cloudClientPaymentsCache)) {
+        cloudClientPaymentsCache = list;
+      }
+      syncClientPaymentsToCloud(list);
     }
 
     function loadOfflineQueue() {
@@ -2906,14 +2938,12 @@
         storedAlerts = [];
       }
 
-      // Faqat muddati o'tmagan va hozirgi ro'yxatda mavjud ishchilarning bildirishnomalarini qoldirish
       storedAlerts = storedAlerts.filter(
         (a) =>
           a &&
           Number(a.expiresAtTs) > nowMs &&
           a.workerId &&
-          activeWorkerIds.has(a.workerId) &&
-          !/sardor/i.test(String(a.text || ""))
+          activeWorkerIds.has(a.workerId)
       );
       let recordsChanged = false;
 
@@ -4015,7 +4045,9 @@
         advances: loadAdvancesList(),
         expenses: loadExpensesList(),
         payouts: loadPayoutsMap(),
-        objects: loadWorkObjectsList()
+        objects: loadWorkObjectsList(),
+        tools: loadToolsInventoryList(),
+        clientPayments: loadClientPaymentsList()
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -4065,6 +4097,12 @@
             saveWorkObjectsList(data.objects);
             data.objects.forEach((o) => syncObjectToCloud(o));
           }
+          if (Array.isArray(data.tools)) {
+            saveToolsInventoryList(data.tools);
+          }
+          if (Array.isArray(data.clientPayments)) {
+            saveClientPaymentsList(data.clientPayments);
+          }
           renderAdminDashboard();
           showToast("✅ Zaxira nusxa muvaffaqiyatli tiklandi!");
         } catch (err) {
@@ -4099,6 +4137,10 @@
       const pays = loadPayoutsMap();
       Object.keys(pays).forEach((pk) => syncPayoutToCloud(pk, pays[pk]));
       loadWorkObjectsList().forEach((o) => syncObjectToCloud(o));
+      const localTools = loadToolsInventoryList();
+      if (localTools.length > 0) syncToolsToCloud(localTools);
+      const localClientPays = loadClientPaymentsList();
+      if (localClientPays.length > 0) syncClientPaymentsToCloud(localClientPays);
     };
 
     window.__onCloudWorkplaceUpdate = () => {
@@ -4108,6 +4150,18 @@
     window.__onCloudObjectsUpdate = (list) => {
       cloudObjectsCache = Array.isArray(list) ? list : [];
       localStorage.setItem(STORAGE_OBJECTS_KEY, JSON.stringify(cloudObjectsCache));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+    };
+
+    window.__onCloudToolsUpdate = (list) => {
+      cloudToolsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_TOOLS_KEY, JSON.stringify(cloudToolsCache));
+      if (currentUser && currentUser.role === "admin") renderAdminDashboard();
+    };
+
+    window.__onCloudClientPaymentsUpdate = (list) => {
+      cloudClientPaymentsCache = Array.isArray(list) ? list : [];
+      localStorage.setItem(STORAGE_CLIENT_PAYMENTS_KEY, JSON.stringify(cloudClientPaymentsCache));
       if (currentUser && currentUser.role === "admin") renderAdminDashboard();
     };
 
@@ -4528,7 +4582,7 @@
 
         btnRow.classList.add("hidden");
         feedbackEl.style.color = "#c7d2fe";
-        feedbackEl.textContent = "🌙 Bugun dam olish kuni sifatida belgilandi. Ishga kelish tugmasi o‘chirildi.";
+        feedbackEl.textContent = "🌙 Bugun dam olish kuni sifatida belgilandi. Ishga kelish tugmasi o‘chirilildi.";
         feedbackEl.classList.remove("hidden");
 
         sendTelegramNotification(
@@ -6049,6 +6103,8 @@
         deletePayout: (key) => remove(ref(db, `samraf/payouts/${key}`)),
         saveObject: (obj) => set(ref(db, `samraf/objects/${obj.id}`), obj),
         deleteObject: (id) => remove(ref(db, `samraf/objects/${id}`)),
+        saveTools: (list) => set(ref(db, "samraf/tools"), list),
+        saveClientPayments: (list) => set(ref(db, "samraf/client_payments"), list),
         saveChatMessage: (msg) => set(ref(db, `samraf/chats/${msg.id}`), msg),
         saveGroupChatMessage: (msg) => set(ref(db, `samraf/group_chats/${msg.id}`), msg),
         saveAnnouncement: (annObj) => set(ref(db, "samraf/announcement"), annObj),
@@ -6142,6 +6198,22 @@
         const arr = val && typeof val === "object" ? Object.values(val) : [];
         if (typeof window.__onCloudObjectsUpdate === "function") {
           window.__onCloudObjectsUpdate(arr);
+        }
+      });
+
+      onValue(ref(db, "samraf/tools"), (snap) => {
+        const val = snap.val();
+        const arr = Array.isArray(val) ? val : val && typeof val === "object" ? Object.values(val) : [];
+        if (typeof window.__onCloudToolsUpdate === "function") {
+          window.__onCloudToolsUpdate(arr);
+        }
+      });
+
+      onValue(ref(db, "samraf/client_payments"), (snap) => {
+        const val = snap.val();
+        const arr = Array.isArray(val) ? val : val && typeof val === "object" ? Object.values(val) : [];
+        if (typeof window.__onCloudClientPaymentsUpdate === "function") {
+          window.__onCloudClientPaymentsUpdate(arr);
         }
       });
 
