@@ -2896,6 +2896,7 @@
       const nowMs = now.getTime();
       const todayISO = getLocalDateISO(now);
       const tenHoursMs = 10 * 3600 * 1000;
+      const activeWorkerIds = new Set(workers.map((w) => w.id));
 
       let storedAlerts = [];
       try {
@@ -2905,7 +2906,15 @@
         storedAlerts = [];
       }
 
-      storedAlerts = storedAlerts.filter((a) => a && Number(a.expiresAtTs) > nowMs);
+      // Faqat muddati o'tmagan va hozirgi ro'yxatda mavjud ishchilarning bildirishnomalarini qoldirish
+      storedAlerts = storedAlerts.filter(
+        (a) =>
+          a &&
+          Number(a.expiresAtTs) > nowMs &&
+          a.workerId &&
+          activeWorkerIds.has(a.workerId) &&
+          !/sardor/i.test(String(a.text || ""))
+      );
       let recordsChanged = false;
 
       workers.forEach((w) => {
