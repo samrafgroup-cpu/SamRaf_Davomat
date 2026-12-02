@@ -254,105 +254,6 @@
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    .app-shell {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background: transparent;
-    }
-
-    #mainAppView,
-    #adminAppView {
-      width: 100%;
-      max-width: 100%;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .brand-header {
-      background: rgba(30, 41, 59, 0.82);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 20px;
-      padding: 11px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      width: 100%;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-    }
-
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .brand-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 19px;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-subtitle {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-      line-height: 1.3;
-    }
-
-    .logout-btn {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.34);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.15s ease;
-    }
-
-    .logout-btn:active {
-      transform: scale(0.96);
-    }
-
-    .card {
-      background: rgba(30, 41, 59, 0.76);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      border-radius: 22px;
-      padding: 15px;
-      width: 100%;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
-    }
-
     .login-hero {
       text-align: center;
       margin-bottom: 16px;
@@ -400,10 +301,6 @@
     .form-input:focus {
       border-color: #34d399;
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
-    }
-
-    .form-input:focus {
-      border-color: #10b981;
     }
 
     .password-field-wrap {
@@ -838,14 +735,6 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
-    .admin-worker-card {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 16px;
-      padding: 13px 14px;
-      margin-bottom: 10px;
-    }
-
     .status-chip {
       display: inline-block;
       padding: 3px 9px;
@@ -1008,24 +897,6 @@
       right: calc(50% - 19px);
       margin-left: 0;
       box-shadow: 0 2px 6px rgba(239, 68, 68, 0.6);
-    }
-
-    .nav-btn {
-      background: transparent;
-      color: #94a3b8;
-      border: none;
-      border-radius: 14px;
-      padding: 10px 4px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .nav-btn.active {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
     }
 
     .toast-banner {
@@ -1202,22 +1073,6 @@
       max-width: 440px;
       height: 82vh;
       max-height: 620px;
-      background: linear-gradient(155deg, rgba(30, 41, 59, 0.86), rgba(9, 13, 22, 0.92));
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 24px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    }
-
-    .chat-modal-card {
-      width: 100%;
-      max-width: 440px;
-      height: 82vh;
-      max-height: 620px;
       background: rgba(15, 23, 42, 0.99);
       border: 1px solid rgba(16, 185, 129, 0.45);
       border-radius: 22px;
@@ -1347,6 +1202,60 @@
       border-color: rgba(16, 185, 129, 0.55);
       box-shadow: 0 8px 22px rgba(16, 185, 129, 0.14);
     }
+
+    /* Silliq ochilib-yopiladigan Zakaz va Avans kiritish akkordeoni */
+    .client-accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .client-plus-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.35);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    .client-plus-toggle-btn.is-open {
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 6px 14px rgba(239, 68, 68, 0.32);
+    }
+
+    .client-accordion-body {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-10px) scale(0.98);
+      transition:
+        max-height 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.34s ease,
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        margin-top 0.42s ease;
+      margin-top: 0;
+    }
+
+    .client-accordion-body.expanded {
+      max-height: 640px;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
@@ -1415,7 +1324,7 @@
     </div>
   </div>
 
-  <!-- Zakaz maxsus chati (Rasm & Video yuklash bilan — faqat shu zakaz ishchilari va boshliq uchun) -->
+  <!-- Zakaz maxsus chati -->
   <div id="orderChatModal" class="confirm-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="closeOrderChatModal(event)">
     <div class="chat-modal-card" style="border-color: rgba(245, 158, 11, 0.55);" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -2034,21 +1943,12 @@
       <!-- Alohida Mijoz (Zakazchi) to'lovlari bo'limi -->
       <section id="adminTabClients" class="card hidden" style="margin-top: 12px;">
         <div style="font-size: 16px; font-weight: 800; margin-bottom: 4px;">💵 Mijoz (Zakazchi) to‘lovlari</div>
-        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Har bir zakaz uchun alohida nom, kelishilgan narx va qadam-baqadam avans hisob-kitobi</div>
+        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Zakaz nomi, kelishilgan narx va avanslarni tartib bilan boshqaring</div>
 
-        <!-- Yangi zakaz qo'shish va nom berish paneli -->
-        <div class="advance-box" style="border-color: rgba(56, 189, 248, 0.42); margin-bottom: 12px; background: rgba(15, 23, 42, 0.72);">
-          <div style="font-size: 13.5px; font-weight: 800; color: #7dd3fc; margin-bottom: 6px;">➕ Yangi zakaz qo‘shish va nom berish</div>
-          <div style="display: grid; grid-template-columns: 1.15fr 1fr auto; gap: 6px;">
-            <input id="clientNewOrderNameInput" class="mini-input" type="text" placeholder="Zakaz nomi (masalan: 2-zakaz, Alisher)" style="font-size: 12px; padding: 8px 9px;" />
-            <input id="clientNewOrderPriceInput" class="mini-input" type="number" min="0" step="10000" placeholder="Kelishilgan narx" style="font-size: 12px; padding: 8px 9px;" />
-            <button type="button" class="mini-btn" style="background: linear-gradient(135deg, #0284c7, #0369a1); padding: 8px 11px; font-size: 12px;" onclick="handleCreateOrderFromClientsTab()">+ Qo‘shish</button>
-          </div>
-        </div>
-
-        <!-- Barcha zakazlarning alohida ko'rinadigan kartochkalari -->
+        <!-- 1. Barcha zakazlar ro'yxati (tanlash uchun) -->
         <div id="adminClientsOrdersSwitchCards" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;"></div>
 
+        <!-- 2. Tanlangan zakazning umumiy hisob-kitob kartochkasi -->
         <div id="adminSelectedClientOrderBanner" class="month-summary-box" style="margin-bottom: 12px; border-width: 2px;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
             <div id="adminClientPaymentTargetLabel" class="month-summary-title" style="margin-bottom: 0; font-size: 14px;">🏢 Faol zakaz hisobi</div>
@@ -2070,34 +1970,66 @@
           </div>
         </div>
 
-        <div class="advance-box" style="border-color: rgba(129, 140, 248, 0.38); margin-bottom: 12px;">
-          <div style="font-size: 13.5px; font-weight: 800; color: #c7d2fe; margin-bottom: 6px;">✏️ Zakaz nomi va kelishilgan narxni tahrirlash</div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px;">
-            <input id="clientEditOrderTitleInput" class="mini-input" type="text" placeholder="Zakaz nomi" style="font-size: 12.5px;" />
-            <input id="clientAgreedPriceInput" class="mini-input" type="number" min="0" step="10000" placeholder="Kelishilgan narx (so'm)" style="font-size: 12.5px;" />
-            <button type="button" class="mini-btn" style="background: linear-gradient(135deg, #6366f1, #4f46e5);" onclick="handleSaveClientAgreedPrice()">💾 Saqlash</button>
+        <!-- 3. + bosilganda silliq animatsiya bilan ochiladigan Zakaz va Avans paneli -->
+        <div id="adminClientPaymentsBox" class="advance-box" style="border-color: rgba(16, 185, 129, 0.42); margin-bottom: 12px; background: rgba(15, 23, 42, 0.76);">
+          <div class="client-accordion-header" onclick="toggleClientOrderAccordion()">
+            <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+              <span style="font-size: 13.5px; font-weight: 800; color: #6ee7b7;">📝 Zakaz ma’lumotlari va Avans kiritish</span>
+            </div>
+            <button id="clientOrderAccordionPlusBtn" type="button" class="client-plus-toggle-btn" aria-label="Ochish yoki yopish">+</button>
+          </div>
+
+          <div id="clientOrderAccordionBody" class="client-accordion-body">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; padding-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.16);">
+              <div id="clientOrderModeHint" style="font-size: 11.5px; color: #94a3b8;">
+                Zakaz nomini, narxini yoki mijoz bergan avansni kiriting:
+              </div>
+              <button type="button" onclick="handleStartNewClientOrderMode()" style="background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; border-radius: 9px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
+                🆕 Yangi zakaz
+              </button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px;">
+              <div>
+                <label class="form-label" style="margin-bottom: 3px; font-size: 11px;">1. Zakaz / Mijoz nomi</label>
+                <input id="clientUnifiedOrderNameInput" class="mini-input" type="text" placeholder="Masalan: 1-zakaz, Alisher" style="font-size: 12.5px;" />
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom: 3px; font-size: 11px;">2. Kelishilgan narx (so'm)</label>
+                <input id="clientUnifiedAgreedPriceInput" class="mini-input" type="number" min="0" step="10000" placeholder="Masalan: 15000000" style="font-size: 12.5px;" />
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 0.9fr; gap: 7px; margin-bottom: 7px;">
+              <div>
+                <label class="form-label" style="margin-bottom: 3px; font-size: 11px;">3. Berilgan avans (so'm)</label>
+                <input id="clientPaymentAmountInput" class="mini-input" type="number" min="0" step="10000" placeholder="Avans summasi (ixtiyoriy)" style="font-size: 12.5px;" />
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom: 3px; font-size: 11px;">4. Avans tartibi</label>
+                <select id="clientAdvanceOrderSelect" class="mini-input" style="font-size: 12.5px;">
+                  <option value="1-avans">1️⃣ 1-avans</option>
+                  <option value="2-avans">2️⃣ 2-avans</option>
+                  <option value="3-avans">3️⃣ 3-avans</option>
+                  <option value="4-avans">4️⃣ 4-avans</option>
+                  <option value="5-avans">5️⃣ 5-avans</option>
+                  <option value="Yakuniy hisob-kitob">✅ Yakuniy hisob-kitob</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 9px;">
+              <label class="form-label" style="margin-bottom: 3px; font-size: 11px;">5. Izoh (naqd / karta / sana)</label>
+              <input id="clientPaymentNoteInput" class="mini-input" type="text" placeholder="Masalan: Naqd pul berildi (ixtiyoriy)" style="font-size: 12.5px;" />
+            </div>
+
+            <button id="clientUnifiedSubmitBtn" type="button" class="primary-btn" style="padding: 12px; font-size: 13.5px;" onclick="handleUnifiedClientOrderAndPaymentSave()">
+              💾 Saqlash va Hisoblash
+            </button>
           </div>
         </div>
 
-        <div id="adminClientPaymentsBox" class="advance-box" style="border-color: rgba(16, 185, 129, 0.35); margin-bottom: 12px;">
-          <div style="font-size: 13.5px; font-weight: 800; color: #6ee7b7; margin-bottom: 8px;">➕ Mijoz tomondan berilgan avansni kiritish</div>
-          <div style="display: grid; grid-template-columns: 1fr 0.85fr; gap: 7px; margin-bottom: 7px;">
-            <input id="clientPaymentAmountInput" class="mini-input" type="number" min="1000" step="10000" placeholder="Berilgan avans (so'm)" />
-            <select id="clientAdvanceOrderSelect" class="mini-input" style="font-size: 12.5px;">
-              <option value="1-avans">1️⃣ 1-avans</option>
-              <option value="2-avans">2️⃣ 2-avans</option>
-              <option value="3-avans">3️⃣ 3-avans</option>
-              <option value="4-avans">4️⃣ 4-avans</option>
-              <option value="5-avans">5️⃣ 5-avans</option>
-              <option value="Yakuniy hisob-kitob">✅ Yakuniy hisob-kitob</option>
-            </select>
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr auto; gap: 7px;">
-            <input id="clientPaymentNoteInput" class="mini-input" type="text" placeholder="Izoh (masalan: naqd / karta, sana izohi)" />
-            <button type="button" class="mini-btn" style="background: linear-gradient(135deg, #10b981, #059669);" onclick="handleAddClientPayment()">+ Avans qo‘shish</button>
-          </div>
-        </div>
-
+        <!-- 4. Avanslar tarixi va qoldiq hisob-kitobi -->
         <div style="font-size: 13px; font-weight: 800; color: #cbd5e1; margin-bottom: 6px;">📋 Avanslar tarixi va qoldiq hisob-kitobi</div>
         <div id="adminClientPaymentsList"></div>
       </section>
@@ -3444,123 +3376,156 @@
       showToast("🗑️ Asbob ro‘yxatdan o‘chirildi.");
     }
 
-    function handleAddClientPayment() {
-      if (!isBossAuthorized()) return;
-      const amountEl = document.getElementById("clientPaymentAmountInput");
-      const orderEl = document.getElementById("clientAdvanceOrderSelect");
-      const noteEl = document.getElementById("clientPaymentNoteInput");
-      const amount = Number(amountEl ? amountEl.value : 0);
-      const advanceOrder = orderEl ? orderEl.value : "1-avans";
-      const extraNote = noteEl ? noteEl.value.trim() : "";
-      const note = extraNote ? `${advanceOrder} — ${extraNote}` : advanceOrder;
-      if (!amount || amount <= 0) {
-        showToast("⚠️ Mijoz bergan avans summasini kiriting!");
-        return;
-      }
+    let isCreatingNewClientOrderMode = false;
+    let isClientOrderAccordionOpen = false;
+    let isUserTypingInClientForm = false;
 
-      const activeWp = getSavedWorkplace();
-      const now = getCurrentNow();
-      const dateISO = getLocalDateISO(now);
-      const list = loadClientPaymentsList();
-      const payObj = {
-        id: `cpay_${Date.now()}`,
-        objectId: activeWp ? activeWp.id : "general",
-        objectTitle: activeWp ? activeWp.title : "Umumiy zakaz",
-        amount,
-        advanceOrder,
-        note,
-        date: dateISO
-      };
-      list.unshift(payObj);
-      saveClientPaymentsList(list);
-      syncClientPaymentToCloud(payObj);
-      if (amountEl) amountEl.value = "";
-      if (noteEl) noteEl.value = "";
-      renderAdminDashboard();
-      showToast(`💵 Mijozdan ${advanceOrder} (${formatMoney(amount)}) kiritildi!`);
+    function toggleClientOrderAccordion(forceOpen) {
+      const bodyEl = document.getElementById("clientOrderAccordionBody");
+      const btnEl = document.getElementById("clientOrderAccordionPlusBtn");
+      if (!bodyEl || !btnEl) return;
+
+      isClientOrderAccordionOpen = typeof forceOpen === "boolean"
+        ? forceOpen
+        : !isClientOrderAccordionOpen;
+
+      bodyEl.classList.toggle("expanded", isClientOrderAccordionOpen);
+      btnEl.classList.toggle("is-open", isClientOrderAccordionOpen);
+      if (!isClientOrderAccordionOpen) {
+        isUserTypingInClientForm = false;
+      }
     }
 
-    function handleSaveClientAgreedPrice() {
+    function handleStartNewClientOrderMode() {
       if (!isBossAuthorized()) return;
-      const titleInput = document.getElementById("clientEditOrderTitleInput");
-      const priceInput = document.getElementById("clientAgreedPriceInput");
-      const newTitle = titleInput ? titleInput.value.trim() : "";
-      const agreedPrice = Math.max(0, Number(priceInput ? priceInput.value : 0));
+      isCreatingNewClientOrderMode = true;
+      isUserTypingInClientForm = true;
+      toggleClientOrderAccordion(true);
+      const existingCount = loadWorkObjectsList().length;
+      const nameInput = document.getElementById("clientUnifiedOrderNameInput");
+      const priceInput = document.getElementById("clientUnifiedAgreedPriceInput");
+      const amountInput = document.getElementById("clientPaymentAmountInput");
+      const orderSel = document.getElementById("clientAdvanceOrderSelect");
+      const noteInput = document.getElementById("clientPaymentNoteInput");
+      const hintEl = document.getElementById("clientOrderModeHint");
+      const btnEl = document.getElementById("clientUnifiedSubmitBtn");
+
+      if (nameInput) {
+        nameInput.value = `${existingCount + 1}-zakaz`;
+        setTimeout(() => nameInput.focus(), 180);
+      }
+      if (priceInput) priceInput.value = "";
+      if (amountInput) amountInput.value = "";
+      if (orderSel) orderSel.value = "1-avans";
+      if (noteInput) noteInput.value = "";
+      if (hintEl) {
+        hintEl.innerHTML = `<span style="color:#7dd3fc; font-weight:700;">🆕 Yangi zakaz yaratish rejimi:</span> Zakaz nomini, kelishilgan narxini va (bo‘lsa) 1-avansni yozib saqlang.`;
+      }
+      if (btnEl) {
+        btnEl.textContent = "✅ Yangi zakazni yaratish va saqlash";
+      }
+    }
+
+    function handleUnifiedClientOrderAndPaymentSave() {
+      if (!isBossAuthorized()) return;
+      const nameInput = document.getElementById("clientUnifiedOrderNameInput");
+      const priceInput = document.getElementById("clientUnifiedAgreedPriceInput");
+      const amountInput = document.getElementById("clientPaymentAmountInput");
+      const orderSel = document.getElementById("clientAdvanceOrderSelect");
+      const noteInput = document.getElementById("clientPaymentNoteInput");
+
       const objs = loadWorkObjectsList();
-      if (objs.length === 0) {
-        const now = getCurrentNow();
-        const newObj = {
+      const enteredName = nameInput ? nameInput.value.trim() : "";
+      const agreedPrice = Math.max(0, Number(priceInput ? priceInput.value : 0));
+      const advanceAmount = Math.max(0, Number(amountInput ? amountInput.value : 0));
+      const advanceOrder = orderSel ? orderSel.value : "1-avans";
+      const extraNote = noteInput ? noteInput.value.trim() : "";
+
+      const now = getCurrentNow();
+      const dateISO = getLocalDateISO(now);
+      let targetObj = null;
+
+      if (isCreatingNewClientOrderMode || objs.length === 0) {
+        const finalTitle = enteredName || `${objs.length + 1}-zakaz`;
+        const baseWp = getSavedWorkplace();
+        const lat = baseWp ? baseWp.lat : 39.6542;
+        const lng = baseWp ? baseWp.lng : 66.9597;
+
+        objs.forEach((o) => { o.active = false; });
+        targetObj = {
           id: `obj_${Date.now()}`,
-          title: newTitle || "1-zakaz",
-          createdDate: getLocalDateISO(now),
-          lat: 39.6542,
-          lng: 66.9597,
+          title: finalTitle,
+          createdDate: dateISO,
+          lat,
+          lng,
           radius: WORKPLACE_RADIUS_METERS,
           budget: agreedPrice,
           taskAnnouncement: "",
           active: true
         };
-        objs.push(newObj);
+        objs.push(targetObj);
         saveWorkObjectsList(objs);
-        syncObjectToCloud(newObj);
-        localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(newObj));
-        renderAdminDashboard();
-        showToast(`🤝 «${newObj.title}» (${formatMoney(agreedPrice)}) saqlandi!`);
-        return;
+        objs.forEach((o) => syncObjectToCloud(o));
+        localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(targetObj));
+        if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveWorkplace) {
+          window.__cloudSync.saveWorkplace(targetObj).catch(() => {});
+        }
+        isCreatingNewClientOrderMode = false;
+      } else {
+        const activeIdx = objs.findIndex((o) => o.active);
+        const idx = activeIdx !== -1 ? activeIdx : 0;
+        if (enteredName) {
+          objs[idx].title = enteredName;
+        }
+        objs[idx].budget = agreedPrice;
+        targetObj = objs[idx];
+        saveWorkObjectsList(objs);
+        syncObjectToCloud(targetObj);
+        localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(targetObj));
       }
-      const activeIdx = objs.findIndex((o) => o.active);
-      const targetIdx = activeIdx !== -1 ? activeIdx : 0;
-      if (newTitle) {
-        objs[targetIdx].title = newTitle;
+
+      if (advanceAmount > 0 && targetObj) {
+        const note = extraNote ? `${advanceOrder} — ${extraNote}` : advanceOrder;
+        const list = loadClientPaymentsList();
+        const payObj = {
+          id: `cpay_${Date.now()}`,
+          objectId: targetObj.id,
+          objectTitle: targetObj.title,
+          amount: advanceAmount,
+          advanceOrder,
+          note,
+          date: dateISO
+        };
+        list.unshift(payObj);
+        saveClientPaymentsList(list);
+        syncClientPaymentToCloud(payObj);
       }
-      objs[targetIdx].budget = agreedPrice;
-      saveWorkObjectsList(objs);
-      syncObjectToCloud(objs[targetIdx]);
-      localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(objs[targetIdx]));
+
+      if (amountInput) amountInput.value = "";
+      if (noteInput) noteInput.value = "";
+
+      const hintEl = document.getElementById("clientOrderModeHint");
+      const btnEl = document.getElementById("clientUnifiedSubmitBtn");
+      if (hintEl) {
+        hintEl.textContent = "Zakaz nomini, narxini yoki mijoz bergan avansni kiriting:";
+      }
+      if (btnEl) {
+        btnEl.textContent = "💾 Saqlash va Hisoblash";
+      }
+
+      isUserTypingInClientForm = false;
+      toggleClientOrderAccordion(false);
       renderAdminDashboard();
-      showToast(`🤝 «${objs[targetIdx].title}» (${formatMoney(agreedPrice)}) yangilandi!`);
-    }
-
-    function handleCreateOrderFromClientsTab() {
-      if (!isBossAuthorized()) return;
-      const nameEl = document.getElementById("clientNewOrderNameInput");
-      const priceEl = document.getElementById("clientNewOrderPriceInput");
-      const existingObjs = loadWorkObjectsList();
-      const title = (nameEl && nameEl.value.trim()) || `${existingObjs.length + 1}-zakaz`;
-      const budget = Math.max(0, Number(priceEl ? priceEl.value : 0));
-
-      const baseWp = getSavedWorkplace();
-      const lat = baseWp ? baseWp.lat : 39.6542;
-      const lng = baseWp ? baseWp.lng : 66.9597;
-
-      existingObjs.forEach((o) => { o.active = false; });
-      const newObj = {
-        id: `obj_${Date.now()}`,
-        title,
-        createdDate: getLocalDateISO(getCurrentNow()),
-        lat,
-        lng,
-        radius: WORKPLACE_RADIUS_METERS,
-        budget,
-        taskAnnouncement: "",
-        active: true
-      };
-      existingObjs.push(newObj);
-      saveWorkObjectsList(existingObjs);
-      existingObjs.forEach((o) => syncObjectToCloud(o));
-      localStorage.setItem(STORAGE_WORKPLACE_KEY, JSON.stringify(newObj));
-      if (window.__cloudSync && window.__cloudSync.enabled && window.__cloudSync.saveWorkplace) {
-        window.__cloudSync.saveWorkplace(newObj).catch(() => {});
+      if (advanceAmount > 0) {
+        showToast(`✅ «${targetObj.title}» saqlandi va ${advanceOrder} (${formatMoney(advanceAmount)}) qo‘shildi!`);
+      } else {
+        showToast(`✅ «${targetObj.title}» (${formatMoney(agreedPrice)}) saqlandi!`);
       }
-
-      if (nameEl) nameEl.value = "";
-      if (priceEl) priceEl.value = "";
-      renderAdminDashboard();
-      showToast(`🆕 «${title}» alohida zakaz sifatida qo‘shildi!`);
     }
 
     function handleClientsTabObjectChange(objId) {
       if (!objId) return;
+      isCreatingNewClientOrderMode = false;
       selectSavedWorkObject(objId);
     }
 
@@ -6969,7 +6934,7 @@
             const oBudget = Number(o.budget || 0);
             const oRem = Math.max(0, oBudget - oPaidSum);
             return `
-              <div onclick="selectSavedWorkObject('${o.id}')" style="cursor:pointer; border-radius:16px; padding:11px 13px; background:${isSelected ? st.bg : "rgba(15, 23, 42, 0.65)"}; border:${isSelected ? "2px solid " + st.badge : "1px solid rgba(148,163,184,0.22)"}; box-shadow:${isSelected ? "0 8px 20px rgba(0,0,0,0.35)" : "none"}; transition:all 0.2s ease;">
+              <div onclick="isCreatingNewClientOrderMode = false; selectSavedWorkObject('${o.id}')" style="cursor:pointer; border-radius:16px; padding:11px 13px; background:${isSelected ? st.bg : "rgba(15, 23, 42, 0.65)"}; border:${isSelected ? "2px solid " + st.badge : "1px solid rgba(148,163,184,0.22)"}; box-shadow:${isSelected ? "0 8px 20px rgba(0,0,0,0.35)" : "none"}; transition:all 0.2s ease;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                   <div style="font-size:14px; font-weight:800; color:#ffffff;">
                     ${st.icon} ${idx + 1}. ${o.title} ${isSelected ? `<span style="font-size:10.5px; background:${st.badge}; color:#090d16; padding:2px 7px; border-radius:999px; margin-left:4px; font-weight:900;">TANLANGAN</span>` : ""}
@@ -6997,8 +6962,8 @@
 
       const clientTargetLbl = document.getElementById("adminClientPaymentTargetLabel");
       const clientObjSelect = document.getElementById("adminClientsObjectSelect");
-      const clientEditTitleInput = document.getElementById("clientEditOrderTitleInput");
-      const clientAgreedInput = document.getElementById("clientAgreedPriceInput");
+      const clientUnifiedNameInput = document.getElementById("clientUnifiedOrderNameInput");
+      const clientUnifiedPriceInput = document.getElementById("clientUnifiedAgreedPriceInput");
       const clientAdvanceOrderSel = document.getElementById("clientAdvanceOrderSelect");
       const clientTabBudgetEl = document.getElementById("adminClientsTabBudgetVal");
       const clientPaidEl = document.getElementById("adminClientPaidVal");
@@ -7019,51 +6984,47 @@
           clientObjSelect.classList.add("hidden");
         }
       }
-      if (clientEditTitleInput && document.activeElement !== clientEditTitleInput) {
-        clientEditTitleInput.value = activeWp ? activeWp.title : "";
-      }
-      if (clientAgreedInput && document.activeElement !== clientAgreedInput) {
-        clientAgreedInput.value = activeBudget > 0 ? activeBudget : "";
-      }
-      if (clientAdvanceOrderSel && document.activeElement !== clientAdvanceOrderSel) {
-        const nextNum = Math.min(5, objClientPayments.length + 1);
-        clientAdvanceOrderSel.value = `${nextNum}-avans`;
+      if (!isCreatingNewClientOrderMode && !isUserTypingInClientForm && !isClientOrderAccordionOpen) {
+        if (clientUnifiedNameInput && document.activeElement !== clientUnifiedNameInput) {
+          clientUnifiedNameInput.value = activeWp ? activeWp.title : "";
+        }
+        if (clientUnifiedPriceInput && document.activeElement !== clientUnifiedPriceInput) {
+          clientUnifiedPriceInput.value = activeBudget > 0 ? activeBudget : "";
+        }
+        if (clientAdvanceOrderSel && document.activeElement !== clientAdvanceOrderSel) {
+          const nextNum = Math.min(5, objClientPayments.length + 1);
+          clientAdvanceOrderSel.value = `${nextNum}-avans`;
+        }
       }
       if (clientTabBudgetEl) clientTabBudgetEl.textContent = activeBudget > 0 ? formatMoney(activeBudget) : "Kiritilmagan";
       if (clientPaidEl) clientPaidEl.textContent = formatMoney(totalClientPaid);
       if (clientRemEl) clientRemEl.textContent = activeBudget > 0 ? formatMoney(clientRemaining) : "—";
+
       if (clientListEl) {
         if (objClientPayments.length > 0) {
-          // Vaqt bo'yicha o'sish tartibida qadam-baqadam ayirib boramiz
-          const chronological = [...objClientPayments].reverse();
+          const orderedAsc = [...objClientPayments].reverse();
           let runningPaid = 0;
-          const computedRows = chronological.map((p) => {
-            const prevRemaining = Math.max(0, activeBudget - runningPaid);
+          const enriched = orderedAsc.map((p, idx) => {
             runningPaid += Number(p.amount || 0);
-            const afterRemaining = Math.max(0, activeBudget - runningPaid);
-            return {
-              ...p,
-              prevRemaining,
-              runningPaid,
-              afterRemaining
-            };
+            const remAfter = Math.max(0, activeBudget - runningPaid);
+            return { ...p, seq: idx + 1, runningPaid, remAfter };
           }).reverse();
 
-          clientListEl.innerHTML = computedRows.map((p) => {
-            const badgeLabel = p.advanceOrder || "Avans";
+          clientListEl.innerHTML = enriched.map((p) => {
+            const label = p.advanceOrder || `${p.seq}-avans`;
             const breakdownLine = activeBudget > 0
-              ? `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(148,163,184,0.22); font-size:11.5px; color:#cbd5e1; display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between;">
-                  <span>📉 ${formatMoney(p.prevRemaining)} − <b style="color:#6ee7b7;">${formatMoney(p.amount)}</b></span>
-                  <span style="color:#fda4af;">Qoldi: <b>${formatMoney(p.afterRemaining)}</b></span>
-                </div>`
+              ? `<div style="font-size:11px; color:#94a3b8; margin-top:4px; padding-top:4px; border-top:1px dashed rgba(148,163,184,0.18); display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                   <span>Jami berildi: <b style="color:#6ee7b7;">${formatMoney(p.runningPaid)}</b></span>
+                   <span>Qoldiq: <b style="color:#fda4af;">${formatMoney(p.remAfter)}</b></span>
+                 </div>`
               : "";
             return `
-              <div class="advance-item" style="margin-top:7px; flex-direction:column; align-items:stretch; border-color:${activeStyle.border};">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div class="advance-item" style="flex-direction:column; align-items:stretch;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                   <div>
-                    <span style="display:inline-block; background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; border-radius:7px; padding:1px 7px; font-size:10.5px; font-weight:800; margin-right:5px;">${badgeLabel}</span>
-                    <b style="color:#ffffff;">+${formatMoney(p.amount)}</b>
-                    <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">📅 ${p.date} • 📝 ${p.note}</div>
+                    <span style="display:inline-block; background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; border-radius:7px; padding:1px 6px; font-size:10.5px; font-weight:800; margin-right:4px;">${label}</span>
+                    <b style="color:#ffffff;">${formatMoney(p.amount)}</b>
+                    <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">📅 ${p.date} • ${p.note || label}</div>
                   </div>
                   <button type="button" onclick="handleDeleteClientPayment('${p.id}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:13px;">🗑️</button>
                 </div>
