@@ -1,4 +1,4 @@
-const CACHE_NAME = "samraf-davomat-v64";
+const CACHE_NAME = "samraf-davomat-v66";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -14,7 +14,7 @@ self.addEventListener("activate", (event) => {
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
-  self.clients.claim();R
+  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
