@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b2e21">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="manifest" href="manifest.json">
@@ -233,26 +234,9 @@
                 <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
             </div>
 
-            <!-- Telegram Bo'limi -->
-            <form id="telegramSettingsForm" class="space-y-3">
-                <p class="text-xs font-semibold text-white">1. Telegram Kanal Xabarnomasi</p>
-                <div>
-                    <label class="block text-[11px] text-slate-300 mb-1">Bot Token (@BotFather):</label>
-                    <input type="text" id="tgTokenInput" placeholder="123456789:ABCdefGHI..." class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                </div>
-                <div>
-                    <label class="block text-[11px] text-slate-300 mb-1">Kanal Chat ID (-100...):</label>
-                    <input type="text" id="tgChatIdInput" placeholder="-1001234567890" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                </div>
-                <div class="flex gap-2">
-                    <button type="button" onclick="testTelegramConnection()" class="flex-1 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-sky-300 font-medium">Sinov xabari</button>
-                    <button type="submit" class="flex-1 liquid-btn py-2 rounded-xl text-xs font-semibold text-white">Saqlash</button>
-                </div>
-            </form>
-
             <!-- Asosiy Sex / Obyekt GPS Lokatsiyasi (Xarita orqali) -->
-            <div class="pt-3 border-t border-white/10 space-y-2.5">
-                <p class="text-xs font-semibold text-white">2. Asosiy Sex / Obyekt GPS (Xaritadan)</p>
+            <div class="space-y-2.5">
+                <p class="text-xs font-semibold text-white">1. Asosiy Sex / Obyekt GPS (Xaritadan)</p>
                 <p class="text-[11px] text-slate-400 leading-relaxed">
                     Ishchilar har xil obyekt va sexlarda ishlagani uchun xaritadan asosiy nuqtani belgilashingiz yoki har bir zakazga alohida nuqta qo'yishingiz mumkin.
                 </p>
@@ -266,26 +250,9 @@
                 <button type="button" onclick="clearWorkshopLocation()" class="w-full py-2 rounded-xl bg-rose-500/15 text-rose-300 text-xs">Asosiy GPS ni tozalash</button>
             </div>
 
-            <!-- 3. Firebase Real-Time Bulutli Baza Sozlamalari -->
+            <!-- 2. Boshliq paroli va Prorab (Brigadir) kirishi -->
             <div class="pt-3 border-t border-white/10 space-y-2.5">
-                <div class="flex justify-between items-center">
-                    <p class="text-xs font-semibold text-white">3. Firebase Real-Vaqt Sinxronlash</p>
-                    <span id="fbStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Lokal rejim</span>
-                </div>
-                <p class="text-[11px] text-slate-400 leading-relaxed">
-                    Barcha ishchilar va boshliq telefonlari real vaqtda bitta bazada ishlashi uchun Firebase Realtime Database ma'lumotlarini kiriting:
-                </p>
-                <input type="text" id="fbDbUrlInput" placeholder="Database URL (https://...-default-rtdb.firebaseio.com)" class="liquid-input w-full px-3 py-2 rounded-xl text-xs text-white">
-                <input type="text" id="fbApiKeyInput" placeholder="Firebase API Key (AIzaSy...)" class="liquid-input w-full px-3 py-2 rounded-xl text-xs text-white">
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="saveFirebaseConfig()" class="liquid-btn py-2 rounded-xl text-xs font-semibold text-white">Firebase Ulash</button>
-                    <button type="button" onclick="disconnectFirebase()" class="py-2 rounded-xl bg-white/10 text-slate-300 text-xs">Uzish (Lokal)</button>
-                </div>
-            </div>
-
-            <!-- 4. Boshliq paroli va Prorab (Brigadir) kirishi -->
-            <div class="pt-3 border-t border-white/10 space-y-2.5">
-                <p class="text-xs font-semibold text-white">4. Boshliq paroli va Prorab (Brigadir)</p>
+                <p class="text-xs font-semibold text-white">2. Boshliq paroli va Prorab (Brigadir)</p>
                 <div class="grid grid-cols-2 gap-2">
                     <input type="text" id="adminNewLoginInput" placeholder="Boshliq login (admin)" class="liquid-input px-3 py-2 rounded-xl text-xs text-white">
                     <input type="text" id="adminNewPassInput" placeholder="Yangi parol (777)" class="liquid-input px-3 py-2 rounded-xl text-xs text-white">
@@ -297,9 +264,9 @@
                 <button type="button" onclick="saveSecuritySettings()" class="w-full py-2 rounded-xl bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">🔐 Parollarni saqlash</button>
             </div>
 
-            <!-- 5. Telefon ekraniga o'rnatish (PWA) -->
+            <!-- 3. Telefon ekraniga o'rnatish (PWA) -->
             <div class="pt-3 border-t border-white/10 space-y-1.5 text-[11px] text-slate-300">
-                <p class="text-xs font-semibold text-white">5. 📲 Telefonga ilova qilib o'rnatish</p>
+                <p class="text-xs font-semibold text-white">3. 📲 Telefonga ilova qilib o'rnatish</p>
                 <p>• <strong>iPhone (Safari):</strong> Pastdagi <em>Ulashish (Share)</em> tugmasi → <em>"На экран «Домой»"</em>.</p>
                 <p>• <strong>Android (Chrome):</strong> Yuqori o'ngdagi <em>3 nuqta</em> → <em>"Ilovani o'rnatish"</em>.</p>
             </div>
@@ -840,7 +807,18 @@
         let advances = JSON.parse(localStorage.getItem('sr_advances_v4')) || [];
         let generalExpenses = JSON.parse(localStorage.getItem('sr_expenses_v4')) || [];
         let archives = JSON.parse(localStorage.getItem('sr_archives_v4')) || [];
-        let tgSettings = JSON.parse(localStorage.getItem('sr_tg_v4')) || { token: '', chatId: '' };
+
+        // TO'G'RIDAN-TO'G'RI KODGA KIRITILADIGAN TELEGRAM VA FIREBASE SOZLAMALARI
+        const DEFAULT_TG_CONFIG = {
+            token: '9126263222:AAEBlRupPIeo_BTDMXLfzwGMk2NuSfXSojQ',
+            chatId: '-1005728967833'
+        };
+        const DEFAULT_FIREBASE_CONFIG = {
+            databaseURL: 'https://samraf-davomat-11db9-default-rtdb.firebaseio.com',
+            apiKey: ''
+        };
+
+        let tgSettings = { ...DEFAULT_TG_CONFIG };
         let workshopGPS = JSON.parse(localStorage.getItem('sr_gps_v4')) || null;
         let inventory = JSON.parse(localStorage.getItem('sr_inventory_v4')) || [];
         let tools = JSON.parse(localStorage.getItem('sr_tools_v4')) || [];
@@ -869,7 +847,7 @@
             }
         ];
 
-        let fbConfig = JSON.parse(localStorage.getItem('sr_fb_config_v4')) || { databaseURL: '', apiKey: '' };
+        let fbConfig = { ...DEFAULT_FIREBASE_CONFIG };
         let fbDb = null;
         let isSyncingFromCloud = false;
         let adminChatTarget = 'group';
@@ -919,61 +897,23 @@
         }
 
         function initFirebaseSync() {
-            const badge = document.getElementById('fbStatusBadge');
-            if (!fbConfig || !fbConfig.databaseURL || !fbConfig.apiKey || !window.firebase) {
-                if (badge) {
-                    badge.innerText = 'Lokal rejim';
-                    badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
-                }
+            if (!fbConfig || !fbConfig.databaseURL || !window.firebase) {
                 return;
             }
             try {
                 if (!firebase.apps.length) {
-                    firebase.initializeApp({
-                        apiKey: fbConfig.apiKey,
-                        databaseURL: fbConfig.databaseURL
-                    });
+                    const appConfig = { databaseURL: fbConfig.databaseURL };
+                    if (fbConfig.apiKey) appConfig.apiKey = fbConfig.apiKey;
+                    firebase.initializeApp(appConfig);
                 }
                 fbDb = firebase.database();
                 fbDb.ref('samraf_davomat_v4').on('value', (snap) => {
                     const val = snap.val();
                     if (val) applyCloudSnapshot(val);
                 });
-                if (badge) {
-                    badge.innerText = 'Bulutli (Online)';
-                    badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-                }
             } catch (e) {
                 fbDb = null;
-                if (badge) {
-                    badge.innerText = 'Ulanish xatosi';
-                    badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
-                }
             }
-        }
-
-        function saveFirebaseConfig() {
-            const databaseURL = document.getElementById('fbDbUrlInput').value.trim();
-            const apiKey = document.getElementById('fbApiKeyInput').value.trim();
-            if (!databaseURL || !apiKey) {
-                showToast("Database URL va API Key kiriting!");
-                return;
-            }
-            fbConfig = { databaseURL, apiKey };
-            localStorage.setItem('sr_fb_config_v4', JSON.stringify(fbConfig));
-            initFirebaseSync();
-            if (fbDb) {
-                fbDb.ref('samraf_davomat_v4').set(getFullStateSnapshot());
-                showToast("Firebase real-vaqt bazasiga ulandi!");
-            }
-        }
-
-        function disconnectFirebase() {
-            fbConfig = { databaseURL: '', apiKey: '' };
-            localStorage.removeItem('sr_fb_config_v4');
-            fbDb = null;
-            initFirebaseSync();
-            showToast("Firebase uzildi. Lokal rejimga o'tildi.");
         }
 
         function saveData(skipCloudPush = false) {
@@ -983,7 +923,6 @@
             localStorage.setItem('sr_advances_v4', JSON.stringify(advances));
             localStorage.setItem('sr_expenses_v4', JSON.stringify(generalExpenses));
             localStorage.setItem('sr_archives_v4', JSON.stringify(archives));
-            localStorage.setItem('sr_tg_v4', JSON.stringify(tgSettings));
             localStorage.setItem('sr_gps_v4', JSON.stringify(workshopGPS));
             localStorage.setItem('sr_inventory_v4', JSON.stringify(inventory));
             localStorage.setItem('sr_tools_v4', JSON.stringify(tools));
@@ -1156,10 +1095,6 @@
 
         // SETTINGS & SECURITY
         function openSettingsModal() {
-            document.getElementById('tgTokenInput').value = tgSettings.token || '';
-            document.getElementById('tgChatIdInput').value = tgSettings.chatId || '';
-            document.getElementById('fbDbUrlInput').value = fbConfig.databaseURL || '';
-            document.getElementById('fbApiKeyInput').value = fbConfig.apiKey || '';
             document.getElementById('adminNewLoginInput').value = authSettings.adminLogin || 'admin';
             document.getElementById('adminNewPassInput').value = authSettings.adminPass || '777';
             document.getElementById('prorabLoginInput').value = authSettings.prorabLogin || 'prorab';
@@ -1174,32 +1109,6 @@
             const modal = document.getElementById('settingsModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        }
-
-        document.getElementById('telegramSettingsForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            tgSettings.token = document.getElementById('tgTokenInput').value.trim();
-            tgSettings.chatId = document.getElementById('tgChatIdInput').value.trim();
-            saveData();
-            updateTgDot();
-            showToast("Telegram sozlamalari saqlandi!");
-        });
-
-        async function testTelegramConnection() {
-            const token = document.getElementById('tgTokenInput').value.trim();
-            const chatId = document.getElementById('tgChatIdInput').value.trim();
-            if (!token || !chatId) return showToast("Token va Chat ID kiriting!");
-            try {
-                const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: chatId, text: "✅ SamRaf Davomat sinov xabari muvaffaqiyatli ulandi!" })
-                });
-                const data = await res.json();
-                showToast(data.ok ? "Sinov xabari yuborildi!" : "Xatolik: Token yoki ID noto'g'ri");
-            } catch (e) {
-                showToast("Internet yoki Telegram xatosi");
-            }
         }
 
         function saveSecuritySettings() {
@@ -2618,6 +2527,13 @@
                 currentUserRole = 'worker';
                 showWorkerPanel(savedSession.id);
             }
+        }
+
+        // PWA Service Worker ro'yxatdan o'tkazish (Ilova qilib o'rnatish uchun)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
         }
     </script>
 </body>
