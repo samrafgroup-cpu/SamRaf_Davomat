@@ -263,7 +263,7 @@
                 </div>
             </div>
 
-            <!-- TAB 4: ZAKAZLAR & LOYIHALAR (TARTIBLI VA TAKRORLANISHLARSIZ) -->
+            <!-- TAB 4: ZAKAZLAR & LOYIHALAR -->
             <div id="admin-zakazlar" class="hidden space-y-4">
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="liquid-card rounded-2xl p-3">
@@ -550,12 +550,12 @@
                 <div id="workerPlanStatusText" class="text-center text-[11px] text-sky-300"></div>
             </div>
 
-            <!-- JONLI TAYMER VA ISHGA KELDIM / ISHDAN KETDIM -->
+            <!-- JONLI TAYMER VA ISHGA KELDIM / ISHDAN KETDIM / QO'SHIMCHA ISH (2-SMENA) -->
             <div class="liquid-card rounded-3xl p-4 space-y-3 border border-emerald-400/25">
                 <div class="rounded-2xl p-3 bg-slate-900/60 border border-white/10 text-center space-y-1.5">
                     <div id="workerLiveClockHeader" class="text-xs font-bold text-white"></div>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] text-emerald-300 font-medium">
-                        🕒 Ish vaqti: 08:00 – 18:00
+                        🕒 Ish vaqti: 08:00 – 18:00 (Qo‘shimcha ish bo‘lsa 2-smena ochiladi)
                     </div>
                 </div>
 
@@ -578,6 +578,8 @@
                         <div id="workerTodayCalcText" class="text-xs font-bold text-slate-200 mt-1">Ish tugaganda ko‘rinadi</div>
                     </div>
                 </div>
+
+                <div id="workerSessionsSummaryBox" class="hidden rounded-2xl p-2.5 bg-slate-900/50 border border-white/10 text-[11px] text-slate-300 space-y-1"></div>
 
                 <div class="text-center">
                     <span id="workerPunctualityBadge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-800/80 border border-white/10 text-[11px] text-slate-300">
@@ -958,7 +960,6 @@
         document.addEventListener('click', unlockAudioContext, { passive: true });
         document.addEventListener('touchstart', unlockAudioContext, { passive: true });
 
-        // SMS KELGANDAGI KABI JARANGDOR OVOZ VA VIBRATSIYA
         function playSmsNotificationSound() {
             try {
                 if (navigator.vibrate) {
@@ -971,10 +972,10 @@
 
                 const now = sharedAudioCtx.currentTime;
                 const notes = [
-                    { freq: 987.77, start: 0.00, dur: 0.14 },  // B5
-                    { freq: 1318.51, start: 0.15, dur: 0.24 }, // E6
-                    { freq: 987.77, start: 0.48, dur: 0.14 },  // B5
-                    { freq: 1318.51, start: 0.63, dur: 0.30 }  // E6
+                    { freq: 987.77, start: 0.00, dur: 0.14 },
+                    { freq: 1318.51, start: 0.15, dur: 0.24 },
+                    { freq: 987.77, start: 0.48, dur: 0.14 },
+                    { freq: 1318.51, start: 0.63, dur: 0.30 }
                 ];
                 notes.forEach(n => {
                     const osc = sharedAudioCtx.createOscillator();
@@ -1118,7 +1119,7 @@
             }
         }
 
-        function addAdminNotification(text, sendToTg = true) {
+        function addAdminNotification(text, tgFormattedText = null) {
             appState.adminNotifications.unshift({
                 id: Date.now() + Math.random(),
                 time: `${getTodayStr()} ${getTimeStr()}`,
@@ -1126,8 +1127,11 @@
             });
             if (appState.adminNotifications.length > 50) appState.adminNotifications.length = 50;
             lastNotifCount = appState.adminNotifications.length;
-            if (sendToTg) {
-                sendTelegramMessage(`🔔 <b>SamRaf Davomat</b>\n${text}`);
+            if (tgFormattedText !== false) {
+                const msgToTg = typeof tgFormattedText === 'string'
+                    ? tgFormattedText
+                    : `🔔 <b>SamRaf Davomat</b>\n${text}\n🕒 <i>${getTodayStr()} ${getTimeStr()}</i>`;
+                sendTelegramMessage(msgToTg);
             }
         }
 
@@ -1383,6 +1387,53 @@
             `).join('');
         }
 
+        // SOAT FARQI VA STAVKA HISOBI (KO'P SMENA QO'LLAB-QUVVATLANADI)
+        function calcMinutesBetween(timeIn, timeOut) {
+            const [h1, m1] = timeIn.split(':').map(Number);
+            const [h2, m2] = timeOut.split(':').map(Number);
+            let mins = (h2 * 60 + m2) - (h1 * 60 + m1);
+            if (mins < 0) mins += 24 * 60;
+            return mins;
+        }
+
+        function rateFromTotalHours(hours) {
+            if (hours <= 0) return 0;
+            if (hours <= 5.5) return 0.5;
+            if (hours <= 10.5) return 1;
+            if (hours <= 12.5) return 1.25;
+            return 1.5;
+        }
+
+        function calcHoursAndRate(timeIn, timeOut) {
+            const mins = calcMinutesBetween(timeIn, timeOut);
+            const hours = +(mins / 60).toFixed(1);
+            const rate = rateFromTotalHours(hours);
+            return { hours, rate };
+        }
+
+        function getNormalizedSessions(rec) {
+            if (!rec) return [];
+            if (Array.isArray(rec.sessions) && rec.sessions.length > 0) {
+                return rec.sessions;
+            }
+            if (rec.timeIn) {
+                const hrs = rec.timeOut
+                    ? (rec.hours ? Number(rec.hours) : calcHoursAndRate(rec.timeIn, rec.timeOut).hours)
+                    : 0;
+                return [{
+                    timeIn: rec.timeIn,
+                    timeOut: rec.timeOut || null,
+                    hours: hrs
+                }];
+            }
+            return [];
+        }
+
+        function getActiveOpenSession(rec) {
+            const sessions = getNormalizedSessions(rec);
+            return sessions.find(s => s.timeIn && !s.timeOut) || null;
+        }
+
         // QO'LDA DAVOMAT KIRITISH
         function populateManualAttWorkers() {
             const sel = document.getElementById('manualAttWorkerSelect');
@@ -1393,20 +1444,6 @@
                 return `<option value="${w.id}">${w.name} (${formatShortMoney(daily)} so'm/kun)</option>`;
             }).join('');
             if (prev) sel.value = prev;
-        }
-
-        function calcHoursAndRate(timeIn, timeOut) {
-            const [h1, m1] = timeIn.split(':').map(Number);
-            const [h2, m2] = timeOut.split(':').map(Number);
-            let mins = (h2 * 60 + m2) - (h1 * 60 + m1);
-            if (mins < 0) mins += 24 * 60;
-            const hours = +(mins / 60).toFixed(1);
-            let rate = 1;
-            if (hours <= 5.5) rate = 0.5;
-            else if (hours <= 10.5) rate = 1;
-            else if (hours <= 12.5) rate = 1.25;
-            else rate = 1.5;
-            return { hours, rate };
         }
 
         document.getElementById('manualAttendanceForm').addEventListener('submit', function(e) {
@@ -1427,6 +1464,7 @@
             }
 
             const worker = appState.workers.find(w => w.id === workerId);
+            const wName = worker ? worker.name : 'Ishchi';
             const { hours, rate } = calcHoursAndRate(timeIn, timeOut);
 
             appState.attendance[dateStr][workerId] = {
@@ -1434,18 +1472,27 @@
                 timeIn,
                 timeOut,
                 hours,
+                sessions: [{ timeIn, timeOut, hours }],
                 locked: true,
                 manualByAdmin: true
             };
 
-            const msg = `📅 ${worker ? worker.name : 'Ishchi'} uchun ${dateStr} davomati qo‘lda kiritildi: ${timeIn} – ${timeOut} (${hours} soat, ${rate} kun)`;
-            addAdminNotification(msg, true);
+            const msg = `📅 ${wName} uchun ${dateStr} davomati qo‘lda kiritildi: ${timeIn} – ${timeOut} (${hours} soat, ${rate} kun)`;
+            const tgMsg =
+                `📅 <b>DAVOMAT QO‘LDA KIRITILDI</b>\n` +
+                `👤 <b>Ishchi:</b> ${wName}\n` +
+                `🗓️ <b>Sana:</b> ${dateStr}\n` +
+                `⏰ <b>Vaqt:</b> ${timeIn} – ${timeOut} (${hours} soat)\n` +
+                `📊 <b>Stavka:</b> ${rate} kun 🔒\n` +
+                `✍️ <b>Kiritdi:</b> ${currentUser ? currentUser.name : 'Boshliq'}`;
+
+            addAdminNotification(msg, tgMsg);
             addWorkerNotification(workerId, msg, 'info');
             saveState();
             renderAttendanceList();
             renderAdminCalendarWidget();
             renderManualAttHistory();
-            showToast('✅ Davomat saqlandi va qulflandi!');
+            showToast('✅ Davomat saqlandi va Telegramga yuborildi!');
         });
 
         function renderManualAttHistory() {
@@ -1494,12 +1541,14 @@
             const container = document.getElementById('attendanceList');
             container.innerHTML = appState.workers.map(w => {
                 const rec = todayAtt[w.id] || { rate: 0, timeIn: null, timeOut: null, locked: false };
-                if (rec.rate > 0 || (rec.timeIn && !rec.timeOut)) presentCount++;
+                const sessions = getNormalizedSessions(rec);
+                const openSession = getActiveOpenSession(rec);
+                const isWorkingNow = Boolean(openSession);
+                if (rec.rate > 0 || sessions.length > 0) presentCount++;
+
                 const salForToday = getWorkerSalaryForDate(w, today);
                 const dailyRate = getDailyRate(salForToday, today);
                 const bal = getWorkerBalance(w.id);
-
-                const isWorkingNow = Boolean(rec.timeIn && !rec.timeOut);
 
                 const plan = todayPlans[w.id];
                 const planBadge = plan === 'yes'
@@ -1509,13 +1558,15 @@
                     : '';
 
                 const statusBadge = isWorkingNow
-                    ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">Ishda</span>`
+                    ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">Ishda (${sessions.length}-smena)</span>`
                     : rec.rate > 0
                     ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold">${rec.rate} kun • 🔒</span>`
                     : `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">Kelmadi</span>`;
 
-                const timeInfo = rec.timeIn
-                    ? `<div class="text-[11px] text-sky-300 mt-1">⏰ Kirish: ${rec.timeIn} ${rec.timeOut ? '| Chiqish: ' + rec.timeOut : '(Ishlamoqda)'}</div>`
+                const timeInfo = sessions.length > 0
+                    ? `<div class="text-[11px] text-sky-300 mt-1 space-y-0.5">
+                        ${sessions.map((s, idx) => `<div>⏰ ${sessions.length > 1 ? (idx + 1) + '-smena: ' : 'Kirish: '}${s.timeIn} ${s.timeOut ? '– ' + s.timeOut + ' (' + s.hours + ' soat)' : '(Ishlamoqda)'}</div>`).join('')}
+                       </div>`
                     : '';
 
                 return `
@@ -1538,7 +1589,7 @@
                         <span class="text-slate-400">Avtomatik stavka hisobi:</span>
                         <span class="font-bold ${rec.rate > 0 ? 'text-emerald-300' : isWorkingNow ? 'text-amber-300' : 'text-slate-400'}">
                             ${rec.rate > 0
-                                ? `🔒 ${rec.rate} kun (${rec.hours || +(rec.rate * 10).toFixed(1)} soat) — O‘zgarmaydi`
+                                ? `🔒 ${rec.rate} kun (${rec.hours || +(rec.rate * 10).toFixed(1)} soat)${isWorkingNow ? ' + 2-smena ishlamoqda' : ' — O‘zgarmaydi'}`
                                 : isWorkingNow
                                 ? '⏳ Ishlamoqda (tugaganda avtomatik belgilanadi)'
                                 : '❌ Kelmadi (0 kun)'}
@@ -1620,7 +1671,7 @@
                 const dateStr = `${yearStr}-${monthStr}-${String(day).padStart(2, '0')}`;
                 const dayRec = (appState.attendance[dateStr] && appState.attendance[dateStr][workerId]) || null;
                 const rate = dayRec ? Number(dayRec.rate || 0) : 0;
-                const isWorkingNow = dayRec && dayRec.timeIn && !dayRec.timeOut;
+                const isWorkingNow = Boolean(getActiveOpenSession(dayRec));
                 const isToday = dateStr === todayStr;
                 const isPast = dateStr < todayStr;
                 const salForDate = getWorkerSalaryForDate(worker, dateStr);
@@ -1712,13 +1763,15 @@
             const worker = appState.workers.find(w => w.id === workerId);
             if (!worker) return;
             const rec = (appState.attendance[dateStr] && appState.attendance[dateStr][workerId]) || null;
+            const sessions = getNormalizedSessions(rec);
+            const openSession = getActiveOpenSession(rec);
             const salForDate = getWorkerSalaryForDate(worker, dateStr);
             const dailyRate = getDailyRate(salForDate, dateStr);
 
             document.getElementById('dayDetailTitle').textContent = `📅 ${worker.name} — ${dateStr}`;
             const body = document.getElementById('dayDetailBody');
 
-            if (!rec || (Number(rec.rate || 0) === 0 && !rec.timeIn)) {
+            if (!rec || (Number(rec.rate || 0) === 0 && sessions.length === 0)) {
                 body.innerHTML = `
                 <div class="p-4 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-center space-y-1">
                     <div class="text-sm font-bold text-rose-300">❌ Bu kuni ishga kelmagan</div>
@@ -1728,12 +1781,18 @@
                 const rate = Number(rec.rate || 0);
                 const hrs = rec.hours ? Number(rec.hours) : +(rate * 10).toFixed(1);
                 const earned = Math.round(rate * dailyRate);
-                const statusTxt = rec.timeIn && !rec.timeOut ? '🟢 Hozir ishda (smena ochiq)' : `✅ Ishlagan (${rate} kun)`;
+                const statusTxt = openSession ? `🟢 Hozir ishda (${sessions.length}-smena ochiq)` : `✅ Ishlagan (${rate} kun)`;
+                const sessionsHtml = sessions.map((s, idx) => `
+                    <div class="flex justify-between text-[11px] bg-slate-900/50 px-2.5 py-1.5 rounded-xl">
+                        <span class="text-slate-300">${sessions.length > 1 ? (idx + 1) + '-smena:' : 'Ish vaqti:'}</span>
+                        <span class="font-bold text-white">⏰ ${s.timeIn} – ${s.timeOut || 'Ishlamoqda'} ${s.timeOut ? '(' + s.hours + ' soat)' : ''}</span>
+                    </div>
+                `).join('');
+
                 body.innerHTML = `
                 <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 space-y-2">
                     <div class="flex justify-between"><span class="text-slate-400">Holati:</span><span class="font-bold text-emerald-300">${statusTxt}</span></div>
-                    <div class="flex justify-between"><span class="text-slate-400">Kelgan vaqti:</span><span class="font-bold text-white">⏰ ${rec.timeIn || '08:00'}</span></div>
-                    <div class="flex justify-between"><span class="text-slate-400">Ketgan vaqti:</span><span class="font-bold text-white">🏁 ${rec.timeOut || 'Hali ketmagan'}</span></div>
+                    ${sessionsHtml}
                     <div class="flex justify-between"><span class="text-slate-400">Jami ishlagan soati:</span><span class="font-bold text-sky-300">⏱️ ${hrs} soat</span></div>
                     <div class="flex justify-between"><span class="text-slate-400">Ishlangan kuni (stavka):</span><span class="font-bold text-amber-300">${rate} kun</span></div>
                     <div class="h-px bg-white/10"></div>
@@ -1779,6 +1838,7 @@
             appState.workLocation.lng = +lng.toFixed(6);
             saveState();
             drawWorkMarker(appState.workLocation.lat, appState.workLocation.lng, appState.workLocation.radius || 150);
+            sendTelegramMessage(`📍 <b>ISH JOYI (OBYEKT) GPS BELGILANDI</b>\n🌐 Koordinata: <code>${appState.workLocation.lat}, ${appState.workLocation.lng}</code>\n📏 Ruxsat etilgan radius: ${appState.workLocation.radius || 150} metr\n🗺️ <a href="https://maps.google.com/?q=${appState.workLocation.lat},${appState.workLocation.lng}">Xaritada ko‘rish</a>`);
             showToast('📍 Ish joyi nuqtasi belgilandi!');
         }
 
@@ -1895,7 +1955,17 @@
                         date: today
                     });
                 }
-                addAdminNotification(`🏗️ Yangi zakaz: ${title} (${client}) - ${formatMoney(totalPrice)}`);
+                const wNames = assignedIds.map(id => (appState.workers.find(x => x.id === id) || {}).name).filter(Boolean).join(', ');
+                const tgMsg =
+                    `🏗️ <b>YANGI ZAKAZ QO‘SHILDI</b>\n` +
+                    `📌 <b>Nomi:</b> ${title}\n` +
+                    `👤 <b>Klent:</b> ${client} ${phone ? '(' + phone + ')' : ''}\n` +
+                    `📅 <b>Muddat:</b> ${deadline}\n` +
+                    `💰 <b>Kelishilgan summa:</b> ${formatMoney(totalPrice)}\n` +
+                    `💵 <b>1-avans:</b> ${formatMoney(advance)}\n` +
+                    `👷 <b>Ishchilar:</b> ${wNames || 'Biriktirilmagan'}`;
+
+                addAdminNotification(`🏗️ Yangi zakaz: ${title} (${client}) - ${formatMoney(totalPrice)}`, tgMsg);
                 saveState();
                 this.reset();
                 renderOrdersList();
@@ -2057,6 +2127,7 @@
             o.materialCost = Number(document.getElementById('editOrderMaterialCost').value) || 0;
             o.desc = document.getElementById('editOrderDesc').value.trim();
 
+            sendTelegramMessage(`✏️ <b>ZAKAZ TAHRIRLANDI</b>\n📌 <b>Zakaz:</b> ${o.title} (${o.client})\n💰 <b>Yangi narx:</b> ${formatMoney(o.totalPrice)}\n📅 <b>Muddat:</b> ${o.deadline}`);
             saveState();
             closeEditOrderModal();
             renderOrdersList();
@@ -2101,7 +2172,14 @@
                 date: today
             });
 
-            addAdminNotification(`💵 ${o.title} (${o.client}) — ${payNum}-avans: +${formatMoney(amount)} (Jami avans: ${formatMoney(o.advance)}, Qoldiq: ${formatMoney(remaining)})`);
+            const tgMsg =
+                `💵 <b>ZAKAZ UCHUN KEYINGI TO‘LOV (${payNum}-AVANS)</b>\n` +
+                `📌 <b>Zakaz:</b> ${o.title} (${o.client})\n` +
+                `➕ <b>Berilgan pul:</b> ${formatMoney(amount)}\n` +
+                `✅ <b>Jami to‘langan:</b> ${formatMoney(o.advance)}\n` +
+                `⏳ <b>Mijozdan qoldiq:</b> ${formatMoney(remaining)}`;
+
+            addAdminNotification(`💵 ${o.title} (${o.client}) — ${payNum}-avans: +${formatMoney(amount)} (Qoldiq: ${formatMoney(remaining)})`, tgMsg);
             saveState();
             renderOrdersList();
             renderFinanceSection();
@@ -2112,7 +2190,7 @@
             const o = appState.orders.find(x => x.id === id);
             if (!o) return;
             o.status = 'Tayyor';
-            addAdminNotification(`✅ Zakaz tayyor bo'ldi: ${o.title} (${o.client})`);
+            addAdminNotification(`✅ Zakaz tayyor bo'ldi: ${o.title} (${o.client})`, `✅ <b>ZAKAZ TAYYOR BO‘LDI!</b>\n📌 <b>Zakaz:</b> ${o.title}\n👤 <b>Klent:</b> ${o.client}`);
             saveState();
             renderOrdersList();
         }
@@ -2204,8 +2282,14 @@
                 });
             }
             const resMsg = `📩 Zayavka (${req.type}) ${req.status.toLowerCase()}: ${req.reason}`;
+            const tgMsg =
+                `${approved ? '✅' : '❌'} <b>ZAYAVKA ${req.status.toUpperCase()}</b>\n` +
+                `👤 <b>Ishchi:</b> ${req.workerName}\n` +
+                `📋 <b>Turi:</b> ${req.type.toUpperCase()} ${req.amount ? '(' + (req.type === 'avans' ? formatMoney(req.amount) : req.amount + ' kun') + ')' : ''}\n` +
+                `💬 <b>Sabab:</b> ${req.reason}`;
+
             addWorkerNotification(req.workerId, resMsg, approved ? 'bonus' : 'penalty');
-            addAdminNotification(`${approved ? '✅' : '❌'} ${req.workerName} zayavkasi ${req.status.toLowerCase()}`);
+            addAdminNotification(`${approved ? '✅' : '❌'} ${req.workerName} zayavkasi ${req.status.toLowerCase()}`, tgMsg);
             saveState();
             renderAdminRequests();
             renderFinanceSection();
@@ -2405,6 +2489,7 @@
             if (!name || !login || !password || !monthlySalary) return;
 
             const today = getTodayStr();
+            const dailyRate = getDailyRate(monthlySalary, today);
             appState.workers.push({
                 id: Date.now(),
                 name,
@@ -2414,10 +2499,20 @@
                 salaryHistory: [{ effectiveDate: today, salary: monthlySalary }],
                 lastGps: null
             });
+
+            const tgMsg =
+                `👷 <b>YANGI ISHCHI QO‘SHILDI</b>\n` +
+                `👤 <b>Ismi:</b> ${name}\n` +
+                `🔑 <b>Login:</b> <code>${login}</code> | <b>Parol:</b> <code>${password}</code>\n` +
+                `💰 <b>Oylik maoshi:</b> ${formatMoney(monthlySalary)}\n` +
+                `💵 <b>Kunlik stavka:</b> ${formatMoney(dailyRate)}\n` +
+                `📅 <b>Sana:</b> ${today}`;
+
+            addAdminNotification(`👷 Yangi ishchi qo‘shildi: ${name} (${formatMoney(monthlySalary)})`, tgMsg);
             saveState();
             this.reset();
             renderAdminPanel();
-            showToast(`✅ ${name} qo'shildi!`);
+            showToast(`✅ ${name} qo'shildi va Telegramga yuborildi!`);
         });
 
         function renderWorkersManageList() {
@@ -2476,7 +2571,13 @@
             }
 
             const msg = `💰 ${w.name}ning oyligi ${today} sanasidan ${formatMoney(newSal)} etib belgilandi!`;
-            addAdminNotification(msg);
+            const tgMsg =
+                `💰 <b>ISHCHI OYLIGI YANGILANDI</b>\n` +
+                `👤 <b>Ishchi:</b> ${w.name}\n` +
+                `💵 <b>Yangi oylik:</b> ${formatMoney(newSal)} (Kunlik: ${formatMoney(getDailyRate(newSal, today))})\n` +
+                `📅 <b>Kuchga kirish sanasi:</b> ${today}`;
+
+            addAdminNotification(msg, tgMsg);
             addWorkerNotification(w.id, `💰 Sizning oylik maoshingiz ${today} sanasidan ${formatMoney(newSal)} etib belgilandi!`, 'bonus');
             saveState();
             renderAdminPanel();
@@ -2484,7 +2585,11 @@
         }
 
         function deleteWorker(id) {
-            appState.workers = appState.workers.filter(w => w.id !== id);
+            const w = appState.workers.find(x => x.id === id);
+            appState.workers = appState.workers.filter(x => x.id !== id);
+            if (w) {
+                addAdminNotification(`🗑️ Ishchi ro‘yxatdan o‘chirildi: ${w.name}`, `🗑️ <b>ISHCHI O‘CHIRILDI</b>\n👤 <b>Ismi:</b> ${w.name}\n📅 <b>Sana:</b> ${getTodayStr()} ${getTimeStr()}`);
+            }
             saveState();
             renderAdminPanel();
         }
@@ -2504,15 +2609,39 @@
             if (!amount || amount <= 0) return;
 
             const tx = { id: Date.now(), type, amount, desc, date: getTodayStr() };
-            if (['advance', 'penalty', 'bonus'].includes(type)) {
+            if (type === 'income') {
+                const tgMsg =
+                    `📥 <b>KASSAGA PUL TUSHDI</b>\n` +
+                    `➕ <b>Summa:</b> ${formatMoney(amount)}\n` +
+                    `📝 <b>Izoh:</b> ${desc}\n` +
+                    `📅 <b>Vaqt:</b> ${getTodayStr()} ${getTimeStr()}`;
+                addAdminNotification(`📥 Kassaga tushum: +${formatMoney(amount)} (${desc})`, tgMsg);
+            } else if (type === 'expense') {
+                const tgMsg =
+                    `📤 <b>KASSADAN XARAJAT / CHIQIM</b>\n` +
+                    `➖ <b>Summa:</b> ${formatMoney(amount)}\n` +
+                    `📝 <b>Izoh:</b> ${desc}\n` +
+                    `📅 <b>Vaqt:</b> ${getTodayStr()} ${getTimeStr()}`;
+                addAdminNotification(`📤 Kassadan chiqim: -${formatMoney(amount)} (${desc})`, tgMsg);
+            } else if (['advance', 'penalty', 'bonus'].includes(type)) {
                 tx.workerId = workerId;
                 const w = appState.workers.find(x => x.id === workerId);
                 const wName = w ? w.name : 'Ishchi';
                 if (type === 'advance') {
-                    addAdminNotification(`💸 ${wName}ga ${formatMoney(amount)} avans berildi (${desc})`);
+                    const tgMsg =
+                        `💸 <b>ISHCHIGA AVANS BERILDI</b>\n` +
+                        `👤 <b>Ishchi:</b> ${wName}\n` +
+                        `💰 <b>Summa:</b> ${formatMoney(amount)}\n` +
+                        `📝 <b>Izoh:</b> ${desc}`;
+                    addAdminNotification(`💸 ${wName}ga ${formatMoney(amount)} avans berildi (${desc})`, tgMsg);
                     addWorkerNotification(workerId, `💸 Sizga ${formatMoney(amount)} avans berildi. Izoh: ${desc}`, 'advance');
                 } else if (type === 'penalty') {
-                    addAdminNotification(`⚠️ ${wName}ga ${formatMoney(amount)} jarima yozildi (${desc})`);
+                    const tgMsg =
+                        `⚠️ <b>ISHCHIGA JARIMA YOZILDI</b>\n` +
+                        `👤 <b>Ishchi:</b> ${wName}\n` +
+                        `❗ <b>Jarima summasi:</b> ${formatMoney(amount)}\n` +
+                        `📝 <b>Sabab:</b> ${desc}`;
+                    addAdminNotification(`⚠️ ${wName}ga ${formatMoney(amount)} jarima yozildi (${desc})`, tgMsg);
                     addWorkerNotification(workerId, `⚠️ DIQQAT! Sizga ${formatMoney(amount)} jarima yozildi. Sabab: ${desc}`, 'penalty');
                     appState.messages.push({
                         id: Date.now() + 2,
@@ -2525,7 +2654,12 @@
                         time: getTimeStr()
                     });
                 } else if (type === 'bonus') {
-                    addAdminNotification(`🎁 ${wName}ga ${formatMoney(amount)} bonus yozildi (${desc})`);
+                    const tgMsg =
+                        `🎁 <b>ISHCHIGA BONUS YOZILDI</b>\n` +
+                        `👤 <b>Ishchi:</b> ${wName}\n` +
+                        `➕ <b>Bonus summasi:</b> ${formatMoney(amount)}\n` +
+                        `📝 <b>Sabab:</b> ${desc}`;
+                    addAdminNotification(`🎁 ${wName}ga ${formatMoney(amount)} bonus yozildi (${desc})`, tgMsg);
                     addWorkerNotification(workerId, `🎁 Tabriklaymiz! Sizga ${formatMoney(amount)} bonus yozildi. Sabab: ${desc}`, 'bonus');
                     appState.messages.push({
                         id: Date.now() + 2,
@@ -2666,7 +2800,13 @@
 
             appState.dailyPlans[today][currentUser.id] = choice;
             const label = choice === 'yes' ? '✅ Ha, bugun ishga chiqaman' : "❌ Yo'q, bugun ishga chiqmayman";
-            addAdminNotification(`☀️ ${currentUser.name}: ${label}`);
+            const tgMsg =
+                `☀️ <b>BUGUNGI ISH REJASI</b>\n` +
+                `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
+                `📋 <b>Javob:</b> ${label}\n` +
+                `📅 <b>Sana:</b> ${today} (${getTimeStr()})`;
+
+            addAdminNotification(`☀️ ${currentUser.name}: ${label}`, tgMsg);
             saveState();
 
             const card = document.getElementById('workerPlanCard');
@@ -2718,7 +2858,7 @@
         // SOAT 18:00 BO'LGANDA "ISHDAN KETDIM" BOSILMAGAN BO'LSA SMS OVOZI BILAN ESLATMA
         function checkEighteenReminder(now, today, rec) {
             const alertBanner = document.getElementById('workerCheckoutAlertBanner');
-            const isWorkingUnfinished = Boolean(rec && rec.timeIn && !rec.timeOut);
+            const isWorkingUnfinished = Boolean(getActiveOpenSession(rec));
             const isPast18 = now.getHours() >= 18;
 
             if (!isWorkingUnfinished || !isPast18) {
@@ -2730,7 +2870,6 @@
 
             const reminderKey = `samraf_18_alert_${currentUser.id}_${today}`;
             const lastAlertTs = Number(localStorage.getItem(reminderKey) || 0);
-            // 18:00 da darhol SMS ovozi chalinadi va bosmaguncha har 5 daqiqada qayta eslatadi
             if (!lastAlertTs || (Date.now() - lastAlertTs) >= 5 * 60 * 1000) {
                 localStorage.setItem(reminderKey, String(Date.now()));
                 playSmsNotificationSound();
@@ -2744,6 +2883,7 @@
                         '⏰ Soat 18:00 bo‘ldi! Ishni tugatgan bo‘lsangiz "Ishdan ketdim" tugmasini bosing.',
                         'advance'
                     );
+                    sendTelegramMessage(`⏰ <b>18:00 ESLATMA</b>\n👤 <b>${currentUser.name}</b> hali "Ishdan ketdim" tugmasini bosmadi!`);
                     saveState();
                     renderWorkerNotificationsList();
                 }
@@ -2762,6 +2902,8 @@
             }
 
             const rec = (appState.attendance[today] && appState.attendance[today][currentUser.id]) || null;
+            const sessions = getNormalizedSessions(rec);
+            const openSession = getActiveOpenSession(rec);
             checkEighteenReminder(now, today, rec);
 
             const inBtn = document.getElementById('workerCheckInBtn');
@@ -2769,11 +2911,34 @@
             const timerEl = document.getElementById('workerLiveTimerText');
             const calcEl = document.getElementById('workerTodayCalcText');
             const badgeEl = document.getElementById('workerPunctualityBadge');
+            const sessionsBox = document.getElementById('workerSessionsSummaryBox');
 
-            if (!rec || !rec.timeIn) {
+            if (sessionsBox) {
+                if (sessions.length > 0) {
+                    sessionsBox.classList.remove('hidden');
+                    sessionsBox.innerHTML = sessions.map((s, idx) => `
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">${idx + 1}-smena:</span>
+                            <span class="font-semibold text-white">⏰ ${s.timeIn} – ${s.timeOut || 'Ishlamoqda'} ${s.timeOut ? '(' + s.hours + ' soat)' : ''}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    sessionsBox.classList.add('hidden');
+                }
+            }
+
+            let completedMins = 0;
+            sessions.forEach(s => {
+                if (s.timeIn && s.timeOut) {
+                    completedMins += calcMinutesBetween(s.timeIn, s.timeOut);
+                }
+            });
+
+            if (sessions.length === 0) {
                 if (inBtn) {
                     inBtn.disabled = false;
-                    inBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+                    inBtn.innerHTML = '🟢 Ishga keldim';
+                    inBtn.className = 'py-3.5 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/30 active:scale-95 transition flex items-center justify-center gap-1.5';
                 }
                 if (outBtn) {
                     outBtn.disabled = true;
@@ -2785,35 +2950,51 @@
                     badgeEl.textContent = '⏳ Smena boshlanishi kutilmoqda';
                     badgeEl.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-800/80 border border-white/10 text-[11px] text-slate-300';
                 }
-            } else if (rec.timeIn && !rec.timeOut) {
+            } else if (openSession) {
                 if (inBtn) {
                     inBtn.disabled = true;
-                    inBtn.classList.add('opacity-40', 'cursor-not-allowed');
+                    inBtn.innerHTML = sessions.length > 1 ? `🟢 ${sessions.length}-smena faol` : '🟢 Ishda';
+                    inBtn.className = 'py-3.5 px-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs opacity-40 cursor-not-allowed flex items-center justify-center gap-1.5';
                 }
                 if (outBtn) {
                     outBtn.disabled = false;
                     outBtn.classList.remove('opacity-40', 'cursor-not-allowed');
                 }
-                const [inH, inM] = rec.timeIn.split(':').map(Number);
+                const [inH, inM] = openSession.timeIn.split(':').map(Number);
                 const startObj = new Date(now.getFullYear(), now.getMonth(), now.getDate(), inH, inM, 0);
-                let diffSec = Math.max(0, Math.floor((now - startObj) / 1000));
-                const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
-                const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
-                const s = String(diffSec % 60).padStart(2, '0');
+                const currentSessionSec = Math.max(0, Math.floor((now - startObj) / 1000));
+                const totalSec = (completedMins * 60) + currentSessionSec;
+                const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+                const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+                const s = String(totalSec % 60).padStart(2, '0');
                 if (timerEl) timerEl.textContent = `${h}:${m}:${s}`;
-                if (calcEl) calcEl.textContent = 'Ish tugaganda ko‘rinadi';
+                if (calcEl) {
+                    if (rec.rate > 0) {
+                        const salForToday = getWorkerSalaryForDate(currentUser, today);
+                        const earnedSoFar = Math.round((Number(rec.rate) || 0) * getDailyRate(salForToday, today));
+                        calcEl.textContent = `Hozircha: ${rec.rate} kun (${formatShortMoney(earnedSoFar)})`;
+                    } else {
+                        calcEl.textContent = 'Ish tugaganda ko‘rinadi';
+                    }
+                }
 
-                const isLate = inH > 8 || (inH === 8 && inM > 15);
+                const [firstInH, firstInM] = sessions[0].timeIn.split(':').map(Number);
+                const isLate = firstInH > 8 || (firstInH === 8 && firstInM > 15);
                 if (badgeEl) {
-                    badgeEl.textContent = isLate ? `⚠️ Kechikib kelgan (${rec.timeIn})` : `✅ O‘z vaqtida kelgan (${rec.timeIn})`;
-                    badgeEl.className = isLate
+                    badgeEl.textContent = sessions.length > 1
+                        ? `🔄 Qo‘shimcha ${sessions.length}-smena davom etmoqda (${openSession.timeIn} dan)`
+                        : (isLate ? `⚠️ Kechikib kelgan (${openSession.timeIn})` : `✅ O‘z vaqtida kelgan (${openSession.timeIn})`);
+                    badgeEl.className = sessions.length > 1
+                        ? 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/35 text-[11px] text-sky-200 font-medium'
+                        : isLate
                         ? 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/35 text-[11px] text-amber-200 font-medium'
                         : 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-[11px] text-emerald-200 font-medium';
                 }
             } else {
                 if (inBtn) {
-                    inBtn.disabled = true;
-                    inBtn.classList.add('opacity-40', 'cursor-not-allowed');
+                    inBtn.disabled = false;
+                    inBtn.innerHTML = `🔄 Qo‘shimcha ish (${sessions.length + 1}-smena)`;
+                    inBtn.className = 'py-3.5 px-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-[11px] shadow-lg shadow-sky-500/30 active:scale-95 transition flex items-center justify-center gap-1 text-center leading-tight';
                 }
                 if (outBtn) {
                     outBtn.disabled = true;
@@ -2822,10 +3003,10 @@
                 const hrs = rec.hours || +(Number(rec.rate || 1) * 10).toFixed(1);
                 const salForToday = getWorkerSalaryForDate(currentUser, today);
                 const earnedToday = Math.round((Number(rec.rate) || 0) * getDailyRate(salForToday, today));
-                if (timerEl) timerEl.textContent = `${hrs} soat (${rec.timeIn}–${rec.timeOut})`;
+                if (timerEl) timerEl.textContent = `Jami: ${hrs} soat`;
                 if (calcEl) calcEl.textContent = `${rec.rate} kun • ${formatMoney(earnedToday)}`;
                 if (badgeEl) {
-                    badgeEl.textContent = '🔒 Bugungi smena yakunlandi (ertaga yana ochiladi)';
+                    badgeEl.textContent = `✅ ${sessions.length}-smena yakunlandi • Boshqa ish bo‘lsa qo‘shimcha boshlang`;
                     badgeEl.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/35 text-[11px] text-sky-200 font-medium';
                 }
             }
@@ -2836,8 +3017,10 @@
             const today = getTodayStr();
             if (!appState.attendance[today]) appState.attendance[today] = {};
             const existing = appState.attendance[today][currentUser.id];
-            if (existing && existing.timeIn) {
-                showToast('Siz bugun allaqachon ishga kelganingizni belgilagansiz!');
+            const openSession = getActiveOpenSession(existing);
+
+            if (openSession) {
+                showToast('Sizda hozir faol ish smenasi ochiq! Avval "Ishdan ketdim" ni bosing.');
                 return;
             }
 
@@ -2854,7 +3037,10 @@
                 const wl = appState.workLocation;
                 let dist = 0;
 
-                if (wl && wl.lat && wl.lng) {
+                const prevSessions = getNormalizedSessions(existing);
+                const isExtraShift = prevSessions.length > 0;
+
+                if (!isExtraShift && wl && wl.lat && wl.lng) {
                     dist = calcDistanceMeters(lat, lng, wl.lat, wl.lng);
                     const allowedRadius = wl.radius || 150;
                     if (dist > allowedRadius) {
@@ -2862,6 +3048,8 @@
                         showToast(`❌ Uydan bosib bo‘lmaydi! Obyektgacha ${dist}m bor.`);
                         return;
                     }
+                } else if (wl && wl.lat && wl.lng) {
+                    dist = calcDistanceMeters(lat, lng, wl.lat, wl.lng);
                 }
 
                 const nowTime = getTimeStr();
@@ -2869,46 +3057,62 @@
                 const isLate = inH > 8 || (inH === 8 && inM > 15);
                 const punctualityTxt = isLate ? '⚠️ Kechikib keldi' : "✅ O'z vaqtida keldi";
 
-                const alreadyArrivedToday = Object.values(appState.attendance[today] || {}).some(r => r && r.timeIn);
+                const alreadyArrivedToday = Object.values(appState.attendance[today] || {}).some(r => getNormalizedSessions(r).length > 0);
                 const isFirstToday = !alreadyArrivedToday;
 
+                const updatedSessions = [...prevSessions, { timeIn: nowTime, timeOut: null, hours: 0 }];
+                const shiftNum = updatedSessions.length;
+
                 appState.attendance[today][currentUser.id] = {
-                    rate: 0,
-                    timeIn: nowTime,
+                    rate: existing ? (Number(existing.rate) || 0) : 0,
+                    timeIn: updatedSessions[0].timeIn,
                     timeOut: null,
-                    locked: false
+                    hours: existing ? (Number(existing.hours) || 0) : 0,
+                    sessions: updatedSessions,
+                    locked: existing ? Boolean(existing.locked) : false
                 };
 
                 const wObj = appState.workers.find(w => w.id === currentUser.id);
                 if (wObj) wObj.lastGps = { lat, lng, time: `${today} ${nowTime}`, distance: dist };
 
-                const locNote = (wl && wl.lat) ? `Obyekt hududida (${dist} m)` : 'Obyekt nuqtasi hali belgilanmagan (ochiq ruxsat)';
+                const locNote = isExtraShift
+                    ? `Qo‘shimcha obyekt (${shiftNum}-smena)`
+                    : (wl && wl.lat) ? `Obyekt hududida (${dist} m)` : 'Obyekt nuqtasi belgilanmagan';
                 const mapLink = `https://maps.google.com/?q=${lat},${lng}`;
-                const tgMsg =
-                    `🟢 <b>ISHGA KELDI</b>\n` +
-                    `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
-                    `📅 <b>Sana:</b> ${today}\n` +
-                    `⏰ <b>Kelgan vaqt:</b> ${nowTime}\n` +
-                    (isFirstToday ? `🏆 <b>Bugun birinchi bo‘lib ishga keldi — Bugungi ish boshlandi!</b>\n` : '') +
-                    `✅ <b>Holat:</b> ${punctualityTxt}\n` +
-                    `📍 <b>Joylashuv:</b> ${locNote}\n` +
-                    `🗺️ <a href="${mapLink}">Xaritada ko‘rish</a>`;
+                const tgMsg = isExtraShift
+                    ? `🔄 <b>QO‘SHIMCHA ISH BOSHLANDI (${shiftNum}-SMENA)</b>\n` +
+                      `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
+                      `📅 <b>Sana:</b> ${today}\n` +
+                      `⏰ <b>Boshlangan vaqt:</b> ${nowTime}\n` +
+                      `📍 <b>Joylashuv:</b> ${locNote}\n` +
+                      `🗺️ <a href="${mapLink}">Xaritada ko‘rish</a>`
+                    : `🟢 <b>ISHGA KELDI</b>\n` +
+                      `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
+                      `📅 <b>Sana:</b> ${today}\n` +
+                      `⏰ <b>Kelgan vaqt:</b> ${nowTime}\n` +
+                      (isFirstToday ? `🏆 <b>Bugun birinchi bo‘lib ishga keldi — Bugungi ish boshlandi!</b>\n` : '') +
+                      `✅ <b>Holat:</b> ${punctualityTxt}\n` +
+                      `📍 <b>Joylashuv:</b> ${locNote}\n` +
+                      `🗺️ <a href="${mapLink}">Xaritada ko‘rish</a>`;
 
-                sendTelegramMessage(tgMsg);
                 addAdminNotification(
-                    isFirstToday
+                    isExtraShift
+                        ? `🔄 ${currentUser.name} qo‘shimcha ish (${shiftNum}-smena) boshladi (${nowTime})`
+                        : isFirstToday
                         ? `🏆 ${currentUser.name} birinchi bo‘lib keldi (${nowTime}) — Bugungi ish boshlandi!`
                         : `🟢 ${currentUser.name} ishga keldi (${nowTime})`,
-                    false
+                    tgMsg
                 );
 
                 saveState();
-                resBox.textContent = isFirstToday
+                resBox.textContent = isExtraShift
+                    ? `🔄 Qo‘shimcha ${shiftNum}-smena boshlandi (${nowTime})!`
+                    : isFirstToday
                     ? `🏆 Birinchi bo'lib keldingiz (${nowTime})! Bugungi ish boshlandi.`
                     : `✅ Ishga kelganingiz tasdiqlandi (${nowTime})`;
                 updateWorkerLiveStatus();
                 renderWorkerCalendarWidget();
-                showToast(isFirstToday ? '🏆 Bugungi ish boshlandi!' : '✅ Ishga keldingiz!');
+                showToast(isExtraShift ? `🔄 ${shiftNum}-smena boshlandi!` : isFirstToday ? '🏆 Bugungi ish boshlandi!' : '✅ Ishga keldingiz!');
             }, () => {
                 resBox.textContent = '❌ GPS ruxsatini yoqing!';
                 showToast('❌ Joylashuvni (GPS) yoqing!');
@@ -2919,56 +3123,69 @@
             unlockAudioContext();
             const today = getTodayStr();
             const rec = appState.attendance[today] && appState.attendance[today][currentUser.id];
-            if (!rec || !rec.timeIn) {
-                showToast('Avval "Ishga keldim" tugmasini bosing!');
-                return;
-            }
-            if (rec.timeOut) {
-                showToast('Bugungi ish allaqachon tugatilgan!');
+            const sessions = getNormalizedSessions(rec);
+            const openSession = getActiveOpenSession(rec);
+
+            if (!rec || !openSession) {
+                showToast('Avval "Ishga keldim" yoki "Qo‘shimcha ish" tugmasini bosing!');
                 return;
             }
 
             const nowTime = getTimeStr();
-            const { hours, rate } = calcHoursAndRate(rec.timeIn, nowTime);
+            const sessionMins = calcMinutesBetween(openSession.timeIn, nowTime);
+            openSession.timeOut = nowTime;
+            openSession.hours = +(sessionMins / 60).toFixed(1);
 
+            let totalMins = 0;
+            sessions.forEach(s => {
+                if (s.timeIn && s.timeOut) {
+                    totalMins += calcMinutesBetween(s.timeIn, s.timeOut);
+                }
+            });
+
+            const totalHours = +(totalMins / 60).toFixed(1);
+            const totalRate = rateFromTotalHours(totalHours);
+            const shiftNum = sessions.length;
+
+            rec.sessions = sessions;
+            rec.timeIn = sessions[0].timeIn;
             rec.timeOut = nowTime;
-            rec.hours = hours;
-            rec.rate = rate;
+            rec.hours = totalHours;
+            rec.rate = totalRate;
             rec.locked = true;
 
             const activeAfterMe = Object.entries(appState.attendance[today] || {}).some(([wid, r]) => {
-                return Number(wid) !== Number(currentUser.id) && r && r.timeIn && !r.timeOut;
+                return Number(wid) !== Number(currentUser.id) && Boolean(getActiveOpenSession(r));
             });
             const isLastWorkerToday = !activeAfterMe;
 
             const salForToday = getWorkerSalaryForDate(currentUser, today);
-            const earnedToday = Math.round(rate * getDailyRate(salForToday, today));
+            const earnedToday = Math.round(totalRate * getDailyRate(salForToday, today));
             const tgMsg =
-                `🔴 <b>ISHNI TUGATDI (ISHDAN KETDI)</b>\n` +
+                `🔴 <b>ISHDAN KETDI (${shiftNum}-SMENA YAKUNLANDI)</b>\n` +
                 `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
                 `📅 <b>Sana:</b> ${today}\n` +
-                `⏰ <b>Kelgan vaqt:</b> ${rec.timeIn}\n` +
-                `🏁 <b>Ketgan vaqt:</b> ${nowTime}\n` +
-                `⏱️ <b>Jami ishlagan:</b> ${hours} soat (${rate} kun)\n` +
+                `⏰ <b>Smena vaqti:</b> ${openSession.timeIn} – ${nowTime} (${openSession.hours} soat)\n` +
+                `⏱️ <b>Bugungi jami:</b> ${totalHours} soat (${totalRate} kun)\n` +
                 `💰 <b>Bugungi hisob:</b> ${formatMoney(earnedToday)}\n` +
                 (isLastWorkerToday ? `\n🏁 <b>Oxirgi ishchi ishini tugatdi — BUGUNGI ISH TUGATILDI!</b>` : '');
 
-            sendTelegramMessage(tgMsg);
             addAdminNotification(
-                isLastWorkerToday
-                    ? `🏁 ${currentUser.name} ishni tugatdi (${nowTime}, ${rate} kun) — BUGUNGI ISH TUGATILDI!`
-                    : `🔴 ${currentUser.name} ishni tugatdi (${nowTime}, ${hours} soat, ${rate} kun)`,
-                false
+                shiftNum > 1
+                    ? `🔴 ${currentUser.name} ${shiftNum}-smenani tugatdi (${nowTime}) — Jami: ${totalHours} soat (${totalRate} kun)`
+                    : isLastWorkerToday
+                    ? `🏁 ${currentUser.name} ishni tugatdi (${nowTime}, ${totalRate} kun) — BUGUNGI ISH TUGATILDI!`
+                    : `🔴 ${currentUser.name} ishni tugatdi (${nowTime}, ${totalHours} soat, ${totalRate} kun)`,
+                tgMsg
             );
 
             saveState();
             const alertBanner = document.getElementById('workerCheckoutAlertBanner');
             if (alertBanner) alertBanner.classList.add('hidden');
-            document.getElementById('workerGpsResult').textContent = isLastWorkerToday
-                ? `🏁 Oxirgi ishchi bo'lib ishni tugatdingiz! Bugungi ish tugatildi.`
-                : `🏁 Ish tugatildi: ${hours} soat (${rate} kun). Tugmalar ertangi kungacha yopildi.`;
+            document.getElementById('workerGpsResult').textContent =
+                `🏁 ${shiftNum}-smena tugatildi (${openSession.hours} soat). Bugungi jami: ${totalHours} soat (${totalRate} kun).`;
             renderWorkerPanel();
-            showToast(isLastWorkerToday ? '🏁 Bugungi ish tugatildi!' : `✅ Ish yakunlandi: ${rate} kun!`);
+            showToast(`✅ ${shiftNum}-smena yakunlandi! Jami: ${totalRate} kun`);
         }
 
         function renderWorkerPanel() {
@@ -2995,7 +3212,11 @@
             Object.entries(appState.attendance).forEach(([date, obj]) => {
                 if (obj[w.id] && obj[w.id].rate > 0) {
                     const salD = getWorkerSalaryForDate(w, date);
-                    items.push({ date, text: `Ish kuni: ${obj[w.id].rate} kun (${obj[w.id].timeIn || ''}-${obj[w.id].timeOut || ''})`, amount: `+${formatMoney(obj[w.id].rate * getDailyRate(salD, date))}`, color: 'text-emerald-400' });
+                    const sList = getNormalizedSessions(obj[w.id]);
+                    const rangeTxt = sList.length > 1
+                        ? `${sList.length} smena, ${obj[w.id].hours} soat`
+                        : `${obj[w.id].timeIn || ''}-${obj[w.id].timeOut || ''}`;
+                    items.push({ date, text: `Ish kuni: ${obj[w.id].rate} kun (${rangeTxt})`, amount: `+${formatMoney(obj[w.id].rate * getDailyRate(salD, date))}`, color: 'text-emerald-400' });
                 }
             });
             appState.transactions.filter(t => t.workerId === w.id).forEach(t => {
@@ -3059,11 +3280,17 @@
                 status: 'Kutilmoqda',
                 date: getTodayStr()
             });
-            addAdminNotification(`📩 Yangi zayavka (${currentUser.name}): ${type} - ${reason}`);
+            const tgMsg =
+                `📩 <b>YANGI ZAYAVKA KELDI</b>\n` +
+                `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
+                `📋 <b>Turi:</b> ${type.toUpperCase()} ${amount ? '(' + (type === 'avans' ? formatMoney(amount) : amount + ' kun') + ')' : ''}\n` +
+                `💬 <b>Sabab:</b> ${reason}`;
+
+            addAdminNotification(`📩 Yangi zayavka (${currentUser.name}): ${type} - ${reason}`, tgMsg);
             saveState();
             this.reset();
             renderWorkerPanel();
-            showToast('✅ Zayavka Boshliqqa yuborildi!');
+            showToast('✅ Zayavka Boshliqqa va Telegramga yuborildi!');
         });
 
         // STARTUP
