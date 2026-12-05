@@ -410,16 +410,6 @@
 
             <!-- TAB 7: SOZLAMALAR -->
             <div id="admin-sozlamalar" class="hidden space-y-4">
-                <div class="liquid-card rounded-3xl p-4 space-y-3 border border-emerald-400/25">
-                    <div class="flex justify-between items-center">
-                        <h3 class="text-sm font-semibold text-white">🔄 Online Sinxronizatsiya (Bulutli baza)</h3>
-                        <span id="fbStatusText" class="text-[11px] text-emerald-300 font-medium">Ulangan</span>
-                    </div>
-                    <p class="text-[11px] text-slate-300">Barcha qurilmalar (Boshliq, Prorab, Ishchilar) avtomatik sinxronlanadi.</p>
-                    <input type="text" id="firebaseUrlInput" placeholder="Firebase URL" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                    <button onclick="saveCloudAndTgSettings()" class="liquid-btn-primary w-full py-2.5 rounded-xl text-xs font-semibold text-white">Saqlash va Ulash</button>
-                </div>
-
                 <div class="liquid-card rounded-3xl p-4 space-y-3">
                     <h3 class="text-sm font-semibold text-white">Boshliq va Prorab Login/Parol Sozlamalari</h3>
                     <div class="grid grid-cols-2 gap-2">
@@ -1204,7 +1194,6 @@
         function updateSyncBadge(online) {
             const badge = document.getElementById('syncBadge');
             const dot = document.getElementById('fbStatusDot');
-            const txt = document.getElementById('fbStatusText');
             if (badge) {
                 badge.textContent = online ? 'Online' : 'Offline';
                 badge.className = online
@@ -1212,7 +1201,6 @@
                     : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0';
             }
             if (dot) dot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-amber-400'} border border-slate-900`;
-            if (txt) txt.textContent = online ? 'Firebase ulangan' : 'Offline rejim';
         }
 
         function sendBrowserNotification(title, body) {
@@ -1400,7 +1388,6 @@
             populateManualAttWorkers();
             renderManualAttHistory();
             renderWarehouseList();
-            document.getElementById('firebaseUrlInput').value = appState.cloudSettings.firebaseUrl || '';
             document.getElementById('setAdminLogin').value = appState.authSettings.adminLogin || 'admin';
             document.getElementById('setAdminPass').value = appState.authSettings.adminPass || '777';
             document.getElementById('setProrabLogin').value = appState.authSettings.prorabLogin || 'prorab';
@@ -2780,13 +2767,6 @@
         }
 
         // SOZLAMALAR
-        function saveCloudAndTgSettings() {
-            appState.cloudSettings.firebaseUrl = document.getElementById('firebaseUrlInput').value.trim() || DEFAULT_FIREBASE_URL;
-            localStorage.setItem('samraf_davomat_v1', JSON.stringify(appState));
-            pushStateToFirebase(true);
-            showToast('✅ Online baza sozlamalari saqlandi!');
-        }
-
         function saveRoleCredentials() {
             const adminLogin = document.getElementById('setAdminLogin').value.trim();
             const adminPass = document.getElementById('setAdminPass').value.trim();
