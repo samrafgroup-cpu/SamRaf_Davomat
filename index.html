@@ -17,6 +17,7 @@
             background: radial-gradient(circle at 15% 15%, #19324d 0%, #0d1726 55%, #070b14 100%);
             min-height: 100vh;
             color: #f8fafc;
+            overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
         }
         .liquid-card {
@@ -283,15 +284,15 @@
 
                 <form id="addOrderForm" class="liquid-card rounded-3xl p-4 space-y-3 border border-sky-400/20">
                     <h3 class="text-sm font-bold text-white flex items-center gap-1.5">➕ Yangi Zakaz qo‘shish</h3>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input type="text" id="orderTitle" required placeholder="Zakaz nomi (masalan: Darvoza)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
                         <input type="text" id="orderClient" required placeholder="Klent ismi" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input type="tel" id="orderPhone" placeholder="Klent tel (+998...)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
                         <input type="date" id="orderDeadline" required class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <input type="number" id="orderTotalPrice" required placeholder="Kelishilgan narx" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
                         <input type="number" id="orderAdvance" placeholder="1-avans (so'm)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
                         <input type="number" id="orderMaterialCost" placeholder="Material xarajati" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
@@ -393,7 +394,14 @@
                     <div id="adminPrivateSelectWrap" class="hidden">
                         <select id="adminChatWorkerSelect" onchange="renderAdminChatMessages()" class="liquid-input w-full px-3 py-2 rounded-xl text-xs text-white bg-slate-900"></select>
                     </div>
-                    <div id="adminChatBox" class="h-64 overflow-y-auto space-y-2 p-2.5 rounded-2xl bg-slate-950/50 border border-white/10"></div>
+                    <div id="adminChatBox" class="h-72 overflow-y-auto space-y-2.5 p-3 rounded-2xl bg-[#09121e]/90 border border-white/10" style="background-image: radial-gradient(rgba(56,189,248,0.07) 1px, transparent 0); background-size: 18px 18px;"></div>
+                    <div id="adminReplyPreview" class="hidden px-3 py-2 rounded-xl bg-sky-500/15 border-l-4 border-sky-400 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <div id="adminReplyAuthor" class="font-bold text-sky-300 text-[11px]"></div>
+                            <div id="adminReplyText" class="text-slate-300 text-[11px] truncate"></div>
+                        </div>
+                        <button type="button" onclick="cancelChatReply('admin')" class="text-slate-400 hover:text-white px-1.5">✕</button>
+                    </div>
                     <div class="flex items-center gap-1.5">
                         <label class="p-2.5 rounded-xl bg-slate-800 text-sky-300 cursor-pointer shrink-0">
                             📷
@@ -402,8 +410,8 @@
                         <button type="button" id="adminVoiceBtn" onclick="toggleVoiceRecord('admin')" class="p-2.5 rounded-xl bg-slate-800 text-rose-300 shrink-0">
                             🎤
                         </button>
-                        <input type="text" id="adminChatInput" placeholder="Xabar yozing..." class="liquid-input flex-1 px-3 py-2.5 rounded-xl text-xs text-white">
-                        <button onclick="sendChatText('admin')" class="px-4 py-2.5 rounded-xl liquid-btn-primary text-xs font-semibold text-white shrink-0">➤</button>
+                        <input type="text" id="adminChatInput" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatText('admin');}" placeholder="Xabar yozing..." class="liquid-input flex-1 px-3.5 py-2.5 rounded-2xl text-xs text-white">
+                        <button onclick="sendChatText('admin')" class="w-10 h-10 rounded-full liquid-btn-primary text-sm font-bold text-white shrink-0 flex items-center justify-center">➤</button>
                     </div>
                 </div>
             </div>
@@ -553,6 +561,7 @@
                     </button>
                     <button id="tab-chat" onclick="switchAdminTab('chat')" class="dock-tab" title="Chat">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                        <span id="adminChatUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow">0</span>
                     </button>
                     <button id="tab-sozlamalar" onclick="switchAdminTab('sozlamalar')" class="dock-tab" title="Sozlamalar">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -689,7 +698,10 @@
                 <button id="wtab-hisob" onclick="switchWorkerTab('hisob')" class="py-2 rounded-xl bg-sky-500/30 text-white">Hisobim</button>
                 <button id="wtab-zakaz" onclick="switchWorkerTab('zakaz')" class="py-2 rounded-xl text-slate-400">Zakazlar</button>
                 <button id="wtab-zayavka" onclick="switchWorkerTab('zayavka')" class="py-2 rounded-xl text-slate-400">Zayavka</button>
-                <button id="wtab-chat" onclick="switchWorkerTab('chat')" class="py-2 rounded-xl text-slate-400">Chat</button>
+                <button id="wtab-chat" onclick="switchWorkerTab('chat')" class="relative py-2 rounded-xl text-slate-400 flex items-center justify-center gap-1">
+                    <span>Chat</span>
+                    <span id="workerChatUnreadBadge" class="hidden min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+                </button>
             </div>
 
             <!-- WORKER TAB 1: HISOBIM -->
@@ -780,7 +792,14 @@
                         <button id="wChatModeGroup" onclick="setWorkerChatMode('group')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-sky-500/30 text-white border border-sky-400/40">👥 Gruppa (Hamma)</button>
                         <button id="wChatModePrivate" onclick="setWorkerChatMode('private')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-400">💬 Boshliqqa SMS</button>
                     </div>
-                    <div id="workerChatBox" class="h-64 overflow-y-auto space-y-2 p-2.5 rounded-2xl bg-slate-950/50 border border-white/10"></div>
+                    <div id="workerChatBox" class="h-72 overflow-y-auto space-y-2.5 p-3 rounded-2xl bg-[#09121e]/90 border border-white/10" style="background-image: radial-gradient(rgba(56,189,248,0.07) 1px, transparent 0); background-size: 18px 18px;"></div>
+                    <div id="workerReplyPreview" class="hidden px-3 py-2 rounded-xl bg-sky-500/15 border-l-4 border-sky-400 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <div id="workerReplyAuthor" class="font-bold text-sky-300 text-[11px]"></div>
+                            <div id="workerReplyText" class="text-slate-300 text-[11px] truncate"></div>
+                        </div>
+                        <button type="button" onclick="cancelChatReply('worker')" class="text-slate-400 hover:text-white px-1.5">✕</button>
+                    </div>
                     <div class="flex items-center gap-1.5">
                         <label class="p-2.5 rounded-xl bg-slate-800 text-sky-300 cursor-pointer shrink-0">
                             📷
@@ -789,8 +808,8 @@
                         <button type="button" id="workerVoiceBtn" onclick="toggleVoiceRecord('worker')" class="p-2.5 rounded-xl bg-slate-800 text-rose-300 shrink-0">
                             🎤
                         </button>
-                        <input type="text" id="workerChatInput" placeholder="Xabar yozing..." class="liquid-input flex-1 px-3 py-2.5 rounded-xl text-xs text-white">
-                        <button onclick="sendChatText('worker')" class="px-4 py-2.5 rounded-xl liquid-btn-primary text-xs font-semibold text-white shrink-0">➤</button>
+                        <input type="text" id="workerChatInput" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatText('worker');}" placeholder="Xabar yozing..." class="liquid-input flex-1 px-3.5 py-2.5 rounded-2xl text-xs text-white">
+                        <button onclick="sendChatText('worker')" class="w-10 h-10 rounded-full liquid-btn-primary text-sm font-bold text-white shrink-0 flex items-center justify-center">➤</button>
                     </div>
                 </div>
             </div>
@@ -1057,6 +1076,9 @@
         let audioChunks = [];
         let isRecording = false;
         let lastNotifCount = (appState.adminNotifications || []).length;
+        let lastChatCount = (appState.messages || []).length;
+        let activeReplyTarget = { admin: null, worker: null };
+        let currentWorkerTab = 'hisob';
         let workerLiveInterval = null;
         let sharedAudioCtx = null;
         let initialSyncDone = false;
@@ -1165,6 +1187,23 @@
                     }
                     lastNotifCount = newNotifs.length;
 
+                    const allMsgs = appState.messages || [];
+                    if (initialSyncDone && currentUser && allMsgs.length > lastChatCount) {
+                        const newestMsg = allMsgs[allMsgs.length - 1];
+                        const isFromMe = (currentUser.role === 'admin' || currentUser.role === 'prorab')
+                            ? (newestMsg.senderRole === 'admin' || newestMsg.senderRole === 'prorab')
+                            : (Number(newestMsg.senderId) === Number(currentUser.id));
+                        const isRelevantToWorker = currentUser.role !== 'worker' || newestMsg.channel === 'group' || Number(newestMsg.workerId) === Number(currentUser.id);
+                        if (!isFromMe && isRelevantToWorker) {
+                            playSmsNotificationSound();
+                            const previewTxt = newestMsg.type === 'text' ? newestMsg.content : '📎 Media xabar';
+                            showToast(`💬 ${newestMsg.senderName}: ${previewTxt}`);
+                            sendBrowserNotification(`SamRaf Chat — ${newestMsg.senderName}`, previewTxt);
+                        }
+                    }
+                    lastChatCount = allMsgs.length;
+                    updateChatUnreadBadges();
+
                     if (currentUser) {
                         if (currentUser.role === 'admin' || currentUser.role === 'prorab') {
                             renderAdminNotifications();
@@ -1172,12 +1211,18 @@
                             renderAdminCalendarWidget();
                             renderAdminRequests();
                             renderAdminAnnouncementsList();
-                            if (currentAdminTab === 'chat') renderAdminChatMessages();
+                            if (currentAdminTab === 'chat') {
+                                markChatAsRead('admin');
+                                renderAdminChatMessages();
+                            }
                         } else if (currentUser.role === 'worker') {
                             const freshW = appState.workers.find(w => w.id === currentUser.id);
                             if (freshW) currentUser = { ...currentUser, ...freshW };
                             renderWorkerPanel();
-                            renderWorkerChatMessages();
+                            if (currentWorkerTab === 'chat') {
+                                markChatAsRead('worker');
+                                renderWorkerChatMessages();
+                            }
                         }
                     }
                 }
@@ -1364,6 +1409,7 @@
             } else if (tab === 'zayavkalar') {
                 renderAdminRequests();
             } else if (tab === 'chat') {
+                markChatAsRead('admin');
                 renderAdminAnnouncementsList();
                 renderAdminChatMessages();
             } else if (tab === 'zakazlar') {
@@ -2822,19 +2868,21 @@
                 return;
             }
             box.innerHTML = appState.workers.map(w => `
-                <div class="liquid-card rounded-2xl p-3.5 space-y-2 text-xs">
+                <div class="liquid-card rounded-2xl p-3.5 space-y-2.5 text-xs">
                     <div class="flex justify-between items-start gap-2">
-                        <div>
-                            <div class="font-bold text-sm text-white">${w.name}</div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-white truncate">${w.name}</div>
                             <div class="text-[11px] text-slate-400">Login: <span class="text-sky-300">${w.login}</span> • Parol: <span class="text-amber-300">${w.password}</span></div>
                             <div class="text-[11px] text-emerald-300 font-semibold mt-0.5">Oylik: ${formatMoney(w.monthlySalary)} (Kunlik: ${formatMoney(getDailyRate(w.monthlySalary))})</div>
                         </div>
-                        <button type="button" onclick="deleteWorker(${w.id})" class="px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-semibold">O‘chirish</button>
+                        <button type="button" onclick="deleteWorker(${w.id})" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-semibold shrink-0">O‘chirish</button>
                     </div>
-                    <div class="flex items-center gap-1.5 pt-1 border-t border-white/10">
-                        <input type="number" id="newSalInput-${w.id}" placeholder="Yangi oylik (so'm)" class="liquid-input flex-1 px-2.5 py-1.5 rounded-xl text-xs text-white">
-                        <input type="date" id="newSalDate-${w.id}" value="${getTodayStr()}" class="liquid-input px-2 py-1.5 rounded-xl text-[11px] text-white">
-                        <button type="button" onclick="updateWorkerSalary(${w.id})" class="px-3 py-1.5 rounded-xl bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 font-bold text-[11px] shrink-0">Oylikni yangilash</button>
+                    <div class="space-y-2 pt-2 border-t border-white/10">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="newSalInput-${w.id}" placeholder="Yangi oylik (so'm)" class="liquid-input w-full px-3 py-2 rounded-xl text-xs text-white">
+                            <input type="date" id="newSalDate-${w.id}" value="${getTodayStr()}" class="liquid-input w-full px-2.5 py-2 rounded-xl text-[11px] text-white">
+                        </div>
+                        <button type="button" onclick="updateWorkerSalary(${w.id})" class="w-full py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 font-bold text-xs">✅ Oylikni yangilash</button>
                     </div>
                 </div>
             `).join('');
@@ -3153,31 +3201,200 @@
 
         // WORKER PANEL FUNKSIYALARI
         function switchWorkerTab(tab) {
+            currentWorkerTab = tab;
             ['hisob', 'zakaz', 'zayavka', 'chat'].forEach(t => {
                 document.getElementById(`worker-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`wtab-${t}`);
-                btn.className = t === tab ? 'py-2 rounded-xl bg-sky-500/30 text-white' : 'py-2 rounded-xl text-slate-400';
+                btn.className = t === tab
+                    ? 'relative py-2 rounded-xl bg-sky-500/30 text-white flex items-center justify-center gap-1'
+                    : 'relative py-2 rounded-xl text-slate-400 flex items-center justify-center gap-1';
             });
-            if (tab === 'chat') renderWorkerChatMessages();
+            if (tab === 'chat') {
+                markChatAsRead('worker');
+                renderWorkerChatMessages();
+            }
         }
 
-        function renderWorkerAnnouncementsBanner() {
-            const banner = document.getElementById('workerAnnouncementsBanner');
-            if (!banner) return;
-            const active = getActiveAnnouncements();
-            if (active.length === 0) {
-                banner.classList.add('hidden');
-                banner.innerHTML = '';
+        function getAvatarColor(name) {
+            const colors = ['bg-emerald-500', 'bg-sky-500', 'bg-amber-500', 'bg-purple-500', 'bg-rose-500', 'bg-indigo-500'];
+            let hash = 0;
+            for (let i = 0; i < (name || '').length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            return colors[Math.abs(hash) % colors.length];
+        }
+
+        function replyToChatMessage(who, msgId) {
+            const msg = (appState.messages || []).find(m => m.id === msgId);
+            if (!msg) return;
+            const preview = msg.type === 'text' ? msg.content : (msg.type === 'image' ? '📷 Rasm' : msg.type === 'video' ? '🎥 Video' : '🎤 Ovozli xabar');
+            activeReplyTarget[who] = { id: msg.id, senderName: msg.senderName, preview };
+            const wrap = document.getElementById(`${who}ReplyPreview`);
+            const authEl = document.getElementById(`${who}ReplyAuthor`);
+            const txtEl = document.getElementById(`${who}ReplyText`);
+            if (wrap && authEl && txtEl) {
+                authEl.textContent = `↩️ ${msg.senderName}ga javob`;
+                txtEl.textContent = preview;
+                wrap.classList.remove('hidden');
+            }
+            const inp = document.getElementById(`${who}ChatInput`);
+            if (inp) inp.focus();
+        }
+
+        function cancelChatReply(who) {
+            activeReplyTarget[who] = null;
+            const wrap = document.getElementById(`${who}ReplyPreview`);
+            if (wrap) wrap.classList.add('hidden');
+        }
+
+        function deleteChatMessage(msgId, isAdminView) {
+            appState.messages = (appState.messages || []).filter(m => m.id !== msgId);
+            lastChatCount = appState.messages.length;
+            saveState();
+            if (isAdminView) renderAdminChatMessages();
+            else renderWorkerChatMessages();
+            showToast('🗑️ Xabar o‘chirildi');
+        }
+
+        function markChatAsRead(who) {
+            if (!currentUser) return;
+            const key = who === 'admin' ? 'samraf_last_read_admin' : `samraf_last_read_worker_${currentUser.id}`;
+            const msgs = appState.messages || [];
+            const lastId = msgs.length > 0 ? msgs[msgs.length - 1].id : 0;
+            localStorage.setItem(key, String(lastId));
+            updateChatUnreadBadges();
+        }
+
+        function updateChatUnreadBadges() {
+            if (!currentUser) return;
+            const msgs = appState.messages || [];
+            if (currentUser.role === 'admin' || currentUser.role === 'prorab') {
+                const lastRead = Number(localStorage.getItem('samraf_last_read_admin') || 0);
+                const unread = msgs.filter(m => m.id > lastRead && m.senderRole === 'worker').length;
+                const badge = document.getElementById('adminChatUnreadBadge');
+                if (badge) {
+                    badge.textContent = unread;
+                    badge.classList.toggle('hidden', unread === 0 || currentAdminTab === 'chat');
+                }
+            } else {
+                const lastRead = Number(localStorage.getItem(`samraf_last_read_worker_${currentUser.id}`) || 0);
+                const unread = msgs.filter(m =>
+                    m.id > lastRead &&
+                    Number(m.senderId) !== Number(currentUser.id) &&
+                    (m.channel === 'group' || Number(m.workerId) === Number(currentUser.id))
+                ).length;
+                const badge = document.getElementById('workerChatUnreadBadge');
+                if (badge) {
+                    badge.textContent = unread;
+                    badge.classList.toggle('hidden', unread === 0 || currentWorkerTab === 'chat');
+                }
+            }
+        }
+
+        function renderMessagesIntoBox(box, list, isAdminView) {
+            if (!box) return;
+            const who = isAdminView ? 'admin' : 'worker';
+            if (list.length === 0) {
+                box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-xs text-slate-400 space-y-1">
+                    <span class="text-2xl">💬</span>
+                    <span>Hozircha xabarlar yo'q. Birinchi bo'lib yozing!</span>
+                </div>`;
                 return;
             }
-            banner.classList.remove('hidden');
-            banner.innerHTML = active.map(a => `
-                <div class="rounded-3xl p-4 bg-amber-500/20 border-2 border-amber-400/60 shadow-lg space-y-1">
-                    <div class="flex items-center justify-between text-[10px] font-bold text-amber-300 uppercase tracking-wider">
-                        <span>🚨 Boshliq e'loni / buyrug'i</span>
+            box.innerHTML = list.map(m => {
+                const isMine = isAdminView ? (m.senderRole === 'admin' || m.senderRole === 'prorab') : (Number(m.senderId) === Number(currentUser.id));
+                let contentHtml = `<p class="text-xs leading-relaxed break-words whitespace-pre-wrap">${m.content}</p>`;
+                if (m.type === 'image') contentHtml = `<img src="${m.content}" onclick="window.open(this.src,'_blank')" class="max-h-44 rounded-xl mt-1 cursor-pointer border border-white/10">`;
+                else if (m.type === 'video') contentHtml = `<video src="${m.content}" controls class="max-h-44 rounded-xl mt-1"></video>`;
+                else if (m.type === 'audio') contentHtml = `<audio src="${m.content}" controls class="w-48 h-8 mt-1"></audio>`;
+
+                const replyQuoteHtml = m.replyTo
+                    ? `<div class="mb-1.5 px-2.5 py-1 rounded-lg bg-black/25 border-l-2 border-sky-300 text-[10px]">
+                        <div class="font-bold text-sky-200">${m.replyTo.senderName}</div>
+                        <div class="text-slate-300 truncate max-w-[190px]">${m.replyTo.preview}</div>
+                       </div>`
+                    : '';
+
+                const initial = (m.senderName || '?').charAt(0).toUpperCase();
+                const avatarHtml = !isMine
+                    ? `<div class="w-7 h-7 rounded-full ${getAvatarColor(m.senderName)} text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow">${initial}</div>`
+                    : '';
+
+                return `
+                <div class="flex items-end gap-2 ${isMine ? 'justify-end' : 'justify-start'}">
+                    ${avatarHtml}
+                    <div class="max-w-[78%] px-3 py-2 shadow-md ${isMine
+                        ? 'bg-gradient-to-br from-sky-500/45 to-blue-600/45 text-white rounded-2xl rounded-br-sm border border-sky-400/35'
+                        : 'bg-slate-800/95 text-slate-100 rounded-2xl rounded-bl-sm border border-white/10'}">
+                        ${!isMine ? `<div class="text-[10px] font-bold text-sky-300 mb-0.5">${m.senderName}</div>` : ''}
+                        ${replyQuoteHtml}
+                        ${contentHtml}
+                        <div class="flex items-center justify-end gap-2 mt-1 text-[9px] ${isMine ? 'text-sky-200/80' : 'text-slate-400'}">
+                            <button type="button" onclick="replyToChatMessage('${who}', ${m.id})" title="Javob berish" class="hover:text-white">↩️</button>
+                            ${isMine ? `<button type="button" onclick="deleteChatMessage(${m.id}, ${isAdminView})" title="O'chirish" class="hover:text-rose-300">🗑️</button>` : ''}
+                            <span>${m.time}</span>
+                            ${isMine ? `<span class="text-sky-300 font-bold">✓✓</span>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+        function pushChatMessage(who, type, content) {
+            const isAdmin = who === 'admin';
+            const channel = isAdmin ? adminChatMode : workerChatMode;
+            const workerId = isAdmin ? Number(document.getElementById('adminChatWorkerSelect').value) : currentUser.id;
+            const senderName = currentUser.name;
+            const replyObj = activeReplyTarget[who] ? { ...activeReplyTarget[who] } : null;
+
+            appState.messages.push({
+                id: Date.now(),
+                channel,
+                workerId,
+                senderRole: currentUser.role,
+                senderId: currentUser.id || 0,
+                senderName,
+                type,
+                content,
+                replyTo: replyObj,
+                time: getTimeStr()
+            });
+            lastChatCount = appState.messages.length;
+            cancelChatReply(who);
+
+            const bodyPreview = type === 'text'
+                ? content
+                : type === 'image' ? '📷 Rasm yuborildi'
+                : type === 'video' ? '🎥 Video yuborildi'
+                : '🎤 Ovozli xabar yuborildi';
+
+            if (!isAdmin) {
+                addAdminNotification(`💬 ${senderName}: ${bodyPreview}`);
+            }
+
+            saveState();
+            markChatAsRead(who);
+            if (isAdmin) renderAdminChatMessages();
+            else renderWorkerChatMessages();
+        }
+
+        const uzWeekDays = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+
+        function renderWorkerAnnouncementsBanner() {
+            const box = document.getElementById('workerAnnouncementsBanner');
+            if (!box) return;
+            const active = getActiveAnnouncements();
+            if (active.length === 0) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            box.classList.remove('hidden');
+            box.innerHTML = active.map(a => `
+                <div class="rounded-3xl p-3.5 bg-amber-500/20 border-2 border-amber-400/50 shadow-lg space-y-1">
+                    <div class="flex justify-between items-center text-[10px] text-amber-300 font-bold">
+                        <span>🚨 BOSHLIQ E’LONI / BUYRUQ</span>
                         <span>⏳ ${a.durationLabel}</span>
                     </div>
-                    <div class="text-sm font-extrabold text-white">${a.text}</div>
+                    <p class="text-xs font-bold text-white">${a.text}</p>
                 </div>
             `).join('');
         }
@@ -3187,73 +3404,55 @@
             if (!box || !currentUser) return;
             const list = (appState.workerNotifications && appState.workerNotifications[currentUser.id]) || [];
             if (list.length === 0) {
-                box.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2">Yangi bildirishnomalar yo'q</div>`;
+                box.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2">Hozircha bildirishnomalar yo‘q</div>`;
                 return;
             }
-            box.innerHTML = list.map(n => {
-                const cardCls = n.type === 'penalty'
-                    ? 'bg-rose-500/15 border-rose-400/35 text-rose-200'
-                    : n.type === 'bonus'
-                    ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200'
-                    : 'bg-slate-900/60 border-white/10 text-slate-200';
-                return `
-                <div class="p-2.5 rounded-2xl border text-xs flex justify-between items-start gap-2 ${cardCls}">
-                    <span>${n.text}</span>
-                    <span class="text-[10px] opacity-70 shrink-0">${n.time}</span>
-                </div>`;
-            }).join('');
+            box.innerHTML = list.map(n => `
+                <div class="p-2.5 rounded-xl bg-slate-900/60 border border-white/10 flex justify-between items-start gap-2 text-xs">
+                    <span class="text-slate-200">${n.text}</span>
+                    <span class="text-[10px] text-slate-400 shrink-0">${(n.time || '').slice(11)}</span>
+                </div>
+            `).join('');
         }
 
         function selectDailyPlan(choice) {
+            if (!currentUser || currentUser.role !== 'worker') return;
             const today = getTodayStr();
             if (!appState.dailyPlans[today]) appState.dailyPlans[today] = {};
-            if (appState.dailyPlans[today][currentUser.id]) return;
-
             appState.dailyPlans[today][currentUser.id] = choice;
-            const label = choice === 'yes' ? '✅ Ha, bugun ishga chiqaman' : "❌ Yo'q, bugun ishga chiqmayman";
 
-            addAdminNotification(`☀️ ${currentUser.name}: ${label}`);
+            const statusTxt = choice === 'yes'
+                ? `✅ ${currentUser.name} bugun ishga chiqishini bildirdi`
+                : `❌ ${currentUser.name} bugun ishga chiqmasligini bildirdi`;
+            addAdminNotification(statusTxt);
             saveState();
-
-            const card = document.getElementById('workerPlanCard');
-            if (card) {
-                card.style.opacity = '0';
-                card.style.transform = 'scale(0.92) translateY(-8px)';
-                card.style.maxHeight = card.scrollHeight + 'px';
-                setTimeout(() => {
-                    card.style.maxHeight = '0px';
-                    card.style.paddingTop = '0px';
-                    card.style.paddingBottom = '0px';
-                    card.style.marginTop = '0px';
-                    card.style.borderWidth = '0px';
-                }, 150);
-                setTimeout(() => {
-                    card.classList.add('hidden');
-                }, 550);
-            }
-            showToast(`Reja saqlandi: ${label}`);
+            updateWorkerPlanUI();
+            showToast(choice === 'yes' ? '✅ Ishga chiqishingiz belgilandi!' : '❌ Bugun chiqmasligingiz belgilandi');
         }
 
         function updateWorkerPlanUI() {
+            if (!currentUser || currentUser.role !== 'worker') return;
             const today = getTodayStr();
             const plan = appState.dailyPlans[today] && appState.dailyPlans[today][currentUser.id];
-            const card = document.getElementById('workerPlanCard');
-            if (!card) return;
-            if (plan) {
-                card.classList.add('hidden');
+            const yesBtn = document.getElementById('planYesBtn');
+            const noBtn = document.getElementById('planNoBtn');
+            const statusEl = document.getElementById('workerPlanStatusText');
+            if (!yesBtn || !noBtn || !statusEl) return;
+
+            if (plan === 'yes') {
+                yesBtn.className = 'py-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-lg';
+                noBtn.className = 'py-3 rounded-2xl bg-rose-500/15 text-rose-300 border border-rose-400/30 font-bold text-xs opacity-60';
+                statusEl.textContent = '✅ Siz bugun ishga chiqishni tanladingiz';
+            } else if (plan === 'no') {
+                noBtn.className = 'py-3 rounded-2xl bg-rose-500 text-white font-extrabold text-xs shadow-lg';
+                yesBtn.className = 'py-3 rounded-2xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-bold text-xs opacity-60';
+                statusEl.textContent = '❌ Siz bugun ishga chiqmaslikni tanladingiz';
             } else {
-                card.classList.remove('hidden');
-                card.style.opacity = '1';
-                card.style.transform = '';
-                card.style.maxHeight = '';
-                card.style.paddingTop = '';
-                card.style.paddingBottom = '';
-                card.style.marginTop = '';
-                card.style.borderWidth = '';
+                yesBtn.className = 'py-3 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold text-xs transition active:scale-95';
+                noBtn.className = 'py-3 rounded-2xl bg-rose-500/20 text-rose-300 border border-rose-400/40 font-bold text-xs transition active:scale-95';
+                statusEl.textContent = '';
             }
         }
-
-        const uzWeekDays = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
 
         function startWorkerLiveClock() {
             if (workerLiveInterval) clearInterval(workerLiveInterval);
@@ -3263,10 +3462,8 @@
 
         function checkEighteenReminder(now, today, rec) {
             const alertBanner = document.getElementById('workerCheckoutAlertBanner');
-            const isWorkingUnfinished = Boolean(getActiveOpenSession(rec));
-            const isPast18 = now.getHours() >= 18;
-
-            if (!isWorkingUnfinished || !isPast18) {
+            const openSession = getActiveOpenSession(rec);
+            if (!openSession || now.getHours() < 18) {
                 if (alertBanner) alertBanner.classList.add('hidden');
                 return;
             }
