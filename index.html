@@ -2949,144 +2949,179 @@
             };
         }
 
-        function renderFinanceSection() {
-            const sel = document.getElementById('financeWorkerSelect');
-            if (sel) sel.innerHTML = appState.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+        function deleteFinanceLog(logId) {
+            appState.financeLogs = (appState.financeLogs || []).filter(l => l.id !== logId);
+            saveState();
+            renderFinanceSection();
+            showToast('🗑️ Amaliyot o‘chirildi');
+        }
 
-            let kassa = 0;
-            appState.financeLogs.forEach(l => {
-                if (l.type === 'income') kassa += l.amount;
-                if (l.type === 'expense' || l.type === 'advance') kassa -= l.amount;
-            });
-            document.getElementById('kassaBalanceText').textContent = formatMoney(kassa);
+        function renderFinanceSection() {
+            const wSel = document.getElementById('financeWorkerSelect');
+            if (wSel) {
+                wSel.innerHTML = appState.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+            }
 
             const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+            let kassaTotal = 0;
             let monthIncome = 0;
-            let monthOut = 0;
-            appState.financeLogs.forEach(l => {
-                if (l.date && l.date.startsWith(prefix)) {
-                    if (l.type === 'income') monthIncome += l.amount;
-                    if (l.type === 'expense' || l.type === 'advance') monthOut += l.amount;
+            let monthExpense = 0;
+
+            (appState.financeLogs || []).forEach(log => {
+                const amt = Number(log.amount || 0);
+                if (log.type === 'income') {
+                    kassaTotal += amt;
+                    if (log.date && log.date.startsWith(prefix)) monthIncome += amt;
+                } else if (log.type === 'expense' || log.type === 'advance') {
+                    kassaTotal -= amt;
+                    if (log.date && log.date.startsWith(prefix)) monthExpense += amt;
                 }
             });
-            const monthNet = monthIncome - monthOut;
-            const profitBox = document.getElementById('monthlyProfitSummary');
-            if (profitBox) {
-                profitBox.innerHTML = `
-                    <div class="p-2.5 rounded-2xl bg-white/5">
-                        <p class="text-[10px] text-slate-400">Oylik tushum</p>
-                        <p class="text-xs font-bold text-emerald-400 mt-0.5">${formatMoney(monthIncome)}</p>
-                    </div>
-                    <div class="p-2.5 rounded-2xl bg-white/5">
-                        <p class="text-[10px] text-slate-400">Chiqim / Avans</p>
-                        <p class="text-xs font-bold text-rose-400 mt-0.5">${formatMoney(monthOut)}</p>
-                    </div>
-                    <div class="p-2.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/25">
-                        <p class="text-[10px] text-emerald-200">Sof qoldiq</p>
-                        <p class="text-xs font-extrabold ${monthNet >= 0 ? 'text-emerald-300' : 'text-rose-300'} mt-0.5">${formatMoney(monthNet)}</p>
-                    </div>
-                `;
-            }
 
-            const chartBox = document.getElementById('kassa7DayChart');
-            if (chartBox) {
-                const daysArr = [];
-                let maxVal = 100000;
-                for (let i = 6; i >= 0; i--) {
-                    const d = new Date();
-                    d.setDate(d.getDate() - i);
-                    const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                    let inc = 0, out = 0;
-                    appState.financeLogs.forEach(l => {
-                        if (l.date === dStr) {
-                            if (l.type === 'income') inc += l.amount;
-                            if (l.type === 'expense' || l.type === 'advance') out += l.amount;
-                        }
-                    });
-                    maxVal = Math.max(maxVal, inc, out);
-                    daysArr.push({ label: dStr.slice(8, 10) + '.' + dStr.slice(5, 7), inc, out });
-                }
-                chartBox.innerHTML = daysArr.map(item => {
-                    const incH = Math.max(6, Math.round((item.inc / maxVal) * 76));
-                    const outH = Math.max(6, Math.round((item.out / maxVal) * 76));
-                    return `
-                        <div class="flex flex-col items-center gap-1">
-                            <div class="flex items-end gap-1 h-20">
-                                <div title="Tushum: ${formatMoney(item.inc)}" style="height:${incH}px" class="w-2.5 rounded-t bg-emerald-400"></div>
-                                <div title="Chiqim: ${formatMoney(item.out)}" style="height:${outH}px" class="w-2.5 rounded-t bg-rose-400"></div>
-                            </div>
-                            <span class="text-[9px] text-slate-400">${item.label}</span>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const kassaLogs = appState.financeLogs.filter(l => l.type === 'income' || l.type === 'expense');
-            const countBadge = document.getElementById('kassaHistoryCount');
-            if (countBadge) countBadge.textContent = `${kassaLogs.length} ta yozuv`;
-            const kassaListBox = document.getElementById('kassaTransactionsList');
-            if (kassaListBox) {
-                if (!kassaLogs.length) {
-                    kassaListBox.innerHTML = `<div class="liquid-card rounded-2xl p-4 text-center text-xs text-slate-400">Hozircha kassa kirim-chiqimlari kiritilmagan</div>`;
-                } else {
-                    kassaListBox.innerHTML = kassaLogs.slice(0, 25).map(l => `
-                        <div class="liquid-card rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
-                            <div>
-                                <p class="font-bold ${l.type === 'income' ? 'text-emerald-300' : 'text-rose-300'}">
-                                    ${l.type === 'income' ? '➕ Kirim' : '➖ Xarajat'}: ${l.note}
-                                </p>
-                                <p class="text-[10px] text-slate-400 mt-0.5">📅 ${l.date}</p>
-                            </div>
-                            <span class="font-extrabold ${l.type === 'income' ? 'text-emerald-400' : 'text-rose-400'} shrink-0">
-                                ${l.type === 'income' ? '+' : '-'}${formatMoney(l.amount)}
-                            </span>
-                        </div>
-                    `).join('');
-                }
-            }
-
-            let totalDue = 0;
+            let totalWorkersDue = 0;
             const summaryBox = document.getElementById('workersFinanceSummary');
-            summaryBox.innerHTML = '';
+            if (summaryBox) summaryBox.innerHTML = '';
 
             appState.workers.forEach(w => {
                 const fin = getWorkerBalance(w, viewYear, viewMonth);
-                totalDue += fin.balance;
-                summaryBox.innerHTML += `
-                    <div class="liquid-card rounded-3xl p-4 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <h5 class="text-sm font-bold text-white">${w.name}</h5>
-                            <div class="flex items-center gap-2">
-                                <button onclick="openPayslipModal(${w.id})" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold">
+                totalWorkersDue += Math.max(0, fin.balance);
+
+                if (summaryBox) {
+                    summaryBox.innerHTML += `
+                        <div class="liquid-card rounded-3xl p-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h5 class="text-sm font-bold text-white">${w.name}</h5>
+                                    <p class="text-[11px] text-slate-400">Ishlangan: ${fin.totalDays} kun • Hisoblangan: ${formatMoney(fin.earned)}</p>
+                                </div>
+                                <button onclick="openPayslipModal(${w.id})" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold shrink-0">
                                     🧾 Hisobot
                                 </button>
-                                <span class="text-xs font-extrabold ${fin.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-                                    Qoldiq: ${formatMoney(fin.balance)}
-                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] pt-1">
+                                <div class="p-2 rounded-xl bg-white/5">
+                                    <span class="text-slate-400 block">Avans</span>
+                                    <strong class="text-amber-300">-${formatMoney(fin.advances)}</strong>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white/5">
+                                    <span class="text-slate-400 block">Jarima</span>
+                                    <strong class="text-rose-400">-${formatMoney(fin.penalties)}</strong>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white/5">
+                                    <span class="text-slate-400 block">Bonus</span>
+                                    <strong class="text-emerald-300">+${formatMoney(fin.bonuses)}</strong>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-1.5 border-t border-white/10 text-xs">
+                                <span class="text-slate-300">Qo‘lga tegadigan qoldiq:</span>
+                                <strong class="text-sm ${fin.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(fin.balance)}</strong>
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 pt-1 border-t border-white/10">
-                            <div>Kun: <strong>${fin.totalDays}</strong></div>
-                            <div>Ishladi: <strong>${formatMoney(fin.earned)}</strong></div>
-                            <div>Avans: <strong class="text-amber-300">${formatMoney(fin.advances)}</strong></div>
-                            <div>Jarima: <strong class="text-rose-300">${formatMoney(fin.penalties)}</strong></div>
-                            <div>Bonus: <strong class="text-emerald-300">${formatMoney(fin.bonuses)}</strong></div>
-                        </div>
+                    `;
+                }
+            });
+
+            document.getElementById('kassaBalanceText').textContent = formatMoney(kassaTotal);
+            document.getElementById('totalWorkersDueText').textContent = formatMoney(totalWorkersDue);
+
+            const profitBox = document.getElementById('monthlyProfitSummary');
+            if (profitBox) {
+                const netProfit = monthIncome - monthExpense;
+                profitBox.innerHTML = `
+                    <div class="p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/20">
+                        <p class="text-[10px] text-slate-400">Tushum</p>
+                        <p class="text-xs font-bold text-emerald-300 mt-0.5">+${formatMoney(monthIncome)}</p>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-rose-500/10 border border-rose-400/20">
+                        <p class="text-[10px] text-slate-400">Chiqim / Avans</p>
+                        <p class="text-xs font-bold text-rose-300 mt-0.5">-${formatMoney(monthExpense)}</p>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-sky-500/10 border border-sky-400/20">
+                        <p class="text-[10px] text-slate-400">Sof qoldiq</p>
+                        <p class="text-xs font-bold ${netProfit >= 0 ? 'text-sky-300' : 'text-rose-400'} mt-0.5">${formatMoney(netProfit)}</p>
                     </div>
                 `;
-            });
-            document.getElementById('totalWorkersDueText').textContent = formatMoney(totalDue);
+            }
+
+            renderKassa7DayChart();
+
+            const logsBox = document.getElementById('kassaTransactionsList');
+            const countEl = document.getElementById('kassaHistoryCount');
+            const allLogs = appState.financeLogs || [];
+            if (countEl) countEl.textContent = `${allLogs.length} ta yozuv`;
+            if (logsBox) {
+                if (!allLogs.length) {
+                    logsBox.innerHTML = `<div class="liquid-card rounded-2xl p-4 text-center text-xs text-slate-400">Hozircha kassa amaliyotlari yo‘q</div>`;
+                } else {
+                    const typeLabels = {
+                        income: { icon: '➕', color: 'text-emerald-400', sign: '+' },
+                        expense: { icon: '➖', color: 'text-rose-400', sign: '-' },
+                        advance: { icon: '💸', color: 'text-amber-300', sign: '-' },
+                        penalty: { icon: '⚠️', color: 'text-rose-300', sign: '-' },
+                        bonus: { icon: '🎁', color: 'text-sky-300', sign: '+' }
+                    };
+                    logsBox.innerHTML = allLogs.slice(0, 40).map(l => {
+                        const meta = typeLabels[l.type] || typeLabels.income;
+                        const wName = l.workerId ? (appState.workers.find(w => w.id === l.workerId)?.name || '') : '';
+                        return `
+                            <div class="liquid-card rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-white truncate">${meta.icon} ${l.note}${wName ? ` (${wName})` : ''}</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">${l.date}</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="font-bold ${meta.color}">${meta.sign}${formatMoney(l.amount)}</span>
+                                    <button onclick="deleteFinanceLog(${l.id})" class="px-2 py-1 rounded-lg bg-white/10 text-slate-400 hover:text-rose-300 text-[10px]">✕</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
         }
 
-        // RASMIY OYLIK VEDOMOST (PAYSLIP)
+        function renderKassa7DayChart() {
+            const chartBox = document.getElementById('kassa7DayChart');
+            if (!chartBox) return;
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                let inc = 0, exp = 0;
+                (appState.financeLogs || []).forEach(l => {
+                    if (l.date === dStr) {
+                        if (l.type === 'income') inc += Number(l.amount || 0);
+                        else if (l.type === 'expense' || l.type === 'advance') exp += Number(l.amount || 0);
+                    }
+                });
+                days.push({ label: dStr.slice(8), inc, exp });
+            }
+            const maxVal = Math.max(1, ...days.map(d => Math.max(d.inc, d.exp)));
+            chartBox.innerHTML = days.map(d => {
+                const incH = Math.max(4, Math.round((d.inc / maxVal) * 76));
+                const expH = Math.max(4, Math.round((d.exp / maxVal) * 76));
+                return `
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="flex items-end gap-1 h-20">
+                            <div title="Tushum: ${formatMoney(d.inc)}" class="w-2.5 rounded-t bg-emerald-400" style="height:${incH}px"></div>
+                            <div title="Chiqim: ${formatMoney(d.exp)}" class="w-2.5 rounded-t bg-rose-400" style="height:${expH}px"></div>
+                        </div>
+                        <span class="text-[10px] text-slate-400">${d.label}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // PAYSLIP (RASMIY VEDOMOST)
         function openPayslipModal(workerId) {
-            const w = appState.workers.find(item => item.id === workerId);
+            const w = appState.workers.find(item => item.id === Number(workerId));
             if (!w) return;
             const months = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'];
-            const monthLabel = `${months[viewMonth]} ${viewYear}`;
-            const fin = getWorkerBalance(w, viewYear, viewMonth);
-            const curSalary = getSalaryForDate(w, todayStr());
             const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+            const fin = getWorkerBalance(w, viewYear, viewMonth);
+            const monthly = getSalaryForDate(w, `${prefix}-01`);
+
             let totalHours = 0;
             Object.keys(appState.attendance).forEach(dateStr => {
                 if (dateStr.startsWith(prefix) && appState.attendance[dateStr][w.id]) {
@@ -3094,20 +3129,18 @@
                 }
             });
 
-            document.getElementById('payslipMonthLabel').textContent = `${monthLabel} • ${w.name}`;
+            document.getElementById('payslipMonthLabel').textContent = `${w.name} • ${months[viewMonth]} ${viewYear}`;
             document.getElementById('payslipBody').innerHTML = `
-                <div class="p-3 rounded-2xl bg-slate-900/75 border border-white/10 space-y-1.5">
-                    <div class="flex justify-between"><span class="text-slate-400">Ishchi F.I.O:</span><strong class="text-white">${w.name}</strong></div>
-                    <div class="flex justify-between"><span class="text-slate-400">Belgilangan oylik:</span><strong class="text-white">${formatMoney(curSalary)}</strong></div>
+                <div class="p-3 rounded-2xl bg-slate-900/70 border border-white/10 space-y-1.5">
+                    <div class="flex justify-between"><span class="text-slate-400">Xodim:</span><strong class="text-white">${w.name}</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Oylik stavka:</span><strong class="text-white">${formatMoney(monthly)}</strong></div>
                     <div class="flex justify-between"><span class="text-slate-400">Ishlangan kun / soat:</span><strong class="text-sky-300">${fin.totalDays} kun (${+totalHours.toFixed(1)} soat)</strong></div>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-900/75 border border-white/10 space-y-1.5">
-                    <div class="flex justify-between"><span class="text-slate-400">Hisoblangan maosh:</span><strong class="text-emerald-300">+${formatMoney(fin.earned)}</strong></div>
-                    <div class="flex justify-between"><span class="text-slate-400">Bonus va mukofotlar:</span><strong class="text-emerald-400">+${formatMoney(fin.bonuses)}</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Hisoblangan ish haqi:</span><strong class="text-emerald-300">${formatMoney(fin.earned)}</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Bonus / Mukofot:</span><strong class="text-emerald-400">+${formatMoney(fin.bonuses)}</strong></div>
                     <div class="flex justify-between"><span class="text-slate-400">Olingan avanslar:</span><strong class="text-amber-300">-${formatMoney(fin.advances)}</strong></div>
                     <div class="flex justify-between"><span class="text-slate-400">Jarimalar:</span><strong class="text-rose-400">-${formatMoney(fin.penalties)}</strong></div>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-between">
+                <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-between">
                     <span class="font-bold text-emerald-200">Qo‘lga tegadigan yakuniy summa:</span>
                     <span class="text-base font-extrabold text-emerald-300">${formatMoney(fin.balance)}</span>
                 </div>
@@ -3120,130 +3153,20 @@
         }
 
         // ISHCHI PANELI FUNKSIYALARI
-        function startWorkerLiveClock() {
-            if (window._workerClockTimer) clearInterval(window._workerClockTimer);
-            const tick = () => {
-                if (!currentUser || currentUser.role !== 'worker') return;
-                const now = new Date();
-                const clockEl = document.getElementById('workerLiveClock');
-                if (clockEl) clockEl.textContent = now.toTimeString().slice(0, 8);
-
-                const today = todayStr();
-                const rec = (appState.attendance[today] || {})[currentUser.id];
-                const segs = getRecordSegments(rec);
-                let totalSec = 0;
-                segs.forEach(s => {
-                    const inM = timeToMinutes(s.checkIn);
-                    if (inM === null) return;
-                    const startSec = inM * 60;
-                    if (s.checkOut) {
-                        const outM = timeToMinutes(s.checkOut);
-                        if (outM !== null && outM >= inM) totalSec += (outM - inM) * 60;
-                    } else {
-                        const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-                        if (nowSec >= startSec) totalSec += (nowSec - startSec);
-                    }
-                });
-                const timerEl = document.getElementById('workerWorkTimerDisplay');
-                if (timerEl) timerEl.textContent = formatDurationClock(totalSec);
-            };
-            tick();
-            window._workerClockTimer = setInterval(tick, 1000);
-        }
-
-        function checkEighteenReminder() {
-            if (!currentUser || currentUser.role !== 'worker') return;
-            const now = new Date();
-            if (now.getHours() < 18) return;
-            const today = todayStr();
-            const rec = (appState.attendance[today] || {})[currentUser.id];
-            const segs = getRecordSegments(rec);
-            const hasOpenShift = segs.some(s => s.checkIn && !s.checkOut);
-            if (!hasOpenShift) return;
-
-            const lastRem = Number(sessionStorage.getItem('samraf_18_rem') || 0);
-            if (Date.now() - lastRem < 5 * 60 * 1000) return;
-            sessionStorage.setItem('samraf_18_rem', String(Date.now()));
-
-            playSmsNotificationSound();
-            const banner = document.getElementById('eighteenAlertBanner');
-            if (banner) banner.classList.remove('hidden');
-            if ('Notification' in window && Notification.permission === 'granted') {
-                new Notification('SamRaf Davomat • Soat 18:00!', {
-                    body: 'Ishni tugatgan bo‘lsangiz “Ishdan ketdim” tugmasini bosing!'
-                });
-            }
-        }
-
-        function dismissEighteenBanner() {
-            const banner = document.getElementById('eighteenAlertBanner');
-            if (banner) banner.classList.add('hidden');
-        }
-
-        function selectDailyPlan(choice) {
-            if (!currentUser || currentUser.role !== 'worker') return;
-            const today = todayStr();
-            if (!appState.dailyPlans[today]) appState.dailyPlans[today] = {};
-            appState.dailyPlans[today][currentUser.id] = choice;
-            pushAdminNotification('plan', currentUser.name, choice === 'yes' ? 'Bugun ishga chiqishini bildirdi' : 'Bugun ishga chiqmasligini bildirdi');
-            saveState();
-            updateWorkerPlanUI();
-            showToast(choice === 'yes' ? '✅ Bugun ishga chiqishingiz belgilandi!' : '❌ Bugun ishga chiqmasligingiz Boshliqqa yuborildi!');
-        }
-
-        function updateWorkerPlanUI() {
-            const today = todayStr();
-            const plan = (appState.dailyPlans[today] || {})[currentUser.id];
-            const statusEl = document.getElementById('workerDailyPlanStatus');
-            const yesBtn = document.getElementById('planYesBtn');
-            const noBtn = document.getElementById('planNoBtn');
-            if (!statusEl || !yesBtn || !noBtn) return;
-
-            yesBtn.className = 'py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white transition';
-            noBtn.className = 'py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white transition';
-
-            if (plan === 'yes') {
-                statusEl.textContent = '✅ Bugun chiqaman';
-                yesBtn.className = 'py-2.5 rounded-xl liquid-btn-green text-xs font-bold text-white transition';
-            } else if (plan === 'no') {
-                statusEl.textContent = '❌ Bugun chiqmayman';
-                noBtn.className = 'py-2.5 rounded-xl liquid-btn-red text-xs font-bold text-white transition';
-            } else {
-                statusEl.textContent = 'Tanlanmagan';
-            }
-        }
-
-        function renderWorkerAnnouncementsBanner() {
-            const banner = document.getElementById('workerAnnouncementsBanner');
-            if (!banner) return;
-            const todayAnns = (appState.announcements || []).filter(a => a.date === todayStr());
-            if (!todayAnns.length) {
-                banner.classList.add('hidden');
-                return;
-            }
-            banner.classList.remove('hidden');
-            banner.innerHTML = todayAnns.map(a => `
-                <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-xs flex items-center justify-between gap-2">
-                    <span class="text-amber-100 font-medium">🚨 <strong>E’lon:</strong> ${a.text}</span>
-                    <span class="text-[10px] text-amber-300 shrink-0">${a.time}</span>
-                </div>
-            `).join('');
-        }
-
-        function openWorkerTab(tab) {
-            currentWorkerTab = tab;
+        function openWorkerTab(tabName) {
+            currentWorkerTab = tabName;
             ['hisob', 'zakaz', 'zayavka', 'chat'].forEach(t => {
-                const el = document.getElementById(`worker-${t}`);
-                if (el) el.classList.add('hidden');
+                const sec = document.getElementById(`worker-${t}`);
+                if (sec) sec.classList.add('hidden');
             });
-            const active = document.getElementById(`worker-${tab}`);
+            const active = document.getElementById(`worker-${tabName}`);
             if (active) active.classList.remove('hidden');
 
             document.querySelectorAll('.worker-tab-btn').forEach(btn => {
-                btn.classList.toggle('nav-active', btn.dataset.wtab === tab);
+                btn.classList.toggle('nav-active', btn.dataset.wtab === tabName);
             });
 
-            if (tab === 'chat') {
+            if (tabName === 'chat') {
                 lastChatCount = (appState.messages || []).length;
                 updateChatUnreadBadges();
                 renderChatMessages('worker');
@@ -3251,10 +3174,11 @@
         }
 
         function renderWorkerAll() {
+            if (!currentUser || currentUser.role !== 'worker') return;
             renderWorkerAnnouncementsBanner();
             updateWorkerPlanUI();
-            updateWorkerShiftStatus();
-            renderWorkerFinanceSummary();
+            updateWorkerShiftUI();
+            renderWorkerFinanceAndHistory();
             renderWorkerOrders();
             renderWorkerRequests();
             if (currentWorkerTab === 'chat') {
@@ -3264,199 +3188,267 @@
             updateChatUnreadBadges();
         }
 
-        function updateWorkerShiftStatus() {
+        function renderWorkerAnnouncementsBanner() {
+            const box = document.getElementById('workerAnnouncementsBanner');
+            if (!box) return;
+            const list = appState.announcements || [];
+            if (!list.length) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            box.innerHTML = list.slice(0, 3).map(a => `
+                <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-xs flex items-center justify-between gap-2">
+                    <span class="text-amber-100 font-medium">📢 ${a.text}</span>
+                    <span class="text-[10px] text-amber-300 shrink-0">${a.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function selectDailyPlan(choice) {
+            if (!currentUser || currentUser.role !== 'worker') return;
+            const today = todayStr();
+            if (!appState.dailyPlans[today]) appState.dailyPlans[today] = {};
+            appState.dailyPlans[today][currentUser.id] = choice;
+            pushAdminNotification(
+                'plan',
+                currentUser.name,
+                choice === 'yes' ? '✅ Bugun ishga chiqishini tasdiqladi' : '❌ Bugun ishga chiqmasligini bildirdi'
+            );
+            saveState();
+            updateWorkerPlanUI();
+            showToast(choice === 'yes' ? '✅ Bugun ishga chiqishingiz belgilandi' : '❌ Bugun chiqmasligingiz belgilandi');
+        }
+
+        function updateWorkerPlanUI() {
+            const today = todayStr();
+            const choice = (appState.dailyPlans[today] || {})[currentUser.id];
+            const statusEl = document.getElementById('workerDailyPlanStatus');
+            const yesBtn = document.getElementById('planYesBtn');
+            const noBtn = document.getElementById('planNoBtn');
+            if (!statusEl || !yesBtn || !noBtn) return;
+
+            yesBtn.className = 'py-2.5 rounded-xl border text-xs font-semibold transition ' +
+                (choice === 'yes' ? 'liquid-btn-green border-emerald-300 text-white' : 'bg-white/10 border-white/15 text-white');
+            noBtn.className = 'py-2.5 rounded-xl border text-xs font-semibold transition ' +
+                (choice === 'no' ? 'liquid-btn-red border-rose-300 text-white' : 'bg-white/10 border-white/15 text-white');
+            statusEl.textContent = choice === 'yes' ? '✅ Chiqaman' : choice === 'no' ? '❌ Chiqmayman' : 'Tanlanmagan';
+        }
+
+        function updateWorkerShiftUI() {
             const today = todayStr();
             const rec = (appState.attendance[today] || {})[currentUser.id];
             const segs = getRecordSegments(rec);
+            const activeSeg = segs.find(s => s.checkIn && !s.checkOut);
+            const hasCompletedSeg = segs.some(s => s.checkIn && s.checkOut);
+
             const badge = document.getElementById('workerGpsStatusBadge');
             const timeline = document.getElementById('workerShiftTimeline');
             const btnIn = document.getElementById('btnCheckIn');
 
-            if (!segs.length) {
-                badge.textContent = 'Kelmagan';
-                badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
-                timeline.classList.add('hidden');
-                if (btnIn) btnIn.innerHTML = `<span class="text-base">🟢</span><span>Ishga keldim</span>`;
-                return;
-            }
-
-            const hasOpen = segs.some(s => s.checkIn && !s.checkOut);
-            if (hasOpen) {
-                badge.textContent = `Ishda (${segs.length}-smena)`;
+            if (activeSeg) {
+                badge.textContent = `🟢 Ish jarayonida (${activeSeg.checkIn} dan)`;
                 badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
-                if (btnIn) btnIn.innerHTML = `<span class="text-base">🟢</span><span>Ishga keldim</span>`;
-            } else {
-                badge.textContent = `Yakunlandi (${rec.rate || 0} kun)`;
+                btnIn.innerHTML = `<span class="text-base">🟢</span><span>Ishga keldim</span>`;
+            } else if (hasCompletedSeg) {
+                badge.textContent = `✅ ${rec.rate || 0} kun (${rec.hours || 0} soat)`;
                 badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30';
-                if (btnIn) btnIn.innerHTML = `<span class="text-base">🔄</span><span>Qo‘shimcha ish (2-smena)</span>`;
+                btnIn.innerHTML = `<span class="text-base">🔄</span><span>Qo‘shimcha ish (2-smena)</span>`;
+            } else {
+                badge.textContent = 'Kutilmoqda';
+                badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+                btnIn.innerHTML = `<span class="text-base">🟢</span><span>Ishga keldim</span>`;
             }
 
-            timeline.classList.remove('hidden');
-            timeline.innerHTML = segs.map((s, idx) =>
-                `<div>${segs.length > 1 ? `<strong>${idx + 1}-smena:</strong> ` : ''}Kirish: <strong>${s.checkIn}</strong> ${s.checkOut ? `• Chiqish: <strong>${s.checkOut}</strong>` : '• <em>Hozir ishlamoqda...</em>'}</div>`
-            ).join('') + (rec.hours ? `<div class="text-emerald-300 font-semibold mt-1">Jami: ${rec.hours} soat (${rec.rate} kun)</div>` : '');
+            if (segs.length > 0) {
+                timeline.classList.remove('hidden');
+                timeline.innerHTML = segs.map((s, idx) =>
+                    `<div>⏰ ${segs.length > 1 ? (idx + 1) + '-smena: ' : 'Ish vaqti: '}<strong>${s.checkIn}</strong> – <strong>${s.checkOut || 'davom etmoqda...'}</strong></div>`
+                ).join('');
+            } else {
+                timeline.classList.add('hidden');
+            }
+        }
+
+        function startWorkerLiveClock() {
+            clearInterval(window._workerClockTimer);
+            const tick = () => {
+                const now = new Date();
+                const clockEl = document.getElementById('workerLiveClock');
+                const timerEl = document.getElementById('workerWorkTimerDisplay');
+                if (clockEl) {
+                    clockEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                }
+                if (timerEl && currentUser && currentUser.role === 'worker') {
+                    const rec = (appState.attendance[todayStr()] || {})[currentUser.id];
+                    const segs = getRecordSegments(rec);
+                    let totalSec = 0;
+                    const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+                    segs.forEach(s => {
+                        if (s.checkIn) {
+                            const inSec = (timeToMinutes(s.checkIn) || 0) * 60;
+                            const outSec = s.checkOut ? (timeToMinutes(s.checkOut) || 0) * 60 : nowSec;
+                            if (outSec >= inSec) totalSec += (outSec - inSec);
+                        }
+                    });
+                    timerEl.textContent = formatDurationClock(totalSec);
+                }
+            };
+            tick();
+            window._workerClockTimer = setInterval(tick, 1000);
         }
 
         function workerCheckInGPS() {
-            if (!navigator.geolocation) {
-                showToast('❌ Qurilmada GPS yo‘q');
-                return;
-            }
+            if (!currentUser || currentUser.role !== 'worker') return;
             const today = todayStr();
             if (!appState.attendance[today]) appState.attendance[today] = {};
             const existing = appState.attendance[today][currentUser.id];
             const segs = getRecordSegments(existing);
             if (segs.some(s => s.checkIn && !s.checkOut)) {
-                showToast('⚠️ Siz allaqachon ishdasiz! Avval “Ishdan ketdim” tugmasini bosing.');
+                showToast('⚠️ Siz allaqachon ishdasiz! Avval "Ishdan ketdim" ni bosing.');
                 return;
             }
-
             const isSecondShift = segs.length > 0;
-            showToast('📡 GPS joylashuv tekshirilmoqda...');
 
-            navigator.geolocation.getCurrentPosition(pos => {
-                const { latitude, longitude } = pos.coords;
-                const { lat, lng, radius } = appState.workLocation;
-                let dist = Math.round(getDistanceMeters(latitude, longitude, lat, lng));
-                let matchedTarget = 'Asosiy ish joyi';
-
-                const workerActiveOrders = (appState.orders || []).filter(
-                    o => o.status !== 'done' && (o.workerIds || []).includes(currentUser.id) && o.lat && o.lng
-                );
-                let insideAnyTarget = dist <= radius;
-
-                workerActiveOrders.forEach(o => {
-                    const dOrder = Math.round(getDistanceMeters(latitude, longitude, o.lat, o.lng));
-                    if (dOrder <= radius) {
-                        insideAnyTarget = true;
-                        dist = dOrder;
-                        matchedTarget = `Zakaz: ${o.title}`;
-                    }
-                });
-
-                if (!isSecondShift && !insideAnyTarget) {
-                    showToast(`❌ Siz ish joyidan ${dist} metr uzoqdasiz! (Ruxsat: ${radius} m)`);
-                    return;
-                }
-
-                const timeNow = nowTimeStr();
-                const updatedSegs = [...segs, { checkIn: timeNow, checkOut: null, target: matchedTarget }];
+            const completeCheckIn = (lat, lng, distance) => {
+                const t = nowTimeStr();
+                const updatedSegs = [...segs, { checkIn: t, checkOut: null }];
                 appState.attendance[today][currentUser.id] = {
                     ...(existing || {}),
-                    checkIn: updatedSegs[0].checkIn,
+                    checkIn: existing?.checkIn || t,
                     checkOut: null,
                     sessions: updatedSegs,
                     locked: false
                 };
 
                 const wObj = appState.workers.find(w => w.id === currentUser.id);
-                if (wObj) {
+                if (wObj && lat !== null) {
                     wObj.lastGps = {
-                        type: isSecondShift ? '2-smena kirish' : `Ishga keldi (${matchedTarget})`,
-                        lat: latitude,
-                        lng: longitude,
-                        distance: dist,
+                        type: isSecondShift ? '2-smena kirish' : 'Ishga keldi',
+                        lat,
+                        lng,
+                        distance: Math.round(distance),
                         date: today,
-                        time: timeNow
+                        time: t
                     };
                 }
 
-                pushAdminNotification('checkin', currentUser.name, `${isSecondShift ? '2-smena boshladi' : 'Ishga keldi'} (${timeNow} • ${matchedTarget})`);
+                pushAdminNotification(
+                    'checkin',
+                    currentUser.name,
+                    `${isSecondShift ? '🔄 Qo‘shimcha 2-smenani' : '🟢 Ishga keldi'} (${t}) boshladi`
+                );
                 saveState();
-                updateWorkerShiftStatus();
-                showToast(`✅ ${isSecondShift ? '2-smena boshlandi' : 'Ishga keldingiz'} (${timeNow})!`);
-            }, () => showToast('❌ GPS ruxsati berilmadi! Telefonda joylashuvni yoqing.'));
+                updateWorkerShiftUI();
+                showToast(isSecondShift ? `🔄 2-smena boshlandi (${t})!` : `🟢 Ishga keldingiz (${t})!`);
+            };
+
+            if (!navigator.geolocation) {
+                completeCheckIn(null, null, 0);
+                return;
+            }
+
+            showToast('📡 GPS joylashuv tekshirilmoqda...');
+            navigator.geolocation.getCurrentPosition(pos => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                const { lat: wLat, lng: wLng, radius } = appState.workLocation;
+                let minDist = getDistanceMeters(lat, lng, wLat, wLng);
+
+                (appState.orders || []).forEach(o => {
+                    if (o.status !== 'done' && o.lat && o.lng && (o.workerIds || []).includes(currentUser.id)) {
+                        const d = getDistanceMeters(lat, lng, o.lat, o.lng);
+                        if (d < minDist) minDist = d;
+                    }
+                });
+
+                if (!isSecondShift && minDist > (radius || 250)) {
+                    showToast(`❌ Siz ish joyidan ${Math.round(minDist)} m uzoqdasiz (ruxsat: ${radius || 250} m)!`);
+                    return;
+                }
+                completeCheckIn(lat, lng, minDist);
+            }, () => {
+                if (isSecondShift) completeCheckIn(null, null, 0);
+                else showToast('❌ GPS ruxsati yoqilmagan! Telefon joylashuvini yoqing.');
+            }, { enableHighAccuracy: true, timeout: 10000 });
         }
 
         function workerCheckOutGPS() {
+            if (!currentUser || currentUser.role !== 'worker') return;
             const today = todayStr();
             const rec = (appState.attendance[today] || {})[currentUser.id];
             const segs = getRecordSegments(rec);
             const openIdx = segs.findIndex(s => s.checkIn && !s.checkOut);
             if (openIdx === -1) {
-                showToast('⚠️ Avval “Ishga keldim” tugmasini bosing!');
+                showToast('⚠️ Siz hali "Ishga keldim" tugmasini bosmagansiz!');
                 return;
             }
 
-            const finalizeCheckout = (lat = null, lng = null, dist = 0) => {
-                const timeNow = nowTimeStr();
-                segs[openIdx].checkOut = timeNow;
-                const totalHours = calculateTotalHoursFromSegments(segs);
-                const rate = rateFromTotalHours(totalHours);
+            const t = nowTimeStr();
+            segs[openIdx].checkOut = t;
+            const totalHours = calculateTotalHoursFromSegments(segs);
+            const rate = rateFromTotalHours(totalHours);
 
-                rec.sessions = segs;
-                rec.checkIn = segs[0].checkIn;
-                rec.checkOut = timeNow;
-                rec.hours = totalHours;
-                rec.rate = rate;
-                rec.locked = rate > 0;
-
-                if (lat !== null && lng !== null) {
-                    const wObj = appState.workers.find(w => w.id === currentUser.id);
-                    if (wObj) {
-                        wObj.lastGps = {
-                            type: 'Ishdan ketdi',
-                            lat,
-                            lng,
-                            distance: dist,
-                            date: today,
-                            time: timeNow
-                        };
-                    }
-                }
-
-                pushAdminNotification('checkout', currentUser.name, `Ishdan ketdi (${timeNow} • Jami: ${totalHours} soat = ${rate} kun)`);
-                dismissEighteenBanner();
-                saveState();
-                renderWorkerAll();
-                showToast(`🔴 Ish tugatildi! Jami: ${totalHours} soat (${rate} kun)`);
+            appState.attendance[today][currentUser.id] = {
+                ...rec,
+                checkOut: t,
+                sessions: segs,
+                hours: totalHours,
+                rate,
+                locked: true
             };
 
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(pos => {
-                    const { latitude, longitude } = pos.coords;
-                    const dist = Math.round(getDistanceMeters(latitude, longitude, appState.workLocation.lat, appState.workLocation.lng));
-                    finalizeCheckout(latitude, longitude, dist);
-                }, () => finalizeCheckout());
-            } else {
-                finalizeCheckout();
-            }
+            dismissEighteenBanner();
+            pushAdminNotification(
+                'checkout',
+                currentUser.name,
+                `🔴 Ishdan ketdi (${t}) • Jami: ${totalHours} soat (${rate} kun)`
+            );
+            saveState();
+            renderWorkerAll();
+            showToast(`🔴 Ish tugatildi! Jami: ${totalHours} soat (${rate} kun)`);
         }
 
-        function renderWorkerFinanceSummary() {
+        function renderWorkerFinanceAndHistory() {
+            const w = appState.workers.find(item => item.id === currentUser.id) || currentUser;
             const now = new Date();
             const y = now.getFullYear();
             const m = now.getMonth();
-            const w = appState.workers.find(item => item.id === currentUser.id) || currentUser;
-            const fin = getWorkerBalance(w, y, m);
-            const curSalary = getSalaryForDate(w, todayStr());
-
             const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+            const fin = getWorkerBalance(w, y, m);
+            const baseSal = getSalaryForDate(w, todayStr());
+
             let totalHours = 0;
-            Object.keys(appState.attendance).forEach(dateStr => {
+            const histItems = [];
+            Object.keys(appState.attendance).sort((a, b) => b.localeCompare(a)).forEach(dateStr => {
                 if (dateStr.startsWith(prefix) && appState.attendance[dateStr][w.id]) {
-                    totalHours += Number(appState.attendance[dateStr][w.id].hours || 0);
+                    const r = appState.attendance[dateStr][w.id];
+                    totalHours += Number(r.hours || 0);
+                    histItems.push({ dateStr, ...r });
                 }
             });
 
-            document.getElementById('wSalaryBase').textContent = formatMoney(curSalary);
+            document.getElementById('wSalaryBase').textContent = formatMoney(baseSal);
             document.getElementById('wWorkedDays').textContent = `${fin.totalDays} kun (${+totalHours.toFixed(1)} soat)`;
             document.getElementById('wEarnedGross').textContent = formatMoney(fin.earned);
-            document.getElementById('wAdjustments').textContent = `+${formatMoney(fin.bonuses)} / -${formatMoney(fin.advances + fin.penalties)}`;
+            const adjNet = fin.bonuses - fin.advances - fin.penalties;
+            document.getElementById('wAdjustments').textContent = `${adjNet >= 0 ? '+' : ''}${formatMoney(adjNet)}`;
             document.getElementById('wNetBalance').textContent = formatMoney(fin.balance);
 
             const histBox = document.getElementById('workerHistoryList');
-            const myLogs = appState.financeLogs.filter(l => l.workerId === w.id).slice(0, 15);
-            histBox.innerHTML = myLogs.length
-                ? myLogs.map(l => `
+            if (!histItems.length) {
+                histBox.innerHTML = `<div class="liquid-card rounded-2xl p-4 text-center text-xs text-slate-400">Shu oyda hali ish kunlari qayd etilmagan</div>`;
+            } else {
+                histBox.innerHTML = histItems.map(item => `
                     <div class="liquid-card rounded-2xl p-3 flex items-center justify-between text-xs">
                         <div>
-                            <p class="font-semibold text-white">${l.type === 'advance' ? '💸 Avans' : l.type === 'bonus' ? '🎁 Bonus' : '⚠️ Jarima'}: ${l.note}</p>
-                            <p class="text-[10px] text-slate-400">${l.date}</p>
+                            <p class="font-bold text-white">${item.dateStr}</p>
+                            <p class="text-[11px] text-slate-400">⏰ ${item.checkIn || '--'} – ${item.checkOut || 'ishlamoqda'} (${item.hours || 0} soat)</p>
                         </div>
-                        <span class="font-bold ${l.type === 'bonus' ? 'text-emerald-300' : 'text-amber-300'}">${l.type === 'bonus' ? '+' : '-'}${formatMoney(l.amount)}</span>
-                    </div>`).join('')
-                : '';
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">${item.rate || 0} kun</span>
+                    </div>
+                `).join('');
+            }
         }
 
         function renderWorkerOrders() {
@@ -3464,7 +3456,7 @@
             if (!box) return;
             const myOrders = (appState.orders || []).filter(o => (o.workerIds || []).includes(currentUser.id));
             if (!myOrders.length) {
-                box.innerHTML = `<div class="liquid-card rounded-2xl p-5 text-center text-xs text-slate-400">Sizga biriktirilgan zakazlar hozircha yo‘q</div>`;
+                box.innerHTML = `<div class="liquid-card rounded-2xl p-5 text-center text-xs text-slate-400">Sizga biriktirilgan faol zakazlar yo‘q</div>`;
                 return;
             }
             box.innerHTML = myOrders.map(o => `
@@ -3475,7 +3467,7 @@
                             ${o.status === 'done' ? '✅ Tayyor' : '🔨 Jarayonda'}
                         </span>
                     </div>
-                    <p class="text-xs text-slate-300">Mijoz: <strong>${o.client}</strong> • Muddat: <span class="text-amber-300">${o.deadline}</span></p>
+                    <p class="text-xs text-slate-300">👤 Mijoz: <strong>${o.client}</strong> • 📅 Muddat: <span class="text-amber-300">${o.deadline}</span></p>
                     ${o.lat && o.lng ? `<a href="https://maps.google.com/?q=${o.lat},${o.lng}" target="_blank" class="inline-block text-[11px] text-sky-300 underline">📍 Obyekt lokatsiyasini xaritada ochish</a>` : ''}
                     ${o.note ? `<p class="text-xs text-slate-300 bg-white/5 p-2.5 rounded-xl">${o.note}</p>` : ''}
                 </div>
@@ -3484,9 +3476,11 @@
 
         document.getElementById('workerRequestForm').addEventListener('submit', function (e) {
             e.preventDefault();
+            if (!currentUser || currentUser.role !== 'worker') return;
             const type = document.getElementById('reqType').value;
             const amount = Number(document.getElementById('reqAmount').value) || 0;
             const reason = document.getElementById('reqReason').value.trim();
+            if (!reason) return;
 
             appState.requests.unshift({
                 id: Date.now(),
@@ -3499,7 +3493,7 @@
                 date: todayStr(),
                 time: nowTimeStr()
             });
-            pushAdminNotification('request', currentUser.name, `Yangi zayavka: ${type}${amount > 0 ? ' (' + formatMoney(amount) + ')' : ''}`);
+            pushAdminNotification('request', currentUser.name, `📝 Yangi zayavka (${type}): ${reason}`);
             saveState();
             e.target.reset();
             renderWorkerRequests();
@@ -3509,35 +3503,70 @@
         function renderWorkerRequests() {
             const box = document.getElementById('workerMyRequestsList');
             if (!box) return;
-            const myReqs = (appState.requests || []).filter(r => r.workerId === currentUser.id);
-            box.innerHTML = myReqs.map(r => `
+            const mine = (appState.requests || []).filter(r => r.workerId === currentUser.id);
+            if (!mine.length) {
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = mine.map(r => `
                 <div class="liquid-card rounded-2xl p-3 space-y-1 text-xs">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-white">${r.type}</span>
+                        <strong class="text-white">${r.type}</strong>
                         <span class="text-[11px] px-2 py-0.5 rounded-full ${r.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : r.status === 'rejected' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">
                             ${r.status === 'approved' ? '✅ Tasdiqlandi' : r.status === 'rejected' ? '❌ Rad etildi' : '⏳ Kutilmoqda'}
                         </span>
                     </div>
-                    ${r.amount > 0 ? `<p class="text-emerald-300 font-semibold">${formatMoney(r.amount)}</p>` : ''}
                     <p class="text-slate-300">${r.reason}</p>
                     <p class="text-[10px] text-slate-400">${r.date} ${r.time}</p>
                 </div>
             `).join('');
         }
 
-        // ILOVA ISHGA TUSHISHI
-        window.addEventListener('DOMContentLoaded', async () => {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
+        // 18:00 ESLATMA
+        let lastEighteenAlertSlot = '';
+        function checkEighteenReminder() {
+            if (!currentUser || currentUser.role !== 'worker') return;
+            const now = new Date();
+            if (now.getHours() < 18) return;
+            const rec = (appState.attendance[todayStr()] || {})[currentUser.id];
+            const segs = getRecordSegments(rec);
+            const stillWorking = segs.some(s => s.checkIn && !s.checkOut);
+            if (!stillWorking) return;
 
-            const savedSession = localStorage.getItem(SESSION_KEY);
-            if (savedSession) {
-                try {
+            const slot = `${todayStr()}-${now.getHours()}-${Math.floor(now.getMinutes() / 5)}`;
+            if (slot === lastEighteenAlertSlot) return;
+            lastEighteenAlertSlot = slot;
+
+            playSmsNotificationSound();
+            const banner = document.getElementById('eighteenAlertBanner');
+            if (banner) banner.classList.remove('hidden');
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('SamRaf Davomat — 18:00 eslatma', {
+                    body: 'Ishni tugatgan bo‘lsangiz "Ishdan ketdim" tugmasini bosing!'
+                });
+            }
+        }
+
+        function dismissEighteenBanner() {
+            const banner = document.getElementById('eighteenAlertBanner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        // SERVICE WORKER VA INITIALIZATION
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const savedSession = localStorage.getItem(SESSION_KEY);
+                if (savedSession) {
                     currentUser = JSON.parse(savedSession);
                     initAppByRole();
-                } catch (e) {}
-            }
+                }
+            } catch (e) {}
 
             await pullStateFromFirebase(true, true);
 
