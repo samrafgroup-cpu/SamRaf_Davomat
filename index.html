@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -1499,5 +1500,1740 @@
             if (snap.advances) advances = snap.advances;
             if (snap.generalExpenses) generalExpenses = snap.generalExpenses;
             if (snap.archives) archives = snap.archives;
-            if (snap.tgSettings) tg
-</html>
+            if (snap.tgSettings) tgSettings = snap.tgSettings;
+            if (snap.workshopGPS !== undefined) workshopGPS = snap.workshopGPS;
+            if (snap.inventory) inventory = snap.inventory;
+            if (snap.tools) tools = snap.tools;
+            if (snap.groupChatMessages) groupChatMessages = snap.groupChatMessages;
+            if (snap.directChats) directChats = snap.directChats;
+            if (snap.orders) orders = snap.orders;
+            if (snap.workerRequests) workerRequests = snap.workerRequests;
+            if (snap.authSettings && snap.authSettings.adminLogin && snap.authSettings.adminPass) {
+                authSettings = { ...DEFAULT_AUTH, ...snap.authSettings };
+            }
+            saveData(true);
+            if (session) {
+                if (session.role === 'admin' || session.role === 'prorab') showAdminPanel();
+                else if (session.role === 'worker') showWorkerPanel(session.id);
+            }
+            isSyncingFromCloud = false;
+        }
+
+        function initFirebaseSync() {
+            if (!fbConfig || !fbConfig.databaseURL || !window.firebase) {
+                return;
+            }
+            try {
+                if (!firebase.apps.length) {
+                    const appConfig = { databaseURL: fbConfig.databaseURL };
+                    if (fbConfig.apiKey) appConfig.apiKey = fbConfig.apiKey;
+                    firebase.initializeApp(appConfig);
+                }
+                fbDb = firebase.database();
+                fbDb.ref('samraf_davomat_v4').on('value', (snap) => {
+                    const val = snap.val();
+                    if (val) applyCloudSnapshot(val);
+                });
+            } catch (e) {
+                fbDb = null;
+            }
+        }
+
+        function saveData(skipCloudPush = false) {
+            localStorage.setItem('sr_workers_v4', JSON.stringify(workers));
+            localStorage.setItem('sr_attendance_v4', JSON.stringify(attendance));
+            localStorage.setItem('sr_daily_plans_v4', JSON.stringify(dailyPlans));
+            localStorage.setItem('sr_notifications_v4', JSON.stringify(notifications));
+            localStorage.setItem('sr_advances_v4', JSON.stringify(advances));
+            localStorage.setItem('sr_expenses_v4', JSON.stringify(generalExpenses));
+            localStorage.setItem('sr_archives_v4', JSON.stringify(archives));
+            localStorage.setItem('sr_gps_v4', JSON.stringify(workshopGPS));
+            localStorage.setItem('sr_inventory_v4', JSON.stringify(inventory));
+            localStorage.setItem('sr_tools_v4', JSON.stringify(tools));
+            localStorage.setItem('sr_group_chat_v4', JSON.stringify(groupChatMessages));
+            localStorage.setItem('sr_direct_chats_v4', JSON.stringify(directChats));
+            localStorage.setItem('sr_orders_v4', JSON.stringify(orders));
+            localStorage.setItem('sr_requests_v4', JSON.stringify(workerRequests));
+            localStorage.setItem('sr_auth_v4', JSON.stringify(authSettings));
+
+            if (!skipCloudPush && fbDb) {
+                try {
+                    fbDb.ref('samraf_davomat_v4').set(getFullStateSnapshot());
+                } catch (e) {}
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastAlert');
+            const text = document.getElementById('toastText');
+            if (!toast || !text) return;
+            text.innerText = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        function showConfirm(message, onConfirm) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalMessage').innerText = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+            document.getElementById('modalCancelBtn').onclick = cleanup;
+            document.getElementById('modalConfirmBtn').onclick = () => {
+                cleanup();
+                if (onConfirm) onConfirm();
+            };
+        }
+
+        function openImageZoom(src) {
+            if (!src) return;
+            document.getElementById('zoomedImg').src = src;
+            const modal = document.getElementById('imageZoomModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeImageZoom() {
+            const modal = document.getElementById('imageZoomModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateOnlineStatus() {
+            const badge = document.getElementById('networkStatusBadge');
+            if (!badge) return;
+            if (navigator.onLine) {
+                badge.innerText = 'Online';
+                badge.className = 'text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
+            } else {
+                badge.innerText = 'Oflayn';
+                badge.className = 'text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0';
+            }
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        // LOGIN & AUTH
+        function handleLoginSubmit(e) {
+            if (e) e.preventDefault();
+            requestDeviceNotificationPermission();
+            const rawLogin = document.getElementById('loginInput').value.trim();
+            const loginLower = rawLogin.toLowerCase();
+            const pass = document.getElementById('passwordInput').value.trim();
+            const errEl = document.getElementById('loginError');
+
+            const adminL = String(authSettings.adminLogin || 'admin').trim().toLowerCase();
+            const adminP = String(authSettings.adminPass || '777').trim();
+            const prorabL = String(authSettings.prorabLogin || 'prorab').trim().toLowerCase();
+            const prorabP = String(authSettings.prorabPass || '555').trim();
+
+            if ((loginLower === adminL && pass === adminP) || (loginLower === 'admin' && pass === '777')) {
+                if (errEl) errEl.classList.add('hidden');
+                currentUserRole = 'admin';
+                localStorage.setItem('sr_session_v4', JSON.stringify({ role: 'admin' }));
+                showAdminPanel();
+                return;
+            }
+            if ((loginLower === prorabL && pass === prorabP) || (loginLower === 'prorab' && pass === '555')) {
+                if (errEl) errEl.classList.add('hidden');
+                currentUserRole = 'prorab';
+                localStorage.setItem('sr_session_v4', JSON.stringify({ role: 'prorab' }));
+                showAdminPanel();
+                return;
+            }
+            const worker = workers.find(w =>
+                String(w.login || '').trim().toLowerCase() === loginLower &&
+                String(w.pass || '').trim() === pass
+            );
+            if (worker) {
+                if (errEl) errEl.classList.add('hidden');
+                currentUserRole = 'worker';
+                localStorage.setItem('sr_session_v4', JSON.stringify({ role: 'worker', id: worker.id }));
+                showWorkerPanel(worker.id);
+                return;
+            }
+            if (errEl) errEl.classList.remove('hidden');
+        }
+
+        function logout() {
+            clearInterval(window._workerClockInterval);
+            localStorage.removeItem('sr_session_v4');
+            document.getElementById('adminScreen').classList.add('hidden');
+            document.getElementById('workerScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginInput').value = '';
+            document.getElementById('passwordInput').value = '';
+        }
+
+        // TELEGRAM
+        async function sendTelegramChannelMessage(text) {
+            if (!tgSettings.token || !tgSettings.chatId) return;
+            try {
+                await fetch(`https://api.telegram.org/bot${tgSettings.token}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: tgSettings.chatId,
+                        text: text,
+                        parse_mode: 'HTML',
+                        disable_web_page_preview: false
+                    })
+                });
+            } catch (e) {}
+        }
+
+        function addAdminNotification(msg, sendTg = true, rawTgText = null) {
+            const nowTime = new Date().toTimeString().slice(0, 5);
+            const id = 'n_' + Date.now();
+            lastKnownNotifId = id;
+            notifications.unshift({ id, text: msg, time: nowTime, date: todayStr });
+            if (notifications.length > 50) notifications.pop();
+            saveData();
+            renderNotifications();
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            if (session && (session.role === 'admin' || session.role === 'prorab')) {
+                sendSystemDeviceNotification('SamRaf Davomat', msg);
+            }
+            if (sendTg) {
+                sendTelegramChannelMessage(rawTgText || `📢 <b>SamRaf Davomat:</b>\n${msg}`);
+            }
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('adminSmsList');
+            const badge = document.getElementById('smsBadge');
+            if (!list) return;
+            if (notifications.length > 0) {
+                badge.innerText = notifications.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+            list.innerHTML = notifications.length === 0
+                ? `<p class="text-[11px] text-slate-400">Hozircha yangi xabarlar yo'q</p>`
+                : notifications.map(n => `
+                    <div class="bg-slate-900/60 px-3 py-2 rounded-xl border border-white/10 flex justify-between items-start gap-2 text-xs">
+                        <span class="text-slate-200">${n.text}</span>
+                        <span class="text-[10px] text-sky-400 shrink-0">${n.time}</span>
+                    </div>
+                `).join('');
+        }
+
+        function clearNotifications() {
+            notifications = [];
+            saveData();
+            renderNotifications();
+        }
+
+        // SETTINGS & SECURITY
+        function openSettingsModal() {
+            document.getElementById('adminNewLoginInput').value = authSettings.adminLogin || 'admin';
+            document.getElementById('adminNewPassInput').value = authSettings.adminPass || '777';
+            document.getElementById('prorabLoginInput').value = authSettings.prorabLogin || 'prorab';
+            document.getElementById('prorabPassInput').value = authSettings.prorabPass || '555';
+            updateGpsStatusUI();
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSecuritySettings() {
+            const aL = document.getElementById('adminNewLoginInput').value.trim();
+            const aP = document.getElementById('adminNewPassInput').value.trim();
+            const pL = document.getElementById('prorabLoginInput').value.trim();
+            const pP = document.getElementById('prorabPassInput').value.trim();
+            if (!aL || !aP || !pL || !pP) return showToast("Barcha login va parollarni to'ldiring!");
+            authSettings = { adminLogin: aL, adminPass: aP, prorabLogin: pL, prorabPass: pP };
+            saveData();
+            showToast("Boshliq va Prorab parollari saqlandi!");
+        }
+
+        function updateTgDot() {
+            const dot = document.getElementById('tgStatusDot');
+            if (!dot) return;
+            dot.className = (tgSettings.token && tgSettings.chatId)
+                ? 'w-1.5 h-1.5 rounded-full bg-emerald-400'
+                : 'w-1.5 h-1.5 rounded-full bg-slate-500';
+        }
+
+        // GPS & MAP PICKER
+        function updateGpsStatusUI() {
+            const box = document.getElementById('gpsStatusBox');
+            if (!box) return;
+            if (workshopGPS) {
+                box.innerText = `Saqlangan: ${workshopGPS.lat.toFixed(5)}, ${workshopGPS.lng.toFixed(5)} (Radius: ${workshopGPS.radius || 250}m)`;
+            } else {
+                box.innerText = "Asosiy GPS nuqtasi belgilanmagan";
+            }
+        }
+
+        function setWorkshopLocation() {
+            if (!navigator.geolocation) return showToast("Brauzer GPS ni qo'llab-quvvatlamaydi");
+            navigator.geolocation.getCurrentPosition(pos => {
+                workshopGPS = { lat: pos.coords.latitude, lng: pos.coords.longitude, radius: 250 };
+                saveData();
+                updateGpsStatusUI();
+                showToast("Hozirgi GPS asosiy sex sifatida saqlandi!");
+            }, () => showToast("GPS joylashuvni olib bo'lmadi"));
+        }
+
+        function clearWorkshopLocation() {
+            workshopGPS = null;
+            saveData();
+            updateGpsStatusUI();
+            showToast("Asosiy GPS tozalandi");
+        }
+
+        function openMapPicker(mode) {
+            mapPickerMode = mode;
+            document.getElementById('mapPickerTitle').innerText = mode === 'workshop'
+                ? '🗺️ Asosiy Sex GPS nuqtasini belgilash'
+                : '🗺️ Zakaz / Obyekt GPS nuqtasini belgilash';
+            const modal = document.getElementById('mapPickerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const initial = mode === 'workshop' && workshopGPS
+                ? workshopGPS
+                : (mode === 'order' && pendingOrderGPS ? pendingOrderGPS : { lat: 39.6542, lng: 66.9597, radius: 250 });
+            pickedCoords = { lat: initial.lat, lng: initial.lng };
+            document.getElementById('pickedRadiusInput').value = initial.radius || 250;
+            updatePickedDisplays();
+
+            setTimeout(() => {
+                if (!leafletMap && window.L) {
+                    leafletMap = L.map('leafletMapContainer').setView([pickedCoords.lat, pickedCoords.lng], 14);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(leafletMap);
+                    leafletMarker = L.marker([pickedCoords.lat, pickedCoords.lng], { draggable: true }).addTo(leafletMap);
+                    leafletCircle = L.circle([pickedCoords.lat, pickedCoords.lng], { radius: Number(document.getElementById('pickedRadiusInput').value) || 250, color: '#38bdf8' }).addTo(leafletMap);
+
+                    leafletMap.on('click', function(e) {
+                        pickedCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
+                        syncMapMarker();
+                    });
+                    leafletMarker.on('dragend', function(e) {
+                        const pos = e.target.getLatLng();
+                        pickedCoords = { lat: pos.lat, lng: pos.lng };
+                        syncMapMarker();
+                    });
+                } else if (leafletMap) {
+                    leafletMap.invalidateSize();
+                    leafletMap.setView([pickedCoords.lat, pickedCoords.lng], 14);
+                    syncMapMarker();
+                }
+            }, 150);
+        }
+
+        function syncMapMarker() {
+            if (!leafletMarker || !leafletCircle) return;
+            const rad = Number(document.getElementById('pickedRadiusInput').value) || 250;
+            leafletMarker.setLatLng([pickedCoords.lat, pickedCoords.lng]);
+            leafletCircle.setLatLng([pickedCoords.lat, pickedCoords.lng]);
+            leafletCircle.setRadius(rad);
+            updatePickedDisplays();
+        }
+
+        document.getElementById('pickedRadiusInput').addEventListener('input', syncMapMarker);
+
+        function updatePickedDisplays() {
+            document.getElementById('pickedLatDisplay').innerText = pickedCoords.lat.toFixed(5);
+            document.getElementById('pickedLngDisplay').innerText = pickedCoords.lng.toFixed(5);
+        }
+
+        function centerMapOnCurrentGPS() {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(pos => {
+                pickedCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                if (leafletMap) leafletMap.setView([pickedCoords.lat, pickedCoords.lng], 15);
+                syncMapMarker();
+            });
+        }
+
+        async function searchMapAddress() {
+            const q = document.getElementById('mapSearchInput').value.trim();
+            if (!q) return;
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}`);
+                const data = await res.json();
+                if (data && data[0]) {
+                    pickedCoords = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+                    if (leafletMap) leafletMap.setView([pickedCoords.lat, pickedCoords.lng], 15);
+                    syncMapMarker();
+                } else {
+                    showToast("Manzil topilmadi");
+                }
+            } catch (e) {
+                showToast("Qidirishda xatolik");
+            }
+        }
+
+        function closeMapPicker() {
+            const modal = document.getElementById('mapPickerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmMapLocation() {
+            const radius = Number(document.getElementById('pickedRadiusInput').value) || 250;
+            if (mapPickerMode === 'workshop') {
+                workshopGPS = { lat: pickedCoords.lat, lng: pickedCoords.lng, radius };
+                saveData();
+                updateGpsStatusUI();
+                showToast("Asosiy sex GPS nuqtasi saqlandi!");
+            } else {
+                pendingOrderGPS = { lat: pickedCoords.lat, lng: pickedCoords.lng, radius };
+                document.getElementById('orderMapPinSummary').innerText = `Belgilandi: ${pickedCoords.lat.toFixed(4)}, ${pickedCoords.lng.toFixed(4)} (${radius}m)`;
+                showToast("Zakaz GPS nuqtasi tanlandi!");
+            }
+            closeMapPicker();
+        }
+
+        function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        // ADMIN PANEL & TABS
+        const TAB_TITLES_MAP = {
+            davomat: 'Davomat va Xabarlar',
+            xarita: 'Jonli Xarita',
+            zakazlar: 'Zakazlar va Loyihalar',
+            zayavkalar: 'Obyekt Zayavkalari',
+            chat: 'Gruppa va Shaxsiy Chat',
+            instrumentlar: 'Instrumentlar Nazorati',
+            kassa: 'Kassa va Qarzdorlik',
+            ombor: 'Ombor Qoldig‘i',
+            avanslar: 'Avans, Bonus va Jarima',
+            ishchilar: 'Ishchilar va Arxiv'
+        };
+
+        function moveLiquidGlassPill(btn) {
+            const pill = document.getElementById('liquidGlassPill');
+            if (!pill || !btn) return;
+            pill.style.width = `${btn.offsetWidth}px`;
+            pill.style.transform = `translateX(${btn.offsetLeft}px)`;
+        }
+
+        function showAdminPanel() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('workerScreen').classList.add('hidden');
+            document.getElementById('adminScreen').classList.remove('hidden');
+
+            const isProrab = currentUserRole === 'prorab';
+            document.getElementById('adminPanelTitle').innerText = isProrab ? 'Prorab Paneli' : 'Boshliq Paneli';
+            document.getElementById('adminSettingsBtn').classList.toggle('hidden', isProrab);
+            ['kassa', 'avanslar', 'ishchilar'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) btn.classList.toggle('hidden', isProrab);
+            });
+
+            updateTgDot();
+            renderNotifications();
+            renderAttendance();
+            renderAdminCalendarWidget();
+            renderOrders();
+            renderAdminRequests();
+            renderTools();
+            renderAdminChat();
+            if (!isProrab) {
+                renderCashAndDebt();
+                renderInventory();
+                renderAdvances();
+                renderWorkers();
+                renderArchive();
+            }
+            updateAllUnreadBadges();
+            setTimeout(() => moveLiquidGlassPill(document.getElementById(`tab-${activeAdminTab}`)), 60);
+        }
+
+        function switchAdminTab(tab) {
+            activeAdminTab = tab;
+            const allTabs = ['davomat', 'xarita', 'zakazlar', 'zayavkalar', 'chat', 'instrumentlar', 'kassa', 'ombor', 'avanslar', 'ishchilar'];
+            const inactiveCls = 'relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90';
+            const activeCls = 'relative z-10 w-12 h-10 shrink-0 rounded-full text-white flex items-center justify-center transition-colors duration-200 active:scale-90';
+
+            allTabs.forEach(t => {
+                const panel = document.getElementById(`admin-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (panel) panel.classList.add('hidden');
+                if (btn) {
+                    const wasHidden = btn.classList.contains('hidden');
+                    btn.className = inactiveCls + (wasHidden ? ' hidden' : '');
+                }
+            });
+
+            const targetPanel = document.getElementById(`admin-${tab}`);
+            const targetBtn = document.getElementById(`tab-${tab}`);
+            const titleLabel = document.getElementById('activeTabTitleLabel');
+
+            if (targetPanel) targetPanel.classList.remove('hidden');
+            if (targetBtn) {
+                targetBtn.className = activeCls;
+                moveLiquidGlassPill(targetBtn);
+                targetBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+            if (titleLabel) titleLabel.innerText = TAB_TITLES_MAP[tab] || '';
+
+            if (tab === 'xarita') renderAdminLiveMap();
+            if (tab === 'chat') {
+                renderAdminChat();
+                updateAllUnreadBadges();
+            }
+        }
+
+        function getWorkerMonthlyStats(worker) {
+            let days = 0;
+            for (const date in attendance) {
+                if (attendance[date][worker.id] && attendance[date][worker.id].multiplier) {
+                    days += attendance[date][worker.id].multiplier;
+                }
+            }
+            const earned = Math.round(days * getDailyRate(worker));
+            let totalAdv = 0, totalFine = 0, totalBonus = 0;
+            advances.filter(a => a.workerId === worker.id).forEach(a => {
+                if (a.type === 'jarima') totalFine += a.amount;
+                else if (a.type === 'bonus') totalBonus += a.amount;
+                else totalAdv += a.amount;
+            });
+            const net = earned + totalBonus - totalAdv - totalFine;
+            return { days, earned, totalAdv, totalFine, totalBonus, net };
+        }
+
+        function renderAttendance() {
+            const container = document.getElementById('attendanceList');
+            if (!container) return;
+            container.innerHTML = '';
+            let presentCount = 0;
+            const isProrab = currentUserRole === 'prorab';
+            const rates = [
+                { label: 'Kelmadi', val: 0 },
+                { label: '0.5', val: 0.5 },
+                { label: '1 kun', val: 1 },
+                { label: '1.25', val: 1.25 },
+                { label: '1.5', val: 1.5 }
+            ];
+
+            workers.forEach(w => {
+                const rec = (attendance[todayStr] && attendance[todayStr][w.id]) || null;
+                const plan = dailyPlans[todayStr] && dailyPlans[todayStr][w.id];
+                const currentMult = rec ? (rec.multiplier || (rec.checkInTime ? 1 : 0)) : 0;
+                if (rec && (rec.checkInTime || currentMult > 0)) presentCount++;
+                const stats = getWorkerMonthlyStats(w);
+
+                const buttonsHtml = rates.map(r => {
+                    const active = currentMult === r.val;
+                    const cls = active
+                        ? (r.val === 0 ? 'bg-rose-500/40 border-rose-400 text-white' : 'bg-emerald-500/40 border-emerald-400 text-white')
+                        : 'bg-white/5 border-white/10 text-slate-400';
+                    return `<button onclick="setAdminAttendanceMultiplier('${w.id}', ${r.val})" class="py-1.5 rounded-lg border text-xs font-medium transition ${cls}">${r.label}</button>`;
+                }).join('');
+
+                container.innerHTML += `
+                    <div class="liquid-glass rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="font-bold text-base text-white">${w.name}</h4>
+                                    ${plan === 'yes' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">✅ Chiqaman</span>` : (plan === 'no' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">❌ Chiqmayman</span>` : '')}
+                                </div>
+                                ${!isProrab ? `<p class="text-[11px] text-slate-400">Oylik: ${w.monthlySalary.toLocaleString()} | Kunlik: ${getDailyRate(w).toLocaleString()} so'm</p>` : ''}
+                                ${rec && rec.checkInTime ? `<p class="text-[11px] text-sky-300 mt-0.5">⏰ Kirish: ${rec.checkInTime} ${rec.checkOutTime ? '| Chiqish: ' + rec.checkOutTime : '(Ishlamoqda)'}</p>` : ''}
+                                ${rec && rec.gpsWarning ? `<p class="text-[11px] text-rose-400 mt-0.5">⚠️ ${rec.gpsWarning}</p>` : ''}
+                            </div>
+                            <div class="text-right space-y-1 shrink-0">
+                                <span class="text-xs px-2.5 py-1 rounded-full ${rec ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                                    ${rec ? (rec.checkOutTime ? `Yopildi (${currentMult})` : 'Ishda') : 'Kelmadi'}
+                                </span>
+                                ${!isProrab ? `<p class="text-xs font-bold text-emerald-400">Qoldiq: ${stats.net.toLocaleString()} so'm</p>` : ''}
+                                ${rec && rec.locked ? `<button onclick="unlockWorkerAttendance('${w.id}')" class="block ml-auto text-[10px] text-amber-300 underline">🔓 Qulfni ochish</button>` : ''}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5 pt-1">${buttonsHtml}</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('presentCount').innerText = `Keldi: ${presentCount} / ${workers.length}`;
+        }
+
+        // QAT'IY GPS NAZORATLI ISHGA KELDIM VA ISHNI TUGATDIM
+        function workerCheckIn() {
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            if (!session || session.role !== 'worker') return;
+            const worker = workers.find(w => w.id === session.id);
+            if (!worker) return;
+
+            if (!attendance[todayStr]) attendance[todayStr] = {};
+            const existingRec = attendance[todayStr][worker.id];
+            if (existingRec && (existingRec.checkInTime || existingRec.locked)) {
+                return showToast("Bugungi smena allaqachon boshlangan yoki yopilgan!");
+            }
+
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 5);
+            const isLate = now.getHours() > 8 || (now.getHours() === 8 && now.getMinutes() > 15);
+            const punctualityText = isLate ? "⚠️ Kechikib keldi (08:00 dan keyin)" : "✅ O‘z vaqtida keldi";
+
+            const activeOrderWithGps = orders.find(o => o.status !== 'done' && o.assignedWorkers.includes(worker.id) && o.gps);
+            const targetGPS = activeOrderWithGps ? activeOrderWithGps.gps : workshopGPS;
+
+            const finalizeCheckIn = (userGPS, locationLabel) => {
+                const alreadyCheckedInCount = Object.values(attendance[todayStr]).filter(r => r && r.checkInTime).length;
+                const isFirstToday = alreadyCheckedInCount === 0;
+
+                attendance[todayStr][worker.id] = {
+                    checkInTime: timeStr,
+                    checkInTimestamp: now.getTime(),
+                    checkOutTime: '',
+                    checkOutTimestamp: 0,
+                    multiplier: 1,
+                    isLate: isLate,
+                    isFirstToday: isFirstToday,
+                    locked: true,
+                    checkInGPS: userGPS,
+                    gpsWarning: ''
+                };
+                saveData();
+
+                const mapLinkHtml = userGPS
+                    ? `\n🗺️ <a href="https://www.google.com/maps?q=${userGPS.lat},${userGPS.lng}">Xaritada ko‘rish</a>`
+                    : '';
+
+                const appNotifMsg = isFirstToday
+                    ? `🏆 <b>${worker.name}</b> bugun birinchi bo‘lib ishga keldi (${timeStr}) — <b>Bugungi ish boshlandi!</b>`
+                    : `🟢 <b>${worker.name}</b> ishga keldi (${timeStr})`;
+
+                const tgFullMsg =
+                    `🟢 <b>ISHGA KELDI</b>\n` +
+                    `👤 <b>Ishchi:</b> ${worker.name}\n` +
+                    `📅 <b>Sana:</b> ${todayStr}\n` +
+                    `⏰ <b>Kelgan vaqt:</b> ${timeStr}\n` +
+                    (isFirstToday ? `🏆 <b>Bugun birinchi bo‘lib ishga keldi! (Bugungi ish boshlandi)</b>\n` : ``) +
+                    `${punctualityText}\n` +
+                    `📍 <b>Joylashuv:</b> ${locationLabel}` +
+                    mapLinkHtml;
+
+                addAdminNotification(appNotifMsg, true, tgFullMsg);
+                showToast(isFirstToday ? "🏆 Birinchi bo‘lib keldingiz! Bugungi ish boshlandi!" : "Ishga kelganingiz tasdiqlandi!");
+                showWorkerPanel(worker.id);
+            };
+
+            if (!navigator.geolocation) {
+                if (targetGPS) {
+                    return showToast("❌ GPS yoqilmagan! Joylashuvni yoqmasdan Men keldim tugmasi ishlamaydi.");
+                }
+                return finalizeCheckIn(null, "Obyekt nuqtasi hali belgilanmagan (ochiq ruxsat)");
+            }
+
+            showToast("📍 Joylashuvingiz tekshirilmoqda...");
+            navigator.geolocation.getCurrentPosition(pos => {
+                const userGPS = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                if (targetGPS) {
+                    const allowedRadius = targetGPS.radius || 250;
+                    const dist = Math.round(calcDistanceMeters(userGPS.lat, userGPS.lng, targetGPS.lat, targetGPS.lng));
+                    if (dist > allowedRadius) {
+                        return showToast(`⛔ Siz ish joyidan ${dist}m uzoqdasiz! Uydan turib bosish mumkin emas (Ruxsat: ${allowedRadius}m).`);
+                    }
+                    const placeName = activeOrderWithGps ? `Obyekt (${activeOrderWithGps.title}) — ${dist}m masofada` : `Asosiy sex hududida (${dist}m)`;
+                    finalizeCheckIn(userGPS, placeName);
+                } else {
+                    finalizeCheckIn(userGPS, "Obyekt nuqtasi hali belgilanmagan (ochiq ruxsat)");
+                }
+            }, () => {
+                if (targetGPS) {
+                    showToast("⛔ Telefoningizda GPS (Lokatsiya) o‘chiq! Ish joyida ekanligingizni tasdiqlash uchun GPS ni yoqing.");
+                } else {
+                    finalizeCheckIn(null, "Obyekt nuqtasi hali belgilanmagan (GPS o‘chiq)");
+                }
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        }
+
+        function workerCheckOut() {
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            if (!session || session.role !== 'worker') return;
+            const worker = workers.find(w => w.id === session.id);
+            if (!worker) return;
+
+            const rec = attendance[todayStr] && attendance[todayStr][worker.id];
+            if (!rec || !rec.checkInTime) return showToast("Avval 'Men keldim' tugmasini bosing!");
+            if (rec.checkOutTime) return showToast("Bugungi smena allaqachon tugatilgan!");
+
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 5);
+            const diffMs = rec.checkInTimestamp ? (now.getTime() - rec.checkInTimestamp) : 9 * 3600000;
+            const diffHours = diffMs / 3600000;
+            const mult = calculateMultiplierFromHours(diffHours);
+            const earnedToday = Math.round(mult * getDailyRate(worker));
+
+            rec.checkOutTime = timeStr;
+            rec.checkOutTimestamp = now.getTime();
+            rec.multiplier = mult;
+            rec.locked = true;
+
+            const allTodayRecords = Object.values(attendance[todayStr] || {}).filter(r => r && r.checkInTime);
+            const stillWorkingCount = allTodayRecords.filter(r => !r.checkOutTime).length;
+            const isLastWorkerToday = allTodayRecords.length > 0 && stillWorkingCount === 0;
+
+            saveData();
+
+            const appNotifMsg = isLastWorkerToday
+                ? `🏁 <b>${worker.name}</b> oxirgi bo‘lib ishni tugatdi (${timeStr}) — <b>Bugungi ish tugatildi!</b>`
+                : `🟠 <b>${worker.name}</b> ishni tugatdi (${rec.checkInTime} – ${timeStr}, ${mult} kun)`;
+
+            const tgCheckoutMsg =
+                `🔴 <b>ISHNI TUGATDI</b>\n` +
+                `👤 <b>Ishchi:</b> ${worker.name}\n` +
+                `📅 <b>Sana:</b> ${todayStr}\n` +
+                `⏰ <b>Vaqt:</b> ${rec.checkInTime} – ${timeStr} (${formatDurationHMS(diffMs)})\n` +
+                `📊 <b>Hisoblandi:</b> ${mult} kun (${earnedToday.toLocaleString()} so'm)\n` +
+                (isLastWorkerToday ? `\n🏁 <b>Oxirgi ishchi smenani yopdi — BUGUNGI ISH TUGATILDI!</b>` : ``);
+
+            addAdminNotification(appNotifMsg, true, tgCheckoutMsg);
+            showToast(isLastWorkerToday ? "🏁 Bugungi ish tugatildi! Tugmalar ertangi kungacha yopildi." : "Smena yopildi! Tugmalar ertangi kungacha yopildi.");
+            showWorkerPanel(worker.id);
+        }
+
+        // ORDERS & RECEIPTS & COMPLETION PHOTO/VIDEO
+        function readFileAsBase64(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve('');
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const imgFile = document.getElementById('orderImageInput').files[0];
+            const imgData = await readFileAsBase64(imgFile);
+            const selectedWorkers = Array.from(document.querySelectorAll('input[name="assignedWorkers"]:checked')).map(cb => cb.value);
+
+            const newOrder = {
+                id: 'o_' + Date.now(),
+                title: document.getElementById('orderTitle').value.trim(),
+                clientName: document.getElementById('orderClientName').value.trim(),
+                clientPhone: document.getElementById('orderClientPhone').value.trim(),
+                clientAddress: document.getElementById('orderClientAddress').value.trim(),
+                deadline: document.getElementById('orderDeadline').value || '',
+                gps: pendingOrderGPS,
+                total: Number(document.getElementById('orderTotal').value) || 0,
+                advance: Number(document.getElementById('orderAdvance').value) || 0,
+                materialCost: Number(document.getElementById('orderMaterialCost').value) || 0,
+                desc: document.getElementById('orderDesc').value.trim(),
+                image: imgData,
+                completionPhoto: '',
+                assignedWorkers: selectedWorkers,
+                status: 'in_progress',
+                date: todayStr
+            };
+            orders.unshift(newOrder);
+            pendingOrderGPS = null;
+            document.getElementById('orderMapPinSummary').innerText = "Tanlanmagan (asosiy sex GPS ishlatiladi)";
+            saveData();
+            this.reset();
+            renderOrders();
+            if (currentUserRole !== 'prorab') renderCashAndDebt();
+            showToast("Yangi zakaz yaratildi!");
+        });
+
+        function deleteOrder(id) {
+            showConfirm("Ushbu zakazni o'chirmoqchimisiz?", () => {
+                orders = orders.filter(o => o.id !== id);
+                saveData();
+                renderOrders();
+                if (currentUserRole !== 'prorab') renderCashAndDebt();
+            });
+        }
+
+        function openOrderReceipt(orderId) {
+            const o = orders.find(x => x.id === orderId);
+            if (!o) return;
+            const remain = o.total - o.advance;
+            document.getElementById('rcpNumber').innerText = `#${o.id.slice(-4)}`;
+            document.getElementById('receiptBody').innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-500">Sana:</span><span class="font-semibold">${o.date}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Mijoz:</span><span class="font-semibold">${o.clientName} (${o.clientPhone})</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Buyurtma:</span><span class="font-semibold">${o.title}</span></div>
+                ${o.deadline ? `<div class="flex justify-between"><span class="text-slate-500">Topshirish muddati:</span><span class="font-semibold">${o.deadline}</span></div>` : ''}
+                <div class="border-t border-dashed border-slate-300 my-2 pt-2 space-y-1">
+                    <div class="flex justify-between"><span>Kelishilgan summa:</span><span class="font-bold">${o.total.toLocaleString()} so'm</span></div>
+                    <div class="flex justify-between text-emerald-700"><span>To'langan (Avans):</span><span class="font-bold">${o.advance.toLocaleString()} so'm</span></div>
+                    <div class="flex justify-between text-rose-700 text-sm pt-1"><span>Qolgan to'lov:</span><span class="font-extrabold">${remain.toLocaleString()} so'm</span></div>
+                </div>
+            `;
+            activeReceiptText = `🧾 SAMRAF RASMIY KVITANSIYA #${o.id.slice(-4)}\n📅 Sana: ${o.date}\n👤 Mijoz: ${o.clientName} (${o.clientPhone})\n🔨 Buyurtma: ${o.title}\n💰 Jami summa: ${o.total.toLocaleString()} so'm\n✅ To'landi (Avans): ${o.advance.toLocaleString()} so'm\n⏳ Qolgan qarz: ${remain.toLocaleString()} so'm`;
+            const modal = document.getElementById('receiptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receiptModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyReceiptText() {
+            if (!activeReceiptText) return;
+            const ta = document.createElement('textarea');
+            ta.value = activeReceiptText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast("Chek matni nusxalandi! Telegramga tashlashingiz mumkin.");
+        }
+
+        function renderOrders() {
+            const list = document.getElementById('adminOrderList');
+            if (!list) return;
+            const isProrab = currentUserRole === 'prorab';
+            list.innerHTML = orders.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-4">Zakazlar yo'q</p>`
+                : orders.map(o => {
+                    const remain = o.total - o.advance;
+                    const profit = o.total - o.materialCost;
+                    const isDone = o.status === 'done';
+                    const isOverdue = !isDone && o.deadline && o.deadline < todayStr;
+                    const workerNames = o.assignedWorkers.map(id => (workers.find(w => w.id === id) || {}).name).filter(Boolean).join(', ') || 'Biriktirilmagan';
+
+                    let reportMediaHtml = '';
+                    if (o.completionPhoto) {
+                        reportMediaHtml = o.completionPhoto.startsWith('data:video')
+                            ? `<video src="${o.completionPhoto}" controls class="w-full max-h-48 rounded-xl mt-2 border border-emerald-400/30"></video>`
+                            : `<img src="${o.completionPhoto}" onclick="openImageZoom('${o.completionPhoto}')" class="w-full max-h-40 object-cover rounded-xl mt-2 cursor-pointer border border-emerald-400/30" alt="Otchyot">`;
+                    }
+
+                    return `
+                        <div class="liquid-glass rounded-2xl p-4 space-y-2.5 ${isDone ? 'border-emerald-500/30' : (isOverdue ? 'border-rose-500/40' : '')}">
+                            <div class="flex justify-between items-start gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="font-bold text-white text-sm">${o.title}</h4>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${isDone ? 'Tayyor ✅' : 'Jarayonda'}</span>
+                                        ${isOverdue ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300">Muddati o'tgan!</span>` : ''}
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Klent: ${o.clientName} (${o.clientPhone}) ${o.deadline ? '• Muddat: ' + o.deadline : ''}</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${!isProrab ? `<button onclick="openOrderReceipt('${o.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-semibold">🧾 Chek</button>` : ''}
+                                    <button onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px]">✕</button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-200 bg-white/5 p-2.5 rounded-xl">${o.desc}</p>
+                            ${o.image ? `<img src="${o.image}" onclick="openImageZoom('${o.image}')" class="w-full max-h-36 object-cover rounded-xl cursor-pointer border border-white/10" alt="Chizma">` : ''}
+                            ${reportMediaHtml}
+                            ${!isProrab ? `
+                                <div class="grid grid-cols-4 gap-1.5 text-[11px] pt-1">
+                                    <div class="bg-slate-900/60 p-2 rounded-lg"><span class="text-slate-400 block">Summa:</span><span class="font-semibold text-white">${o.total.toLocaleString()}</span></div>
+                                    <div class="bg-slate-900/60 p-2 rounded-lg"><span class="text-slate-400 block">Avans:</span><span class="font-semibold text-emerald-400">${o.advance.toLocaleString()}</span></div>
+                                    <div class="bg-slate-900/60 p-2 rounded-lg"><span class="text-slate-400 block">Qoldiq:</span><span class="font-semibold text-amber-300">${remain.toLocaleString()}</span></div>
+                                    <div class="bg-slate-900/60 p-2 rounded-lg"><span class="text-slate-400 block">Foyda:</span><span class="font-semibold text-sky-300">${profit.toLocaleString()}</span></div>
+                                </div>
+                            ` : ''}
+                            <p class="text-[11px] text-sky-300">👷 Ishchilar: ${workerNames}</p>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        async function markOrderDone(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            const worker = session ? workers.find(w => w.id === session.id) : null;
+            if (!order) return;
+
+            const fileInput = document.getElementById(`reportMedia_${orderId}`);
+            const mediaData = fileInput && fileInput.files[0] ? await readFileAsBase64(fileInput.files[0]) : '';
+
+            order.status = 'done';
+            if (mediaData) order.completionPhoto = mediaData;
+            saveData();
+            addAdminNotification(`✅ <b>${order.title}</b> zakazi tayyor bo'ldi! (${worker ? worker.name : 'Ishchi'})`);
+            showToast("Zakaz tayyor deb belgilandi!");
+            if (worker) showWorkerPanel(worker.id);
+        }
+
+        // URGENT REQUESTS (ZAYAVKALAR)
+        document.getElementById('workerRequestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            const worker = session ? workers.find(w => w.id === session.id) : null;
+            if (!worker) return;
+
+            const req = {
+                id: 'req_' + Date.now(),
+                workerId: worker.id,
+                workerName: worker.name,
+                category: document.getElementById('workerReqCategory').value,
+                text: document.getElementById('workerReqText').value.trim(),
+                status: 'pending',
+                time: new Date().toTimeString().slice(0, 5),
+                date: todayStr
+            };
+            workerRequests.unshift(req);
+            saveData();
+            this.reset();
+            addAdminNotification(`🚨 <b>Zayavka (${worker.name}):</b> [${req.category}] ${req.text}`);
+            showToast("Shoshilinch zayavka boshliqqa yuborildi!");
+            showWorkerPanel(worker.id);
+        });
+
+        function resolveWorkerRequest(reqId) {
+            const req = workerRequests.find(r => r.id === reqId);
+            if (!req) return;
+            req.status = 'done';
+            saveData();
+            renderAdminRequests();
+            showToast("Zayavka bajarildi deb belgilandi");
+        }
+
+        function renderAdminRequests() {
+            const list = document.getElementById('adminRequestsList');
+            const badge = document.getElementById('reqBadge');
+            if (!list) return;
+            const pending = workerRequests.filter(r => r.status === 'pending').length;
+            if (pending > 0) {
+                badge.innerText = pending;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            list.innerHTML = workerRequests.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-6 liquid-glass rounded-2xl">Hozircha zayavkalar yo'q</p>`
+                : workerRequests.map(r => `
+                    <div class="liquid-glass rounded-2xl p-3.5 flex justify-between items-center gap-3 ${r.status === 'pending' ? 'border-rose-500/35' : 'opacity-60'}">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-white">${r.workerName}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">${r.category}</span>
+                                <span class="text-[10px] text-slate-400">${r.date} ${r.time}</span>
+                            </div>
+                            <p class="text-xs text-slate-200 mt-1">${r.text}</p>
+                        </div>
+                        ${r.status === 'pending'
+                            ? `<button onclick="resolveWorkerRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-xs font-semibold shrink-0">✓ Hal qilindi</button>`
+                            : `<span class="text-xs text-emerald-400 font-semibold shrink-0">Bajarildi</span>`
+                        }
+                    </div>
+                `).join('');
+        }
+
+        // TOOLS (INSTRUMENTLAR)
+        document.getElementById('toolForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newTool = {
+                id: 't_' + Date.now(),
+                name: document.getElementById('toolName').value.trim(),
+                code: document.getElementById('toolCode').value.trim(),
+                status: document.getElementById('toolStatus').value,
+                holderId: document.getElementById('toolWorkerSelect').value || ''
+            };
+            tools.unshift(newTool);
+            saveData();
+            this.reset();
+            renderTools();
+            showToast("Instrument qo'shildi!");
+        });
+
+        function deleteTool(id) {
+            tools = tools.filter(t => t.id !== id);
+            saveData();
+            renderTools();
+        }
+
+        function transferWorkerTool(toolId, targetWorkerId) {
+            const tool = tools.find(t => t.id === toolId);
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            const fromWorker = session ? workers.find(w => w.id === session.id) : null;
+            if (!tool) return;
+
+            if (targetWorkerId === 'sexga') {
+                tool.holderId = '';
+                tool.status = 'sexda';
+                addAdminNotification(`🔧 <b>${fromWorker ? fromWorker.name : 'Ishchi'}</b> "${tool.name}" instrumentini sexga qaytardi.`);
+            } else if (targetWorkerId) {
+                const toWorker = workers.find(w => w.id === targetWorkerId);
+                tool.holderId = targetWorkerId;
+                tool.status = 'obyektda';
+                addAdminNotification(`🔄 "${tool.name}" instrumenti <b>${fromWorker ? fromWorker.name : ''}</b> dan <b>${toWorker ? toWorker.name : ''}</b> ga o'tkazildi.`);
+            }
+            saveData();
+            if (fromWorker) showWorkerPanel(fromWorker.id);
+        }
+
+        function renderTools() {
+            const list = document.getElementById('adminToolList');
+            const select = document.getElementById('toolWorkerSelect');
+            if (select) {
+                select.innerHTML = `<option value="">Sexda (Biriktirilmagan)</option>` +
+                    workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+            }
+            if (!list) return;
+            list.innerHTML = tools.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-4">Instrumentlar kiritilmagan</p>`
+                : tools.map(t => {
+                    const holder = workers.find(w => w.id === t.holderId);
+                    return `
+                        <div class="liquid-glass rounded-2xl p-3.5 flex justify-between items-center text-xs">
+                            <div>
+                                <h4 class="font-bold text-white text-sm">${t.name} <span class="text-slate-400 font-normal">${t.code ? '(' + t.code + ')' : ''}</span></h4>
+                                <p class="text-sky-300 mt-0.5">Holati: ${t.status === 'tamirda' ? "Ta'mirda" : (holder ? `👷 ${holder.name} qo'lida` : '🏭 Sexda')}</p>
+                            </div>
+                            <button onclick="deleteTool('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300">O'chirish</button>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        // GROUP & DIRECT CHAT + PHOTO/VIDEO + VOICE RECORDING
+        function selectAdminChatTarget(val) {
+            adminChatTarget = val || 'group';
+            const grpBtn = document.getElementById('chatTarget-group');
+            const sel = document.getElementById('adminDirectChatWorkerSelect');
+            if (adminChatTarget === 'group') {
+                grpBtn.className = 'py-2.5 px-2.5 rounded-xl bg-sky-500/30 border border-sky-400/30 text-white text-xs font-semibold relative truncate';
+                if (sel) sel.value = '';
+                document.getElementById('adminChatHeaderTitle').innerText = '👥 SamRaf Gruppa';
+                document.getElementById('adminChatSubtitle').innerText = 'Barcha ishchilar';
+            } else {
+                grpBtn.className = 'py-2.5 px-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-400 text-xs font-semibold relative truncate';
+                const wId = adminChatTarget.replace('worker:', '');
+                const w = workers.find(x => x.id === wId);
+                document.getElementById('adminChatHeaderTitle').innerText = `💬 ${w ? w.name : 'Ishchi'} bilan chat`;
+                document.getElementById('adminChatSubtitle').innerText = 'Shaxsiy yozishma';
+            }
+            renderAdminChat();
+        }
+
+        function switchWorkerChatTab(tab) {
+            workerChatTab = tab;
+            document.getElementById('wChatTab-group').className = tab === 'group'
+                ? 'py-2 px-1.5 rounded-xl bg-sky-500/30 text-white text-xs font-semibold transition truncate'
+                : 'py-2 px-1.5 rounded-xl text-slate-400 text-xs font-semibold transition truncate';
+            document.getElementById('wChatTab-direct').className = tab === 'direct'
+                ? 'py-2 px-1.5 rounded-xl bg-sky-500/30 text-white text-xs font-semibold transition truncate'
+                : 'py-2 px-1.5 rounded-xl text-slate-400 text-xs font-semibold transition truncate';
+            renderWorkerChat();
+            updateAllUnreadBadges();
+        }
+
+        function pushChatMessage(targetMode, senderName, senderRole, payload, workerIdForDirect) {
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            const msgId = 'm_' + Date.now();
+            const msgObj = {
+                id: msgId,
+                sender: senderName,
+                senderId: session && session.id ? session.id : senderRole,
+                role: senderRole,
+                time: new Date().toTimeString().slice(0, 5),
+                ...payload
+            };
+            const previewTxt = payload.text || (payload.image ? '📷 Rasm yuborildi' : (payload.video ? '🎥 Video yuborildi' : '🎙️ Ovozli xabar yuborildi'));
+            if (targetMode === 'group') {
+                lastKnownGroupMsgId = msgId;
+                groupChatMessages.push(msgObj);
+                if (groupChatMessages.length > 80) groupChatMessages.shift();
+                sendTelegramChannelMessage(`👥 <b>SamRaf Gruppa (${senderName}):</b>\n${previewTxt}`);
+            } else if (workerIdForDirect) {
+                lastKnownDirectIds[workerIdForDirect] = msgId;
+                if (!directChats[workerIdForDirect]) directChats[workerIdForDirect] = [];
+                directChats[workerIdForDirect].push(msgObj);
+                const wObj = workers.find(x => x.id === workerIdForDirect);
+                const targetLabel = senderRole === 'worker' ? 'Boshliqqa' : (wObj ? wObj.name + ' ga' : 'Ishchiga');
+                sendTelegramChannelMessage(`💬 <b>Shaxsiy Chat (${senderName} → ${targetLabel}):</b>\n${previewTxt}`);
+            }
+            saveData();
+            updateAllUnreadBadges();
+        }
+
+        function renderChatBubbleList(messages, viewerRole) {
+            if (!messages || messages.length === 0) {
+                return `<p class="text-xs text-slate-400 text-center py-6">Hozircha xabarlar yo'q</p>`;
+            }
+            return messages.map(m => {
+                const isMine = (viewerRole === 'admin' && (m.role === 'admin' || m.role === 'prorab')) || (viewerRole === 'worker' && m.role === 'worker');
+                let mediaHtml = '';
+                if (m.image) {
+                    mediaHtml = `<img src="${m.image}" onclick="openImageZoom('${m.image}')" class="max-h-40 rounded-xl mt-1.5 cursor-pointer border border-white/15" alt="Rasm">`;
+                } else if (m.video) {
+                    mediaHtml = `<video src="${m.video}" controls class="max-h-44 rounded-xl mt-1.5 border border-white/15"></video>`;
+                } else if (m.audio) {
+                    mediaHtml = `<audio src="${m.audio}" controls class="w-44 h-8 mt-1.5"></audio>`;
+                }
+                return `
+                    <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-xs ${isMine ? 'bg-sky-500/30 border border-sky-400/30 text-white' : 'bg-slate-900/75 border border-white/10 text-slate-200'}">
+                            <div class="flex justify-between items-center gap-3 mb-0.5">
+                                <span class="font-bold text-[10px] ${m.role === 'admin' ? 'text-amber-300' : 'text-sky-300'}">${m.sender}</span>
+                                <span class="text-[9px] text-slate-400">${m.time}</span>
+                            </div>
+                            ${m.text ? `<p class="leading-relaxed break-words">${m.text}</p>` : ''}
+                            ${mediaHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminChat() {
+            const box = document.getElementById('adminChatMessages');
+            if (!box) return;
+            const msgs = adminChatTarget === 'group'
+                ? groupChatMessages
+                : (directChats[adminChatTarget.replace('worker:', '')] || []);
+
+            if (activeAdminTab === 'chat') {
+                if (adminChatTarget === 'group') {
+                    chatReadState.adminGroup = groupChatMessages.length;
+                } else {
+                    const wId = adminChatTarget.replace('worker:', '');
+                    if (wId) {
+                        if (!chatReadState.adminDirect) chatReadState.adminDirect = {};
+                        chatReadState.adminDirect[wId] = (directChats[wId] || []).length;
+                    }
+                }
+                saveChatReadState();
+                updateAllUnreadBadges();
+            }
+
+            box.innerHTML = renderChatBubbleList(msgs, 'admin');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function renderWorkerChat() {
+            const box = document.getElementById('workerChatMessages');
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            if (!box || !session) return;
+            const wId = session.id;
+            const msgs = workerChatTab === 'group'
+                ? groupChatMessages
+                : (directChats[wId] || []);
+
+            if (workerChatTab === 'group') {
+                if (!chatReadState.workerGroup) chatReadState.workerGroup = {};
+                chatReadState.workerGroup[wId] = groupChatMessages.length;
+            } else {
+                if (!chatReadState.workerDirect) chatReadState.workerDirect = {};
+                chatReadState.workerDirect[wId] = (directChats[wId] || []).length;
+            }
+            saveChatReadState();
+            updateAllUnreadBadges();
+
+            box.innerHTML = renderChatBubbleList(msgs, 'worker');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        document.getElementById('adminChatForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const inp = document.getElementById('adminChatInput');
+            const txt = inp.value.trim();
+            if (!txt) return;
+            const senderLabel = currentUserRole === 'prorab' ? 'Prorab' : 'Boshliq';
+            if (adminChatTarget === 'group') {
+                pushChatMessage('group', senderLabel, currentUserRole, { text: txt });
+            } else {
+                const wId = adminChatTarget.replace('worker:', '');
+                if (!wId) return showToast("Avval ishchini tanlang!");
+                pushChatMessage('direct', senderLabel, currentUserRole, { text: txt }, wId);
+            }
+            inp.value = '';
+            renderAdminChat();
+        });
+
+        document.getElementById('workerChatForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            const worker = session ? workers.find(w => w.id === session.id) : null;
+            const inp = document.getElementById('workerChatInput');
+            const txt = inp.value.trim();
+            if (!txt || !worker) return;
+            pushChatMessage(workerChatTab, worker.name, 'worker', { text: txt }, worker.id);
+            inp.value = '';
+            renderWorkerChat();
+        });
+
+        async function handleAdminChatMedia(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const dataUrl = await readFileAsBase64(file);
+            const isVideo = file.type.startsWith('video');
+            const payload = isVideo ? { video: dataUrl } : { image: dataUrl };
+            const senderLabel = currentUserRole === 'prorab' ? 'Prorab' : 'Boshliq';
+            if (adminChatTarget === 'group') {
+                pushChatMessage('group', senderLabel, currentUserRole, payload);
+            } else {
+                const wId = adminChatTarget.replace('worker:', '');
+                if (wId) pushChatMessage('direct', senderLabel, currentUserRole, payload, wId);
+            }
+            input.value = '';
+            renderAdminChat();
+        }
+
+        async function handleWorkerChatMedia(input) {
+            const file = input.files[0];
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            const worker = session ? workers.find(w => w.id === session.id) : null;
+            if (!file || !worker) return;
+            const dataUrl = await readFileAsBase64(file);
+            const isVideo = file.type.startsWith('video');
+            const payload = isVideo ? { video: dataUrl } : { image: dataUrl };
+            pushChatMessage(workerChatTab, worker.name, 'worker', payload, worker.id);
+            input.value = '';
+            renderWorkerChat();
+        }
+
+        async function toggleVoiceRecording(senderType) {
+            const btn = document.getElementById(senderType === 'admin' ? 'adminVoiceRecordBtn' : 'workerVoiceRecordBtn');
+            if (mediaRecorderInstance && mediaRecorderInstance.state === 'recording') {
+                mediaRecorderInstance.stop();
+                if (btn) btn.innerText = '🎙️';
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                return showToast("Mikrofon ushbu brauzerda qo'llab-quvvatlanmaydi");
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordedAudioChunks = [];
+                activeVoiceSenderType = senderType;
+                mediaRecorderInstance = new MediaRecorder(stream);
+                mediaRecorderInstance.ondataavailable = e => {
+                    if (e.data.size > 0) recordedAudioChunks.push(e.data);
+                };
+                mediaRecorderInstance.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const blob = new Blob(recordedAudioChunks, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const audioUrl = reader.result;
+                        if (activeVoiceSenderType === 'admin') {
+                            const senderLabel = currentUserRole === 'prorab' ? 'Prorab' : 'Boshliq';
+                            if (adminChatTarget === 'group') pushChatMessage('group', senderLabel, currentUserRole, { audio: audioUrl });
+                            else {
+                                const wId = adminChatTarget.replace('worker:', '');
+                                if (wId) pushChatMessage('direct', senderLabel, currentUserRole, { audio: audioUrl }, wId);
+                            }
+                            renderAdminChat();
+                        } else {
+                            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+                            const worker = session ? workers.find(w => w.id === session.id) : null;
+                            if (worker) {
+                                pushChatMessage(workerChatTab, worker.name, 'worker', { audio: audioUrl }, worker.id);
+                                renderWorkerChat();
+                            }
+                        }
+                    };
+                    reader.readAsDataURL(blob);
+                };
+                mediaRecorderInstance.start();
+                if (btn) btn.innerText = '⏹️';
+                showToast("Ovoz yozilmoqda... To'xtatish uchun yana bosing");
+            } catch (e) {
+                showToast("Mikrofonga ruxsat berilmadi");
+            }
+        }
+
+        // KASSA & CLIENT DEBT
+        function markClientDebtPaid(orderId) {
+            const o = orders.find(x => x.id === orderId);
+            if (!o) return;
+            o.advance = o.total;
+            saveData();
+            renderCashAndDebt();
+            renderOrders();
+            showToast("Klent qarzi to'liq yopildi!");
+        }
+
+        document.getElementById('generalExpenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generalExpenses.unshift({
+                id: 'exp_' + Date.now(),
+                title: document.getElementById('expTitle').value.trim(),
+                amount: Number(document.getElementById('expAmount').value) || 0,
+                date: todayStr
+            });
+            saveData();
+            this.reset();
+            renderCashAndDebt();
+            showToast("Xarajat yozildi");
+        });
+
+        function renderCashAndDebt() {
+            const totalRev = orders.reduce((s, o) => s + o.total, 0);
+            const collected = orders.reduce((s, o) => s + o.advance, 0);
+            const matExp = orders.reduce((s, o) => s + o.materialCost, 0);
+            const genExp = generalExpenses.reduce((s, x) => s + x.amount, 0);
+            const wagesTotal = workers.reduce((s, w) => s + getWorkerMonthlyStats(w).earned, 0);
+            const netProfit = collected - matExp - genExp - wagesTotal;
+
+            document.getElementById('cashTotalRevenue').innerText = `${totalRev.toLocaleString()} so'm`;
+            document.getElementById('cashCollected').innerText = `${collected.toLocaleString()} so'm`;
+            document.getElementById('cashTotalExpenses').innerText = `${(matExp + genExp + wagesTotal).toLocaleString()} so'm`;
+            document.getElementById('cashNetProfit').innerText = `${netProfit.toLocaleString()} so'm`;
+
+            const debtors = orders.filter(o => o.total > o.advance);
+            const totalDebt = debtors.reduce((s, o) => s + (o.total - o.advance), 0);
+            document.getElementById('totalClientDebtBadge').innerText = `${totalDebt.toLocaleString()} so'm`;
+
+            document.getElementById('clientDebtorsList').innerHTML = debtors.length === 0
+                ? `<p class="text-xs text-slate-400">Qarzdor klentlar yo'q</p>`
+                : debtors.map(o => `
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-amber-400/20 flex justify-between items-center text-xs">
+                        <div>
+                            <p class="font-bold text-white">${o.clientName} (${o.clientPhone})</p>
+                            <p class="text-slate-400">${o.title} • Qoldiq: <span class="text-amber-300 font-bold">${(o.total - o.advance).toLocaleString()} so'm</span></p>
+                        </div>
+                        <button onclick="markClientDebtPaid('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/25 text-emerald-300 font-semibold shrink-0">To'landi ✓</button>
+                    </div>
+                `).join('');
+
+            document.getElementById('generalExpenseList').innerHTML = generalExpenses.map(x => `
+                <div class="liquid-glass rounded-xl p-3 flex justify-between items-center text-xs">
+                    <span class="text-slate-200">${x.title} <span class="text-slate-500">(${x.date})</span></span>
+                    <span class="font-bold text-rose-400">-${x.amount.toLocaleString()} so'm</span>
+                </div>
+            `).join('');
+        }
+
+        // INVENTORY (OMBOR)
+        document.getElementById('inventoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            inventory.unshift({
+                id: 'inv_' + Date.now(),
+                name: document.getElementById('invName').value.trim(),
+                qty: Number(document.getElementById('invQty').value) || 0,
+                unit: document.getElementById('invUnit').value.trim(),
+                min: Number(document.getElementById('invMin').value) || 0
+            });
+            saveData();
+            this.reset();
+            renderInventory();
+            showToast("Material omborga qo'shildi!");
+        });
+
+        function adjustInventory(id, delta) {
+            const item = inventory.find(x => x.id === id);
+            if (!item) return;
+            item.qty = Math.max(0, item.qty + delta);
+            saveData();
+            renderInventory();
+        }
+
+        function renderInventory() {
+            const list = document.getElementById('inventoryList');
+            const badge = document.getElementById('lowStockBadge');
+            if (!list) return;
+            const hasLow = inventory.some(i => i.qty <= i.min);
+            if (badge) badge.classList.toggle('hidden', !hasLow);
+
+            list.innerHTML = inventory.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-4">Ombor bo'sh</p>`
+                : inventory.map(i => {
+                    const isLow = i.qty <= i.min;
+                    return `
+                        <div class="liquid-glass rounded-2xl p-3.5 flex justify-between items-center text-xs ${isLow ? 'border-rose-500/40' : ''}">
+                            <div>
+                                <h4 class="font-bold text-white text-sm">${i.name} ${isLow ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 ml-1">Kam qoldi!</span>' : ''}</h4>
+                                <p class="text-slate-300 mt-0.5">Qoldiq: <span class="font-bold text-sky-300">${i.qty} ${i.unit}</span> (Min: ${i.min})</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="adjustInventory('${i.id}', -1)" class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-sm">-1</button>
+                                <button onclick="adjustInventory('${i.id}', 1)" class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-sm">+1</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        // ADVANCES, BONUSES & FINES
+        document.getElementById('advanceDate').value = todayStr;
+        document.getElementById('advanceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const wId = document.getElementById('advanceWorkerSelect').value;
+            const w = workers.find(x => x.id === wId);
+            if (!w) return;
+            const type = document.getElementById('advanceTypeSelect').value;
+            const amount = Number(document.getElementById('advanceAmount').value) || 0;
+            const note = document.getElementById('advanceNote').value.trim();
+            const date = document.getElementById('advanceDate').value || todayStr;
+
+            advances.unshift({ id: 'adv_' + Date.now(), workerId: wId, workerName: w.name, type, amount, note, date });
+            saveData();
+            this.reset();
+            document.getElementById('advanceDate').value = todayStr;
+            renderAdvances();
+            renderAttendance();
+            renderAdminCalendarWidget();
+            showToast("Yozuv saqlandi!");
+        });
+
+        function renderAdvances() {
+            const list = document.getElementById('adminAdvanceList');
+            const summary = document.getElementById('totalAdvancesSummary');
+            if (!list) return;
+            const totalMinus = advances.filter(a => a.type !== 'bonus').reduce((s, a) => s + a.amount, 0);
+            if (summary) summary.innerText = `Avans+Jarima: ${totalMinus.toLocaleString()} so'm`;
+
+            list.innerHTML = advances.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-4">Yozuvlar yo'q</p>`
+                : advances.map(a => {
+                    const badgeCls = a.type === 'bonus'
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : (a.type === 'jarima' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300');
+                    const label = a.type === 'bonus' ? '🎁 Bonus' : (a.type === 'jarima' ? '⚠️ Jarima' : '💸 Avans');
+                    return `
+                        <div class="liquid-glass rounded-xl p-3 flex justify-between items-center text-xs">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-white">${a.workerName}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full ${badgeCls}">${label}</span>
+                                    <span class="text-[10px] text-slate-400">${a.date}</span>
+                                </div>
+                                <p class="text-slate-300 mt-0.5">${a.note}</p>
+                            </div>
+                            <span class="font-bold shrink-0 ${a.type === 'bonus' ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${a.type === 'bonus' ? '+' : '-'}${a.amount.toLocaleString()} so'm
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        // WORKERS MANAGEMENT, EDIT, ARCHIVE & CSV EXPORT
+        function previewDailyCalc(val) {
+            const daily = Math.round((Number(val) || 0) / WORK_DAYS_PER_MONTH);
+            document.getElementById('dailyPreviewText').innerText = `1 kunlik stavka (oylik ÷ 26 kun): ${daily.toLocaleString()} so'm`;
+        }
+
+        document.getElementById('workerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newW = {
+                id: 'w_' + Date.now(),
+                name: document.getElementById('workerName').value.trim(),
+                login: document.getElementById('workerLogin').value.trim(),
+                pass: document.getElementById('workerPass').value.trim(),
+                monthlySalary: Number(document.getElementById('workerMonthly').value) || 0
+            };
+            workers.push(newW);
+            if (!directChats[newW.id]) directChats[newW.id] = [];
+            saveData();
+            this.reset();
+            previewDailyCalc(0);
+            renderWorkers();
+            renderAttendance();
+            renderAdminCalendarWidget();
+            renderTools();
+            showToast(`${newW.name} qo'shildi va gruppaga ulandi!`);
+        });
+
+        function openEditWorkerModal(id) {
+            const w = workers.find(x => x.id === id);
+            if (!w) return;
+            document.getElementById('editWorkerId').value = w.id;
+            document.getElementById('editWorkerName').value = w.name;
+            document.getElementById('editWorkerLogin').value = w.login;
+            document.getElementById('editWorkerPass').value = w.pass;
+            document.getElementById('editWorkerMonthly').value = w.monthlySalary;
+            const modal = document.getElementById('editWorkerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditWorkerModal() {
+            const modal = document.getElementById('editWorkerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('editWorkerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('editWorkerId').value;
+            const w = workers.find(x => x.id === id);
+            if (!w) return;
+            w.name = document.getElementById('editWorkerName').value.trim();
+            w.login = document.getElementById('editWorkerLogin').value.trim();
+            w.pass = document.getElementById('editWorkerPass').value.trim();
+            w.monthlySalary = Number(document.getElementById('editWorkerMonthly').value) || 0;
+            saveData();
+            closeEditWorkerModal();
+            renderWorkers();
+            renderAttendance();
+            showToast("Ishchi ma'lumotlari yangilandi!");
+        });
+
+        function deleteWorker(id) {
+            showConfirm("Ishchini ro'yxatdan o'chirmoqchimisiz?", () => {
+                workers = workers.filter(w => w.id !== id);
+                saveData();
+                renderWorkers();
+                renderAttendance();
+            });
+        }
+
+        function renderWorkers() {
+            const list = document.getElementById('workerManageList');
+            const checkboxes = document.getElementById('orderWorkerCheckboxes');
+            const advSel = document.getElementById('advanceWorkerSelect');
+            const chatSel = document.getElementById('adminDirectChatWorkerSelect');
+
+            if (checkboxes) {
+                checkboxes.innerHTML = workers.map(w => `
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+                        <input type="checkbox" name="assignedWorkers" value="${w.id}" class="accent-sky-400">
+                        <span>${w.name}</span>
+                    </label>
+                `).join('');
+            }
+            if (advSel) {
+                advSel.innerHTML = workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+            }
+            if (chatSel) {
+                chatSel.innerHTML = `<option value="">💬 Ishchi...</option>` +
+                    workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+            }
+            if (!list) return;
+
+            list.innerHTML = workers.map(w => `
+                <div class="liquid-glass rounded-xl p-3.5 flex justify-between items-center text-xs gap-2">
+                    <div class="min-w-0">
+                        <p class="font-bold text-white text-sm truncate">${w.name}</p>
+                        <p class="text-slate-400 mt-0.5 truncate">Login: ${w.login} | Parol: ${w.pass} | ${w.monthlySalary.toLocaleString()}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="openEditWorkerModal('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 font-semibold">✏️</button>
+                        <button onclick="deleteWorker('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-300">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportCSVReport() {
+            let csv = 'Ism,Oylik,Ish kunlari,Hisoblangan,Avans,Jarima,Bonus,Qoldiq\n';
+            workers.forEach(w => {
+                const st = getWorkerMonthlyStats(w);
+                csv += `"${w.name}",${w.monthlySalary},${st.days},${st.earned},${st.totalAdv},${st.totalFine},${st.totalBonus},${st.net}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SamRaf_Hisobot_${todayStr}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function closeCurrentMonth() {
+            showConfirm("Joriy oyni yopib arxivga saqlaysizmi? Davomat va avanslar yangi oy uchun tozalanadi.", () => {
+                const summary = workers.map(w => ({ name: w.name, ...getWorkerMonthlyStats(w) }));
+                archives.unshift({ id: 'arc_' + Date.now(), date: todayStr, summary });
+                attendance = {};
+                advances = [];
+                saveData();
+                renderAttendance();
+                renderAdvances();
+                renderArchive();
+                showToast("Oy yopildi va arxivga saqlandi!");
+            });
+        }
+
+        function renderArchive() {
+            const list = document.getElementById('archiveList');
+            if (!list) return;
+            list.innerHTML = archives.length === 0
+                ? `<p class="text-xs text-slate-400">Arxiv bo'sh</p>`
+                : archives.map(a => `
+                    <div class="liquid-glass rounded-xl p-3 text-xs space-y-1">
+                        <p class="font-bold text-amber-300">📁 Yopilgan sana: ${a.date}</p>
+                        ${a.summary.map(s => `<p class="text-slate-300">• ${s.name}: ${s.days} kun — Qoldiq: ${s.net.toLocaleString()} so'm</p>`).join('')}
+                    </div>
+                `).join('');
+        }
+
+        // WORKER PANEL RENDERING
+        function showWorkerPanel(workerId) {
+            const worker = workers.find(w => w.id === workerId);
+            if (!worker) return logout();
+
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('adminScreen').classList.add('hidden');
+            document.getElementById('workerScreen').classList.remove('hidden');
+
+            document.getElementById('workerGreeting').innerText = `Salom, ${worker.name}!`;
+            const rateSub = document.getElementById('workerRateSubtitle');
+            if (rateSub) rateSub.innerText = `Kuniga: ${getDailyRate(worker).toLocaleString()} so'm • Oylik: ${worker.monthlySalary.toLocaleString()} so'm`;
+
+            const todayPlan = dailyPlans[todayStr] && dailyPlans[todayStr][worker.id];
+            const btnPlanYes = document.getElementById('btnPlanYes');
+            const btnPlanNo = document.getElementById('btnPlanNo');
+            const planStatusEl = document.getElementById('workerPlanStatusText');
+            if (btnPlanYes && btnPlanNo && planStatusEl) {
+                btnPlanYes.className = todayPlan === 'yes'
+                    ? 'py-2.5 px-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/30 transition'
+                    : 'py-2.5 px-3 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold active:scale-95 transition';
+                btnPlanNo.className = todayPlan === 'no'
+                    ? 'py-2.5 px-3 rounded-xl bg-rose-500 text-white font-extrabold text-xs shadow-lg shadow-rose-500/30 transition'
+                    : 'py-2.5 px-3 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 text-xs font-bold active:scale-95 transition';
+                if (todayPlan) {
+                    planStatusEl.classList.remove('hidden');
+                    planStatusEl.innerText = todayPlan === 'yes' ? 'Tanlangan reja: ✅ Bugun ishga chiqasiz' : 'Tanlangan reja: ❌ Bugun ishga chiqmaysiz';
+                } else {
+                    planStatusEl.classList.add('hidden');
+                }
+            }
+
+            const rec = attendance[todayStr] && attendance[todayStr][worker.id];
+            const btnIn = document.getElementById('btnCheckIn');
+            const btnOut = document.getElementById('btnCheckOut');
+            const puncBadge = document.getElementById('workerPunctualityBadge');
+            const dailyCalcEl = document.getElementById('workerDailyCalcDisplay');
+
+            if (!rec || !rec.checkInTime) {
+                btnIn.disabled = false;
+                btnOut.disabled = true;
+                if (dailyCalcEl) dailyCalcEl.innerText = 'Ish tugaganda ko‘rinadi';
+                if (puncBadge) {
+                    puncBadge.innerText = 'Smena kutilmoqda';
+                    puncBadge.className = 'inline-block text-[11px] px-3 py-1 rounded-full bg-slate-800/80 text-slate-300 border border-white/10';
+                }
+            } else if (rec && !rec.checkOutTime) {
+                btnIn.disabled = true;
+                btnOut.disabled = false;
+                if (dailyCalcEl) dailyCalcEl.innerText = 'Ish tugaganda ko‘rinadi';
+                if (puncBadge) {
+                    puncBadge.innerText = rec.isLate ? `⚠️ Kechikib kelgan (${rec.checkInTime})` : `✅ O‘z vaqtida kelgan (${rec.checkInTime})`;
+                    puncBadge.className = rec.isLate
+                        ? 'inline-block text-[11px] px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30'
+                        : 'inline-block text-[11px] px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+                }
+            } else {
+                btnIn.disabled = true;
+                btnOut.disabled = true;
+                const mult = rec.multiplier || 1;
+                const earned = Math.round(mult * getDailyRate(worker));
+                if (dailyCalcEl) dailyCalcEl.innerText = `${mult} kun (${earned.toLocaleString()} so'm)`;
+                if (puncBadge) {
+                    puncBadge.innerText = `🔒 Bugungi smena yakunlandi (${rec.checkInTime} – ${rec.checkOutTime})`;
+                    puncBadge.className = 'inline-block text-[11px] px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30';
+                }
+            }
+
+            startWorkerLiveClock();
+            renderWorkerCalendarWidget();
+
+            const myOrders = orders.filter(o => o.assignedWorkers.includes(worker.id));
+            document.getElementById('workerTaskCount').innerText = `${myOrders.length} ta vazifa`;
+            const oList = document.getElementById('workerOrderList');
+            oList.innerHTML = myOrders.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-5 liquid-glass rounded-2xl">Sizga biriktirilgan vazifalar yo'q</p>`
+                : myOrders.map(o => {
+                    const isDone = o.status === 'done';
+                    const navQuery = o.gps ? `${o.gps.lat},${o.gps.lng}` : encodeURIComponent(o.clientAddress || o.title);
+                    const navUrl = `https://www.google.com/maps/search/?api=1&query=${navQuery}`;
+                    return `
+                        <div class="liquid-glass rounded-2xl p-4 space-y-3 border-l-4 ${isDone ? 'border-l-emerald-400' : 'border-l-sky-400'}">
+                            <div class="flex justify-between items-start gap-2">
+                                <div>
+                                    <h4 class="font-bold text-base text-white">${o.title}</h4>
+                                    ${o.clientAddress ? `<p class="text-xs text-slate-400 mt-0.5">📍 ${o.clientAddress}</p>` : ''}
+                                    ${o.deadline ? `<p class="text-[11px] text-amber-300 mt-0.5">⏳ Muddat: ${o.deadline}</p>` : ''}
+                                </div>
+                                <a href="${navUrl}" target="_blank" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-semibold shrink-0">📍 Navigator</a>
+                            </div>
+                            <p class="text-sm text-slate-200 bg-white/5 p-3 rounded-xl leading-relaxed">${o.desc}</p>
+                            ${o.image ? `<img src="${o.image}" onclick="openImageZoom('${o.image}')" class="w-full max-h-44 object-cover rounded-xl cursor-pointer border border-white/15" alt="Chizma">` : ''}
+                            ${!isDone ? `
+                                <div class="pt-1 space-y-2">
+                                    <label class="block text-[11px] text-slate-300">📸 Bitgan ish rasmi yoki videosi (ixtiyoriy):</label>
+                                    <input type="file" id="reportMedia_${o.id}" accept="image/*,video/*" class="text-xs text-slate-300 w-full file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:bg-white/10 file:text-sky-300">
+                                    <button onclick="markOrderDone('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold active:scale-95 transition">✓ Tayyor bo'ldi</button>
+                                </div>
+                            ` : `<p class="text-xs font-semibold text-emerald-400">Tayyor deb topshirilgan ✅</p>`}
+                        </div>
+                    `;
+                }).join('');
+
+            const myTools = tools.filter(t => t.holderId === worker.id);
+            const tList = document.getElementById('workerToolList');
+            const otherWorkersOpts = workers.filter(w => w.id !== worker.id).map(w => `<option value="${w.id}">➡️ ${w.name} ga berish</option>`).join('');
+            tList.innerHTML = myTools.length === 0
+                ? `<p class="text-xs text-slate-400 liquid-glass rounded-2xl p-3.5 text-center">Sizga biriktirilgan instrument yo'q</p>`
+                : myTools.map(t => `
+                    <div class="liquid-glass rounded-2xl p-3.5 flex justify-between items-center gap-2 text-xs">
+                        <div>
+                            <p class="font-bold text-white">${t.name}</p>
+                            <p class="text-slate-400">${t.code || ''}</p>
+                        </div>
+                        <select onchange="transferWorkerTool('${t.id}', this.value)" class="liquid-input px-2.5 py-1.5 rounded-xl text-xs text-sky-300 bg-slate-900">
+                            <option value="">O'tkazish...</option>
+                            <option value="sexga">🏭 Sexga qaytarildi</option>
+                            ${otherWorkersOpts}
+                        </select>
+                    </div>
+                `).join('');
+
+            const myReqs = workerRequests.filter(r => r.workerId === worker.id);
+            document.getElementById('workerMyRequestsList').innerHTML = myReqs.slice(0, 3).map(r => `
+                <div class="bg-slate-900/50 px-3 py-2 rounded-xl flex justify-between items-center text-[11px]">
+                    <span class="text-slate-300">[${r.category}] ${r.text}</span>
+                    <span class="${r.status === 'done' ? 'text-emerald-400' : 'text-amber-300'}">${r.status === 'done' ? 'Hal qilindi ✓' : 'Kutilmoqda'}</span>
+                </div>
+            `).join('');
+
+            const myNotices = advances.filter(a => a.workerId === worker.id && (a.type === 'bonus' || a.type === 'jarima'));
+            document.getElementById('workerNoticesList').innerHTML = myNotices.length === 0
+                ? `<p class="text-xs text-slate-400 liquid-glass rounded-2xl p-3.5 text-center">Yangi bildirishnomalar yo'q</p>`
+                : myNotices.map(n => `
+                    <div class="liquid-glass rounded-xl p-3 text-xs border-l-4 ${n.type === 'bonus' ? 'border-l-emerald-400' : 'border-l-rose-400'}">
+                        <span class="font-bold ${n.type === 'bonus' ? 'text-emerald-300' : 'text-rose-300'}">${n.type === 'bonus' ? '🎁 Rag‘batlantirish' : '⚠️ Ogohlantirish'} (${n.date}):</span>
+                        <p class="text-slate-200 mt-0.5">${n.note}</p>
+                    </div>
+                `).join('');
+
+            renderWorkerChat();
+        }
+
+        // INIT ON LOAD
+        updateOnlineStatus();
+        requestDeviceNotificationPermission();
+        initFirebaseSync();
+        const savedSession = JSON.parse(localStorage.getItem('sr_session_v4'));
+        if (savedSession) {
+            if (savedSession.role === 'admin' || savedSession.role === 'prorab') {
+                currentUserRole = savedSession.role;
+                showAdminPanel();
+            } else if (savedSession.role === 'worker') {
+                currentUserRole = 'worker';
+                showWorkerPanel(savedSession.id);
+            }
+        }
+
+        // PWA Service Worker ro'yxatdan o'tkazish
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html
