@@ -1,4 +1,4 @@
-const CACHE_NAME = 'samraf-davomat-v15';
+const CACHE_NAME = 'samraf-davomat-v18';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
