@@ -297,6 +297,24 @@
                         <input type="number" id="orderMaterialCost" placeholder="Material xarajati" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
                     </div>
                     <textarea id="orderDesc" rows="2" placeholder="Ish tavsifi, o‘lchamlar va vazifalar..." class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white"></textarea>
+                    <!-- ZAKAZ UCHUN XARITADAN GPS LOKATSIYA TANLASH -->
+                    <div class="p-3 rounded-2xl bg-slate-900/60 border border-sky-400/25 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-sky-300">📍 Zakaz obyekti GPS lokatsiyasi:</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="toggleOrderPickerMap()" class="px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[10px] font-semibold">🗺️ Xaritani ochish</button>
+                                <button type="button" onclick="setOrderGpsToMyLocation()" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-semibold">📍 Mening GPS</button>
+                            </div>
+                        </div>
+                        <div id="orderSelectedCoordsText" class="text-[10px] text-slate-400">Hali zakaz lokatsiyasi tanlanmagan (xaritani bosib belgilang)</div>
+                        <div id="orderPickerMapWrap" class="hidden space-y-1.5">
+                            <div id="orderPickerMap" class="h-44 w-full border border-white/15 rounded-2xl"></div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-400">
+                                <span>Xaritadagi kerakli joyga bosing</span>
+                                <button type="button" onclick="clearOrderSelectedGps()" class="text-rose-300 underline">Tozalash</button>
+                            </div>
+                        </div>
+                    </div>
                     <div>
                         <label class="text-[11px] text-slate-400 block mb-1">Chizma / Obyekt rasmi (ixtiyoriy):</label>
                         <input type="file" id="orderImageInput" accept="image/*" class="text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:bg-sky-500/20 file:text-sky-300">
@@ -1055,6 +1073,10 @@
         let leafletMap = null;
         let workMarker = null;
         let workCircle = null;
+        let orderMarkersLayer = null;
+        let orderPickerMap = null;
+        let orderPickerMarker = null;
+        let selectedOrderGps = null;
         let mediaRecorder = null;
         let audioChunks = [];
         let isRecording = false;
@@ -1997,7 +2019,7 @@
             const defaultLng = appState.workLocation.lng || 66.9597;
 
             if (!leafletMap) {
-                leafletMap = L.map('adminMap').setView([defaultLat, defaultLng], 15);
+                leafletMap = L.map('adminMap').setView([defaultLat, defaultLng], 14);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     attribution: '© OpenStreetMap'
                 }).addTo(leafletMap);
@@ -2012,7 +2034,76 @@
             if (appState.workLocation.lat && appState.workLocation.lng) {
                 drawWorkMarker(appState.workLocation.lat, appState.workLocation.lng, appState.workLocation.radius || 150);
             }
+            drawAllOrdersAndWorkersOnMap();
             renderWorkersGpsList();
+        }
+
+        function drawAllOrdersAndWorkersOnMap() {
+            if (!leafletMap) return;
+            if (orderMarkersLayer) {
+                leafletMap.removeLayer(orderMarkersLayer);
+            }
+            orderMarkersLayer = L.layerGroup().addTo(leafletMap);
+            const bounds = [];
+            if (appState.workLocation.lat && appState.workLocation.lng) {
+                bounds.push([appState.workLocation.lat, appState.workLocation.lng]);
+            }
+
+            const radius = appState.workLocation.radius || 150;
+            (appState.orders || []).forEach(o => {
+                if (o.status !== 'Tayyor' && o.lat && o.lng) {
+                    const assignedNames = (o.assignedWorkers || []).map(id => {
+                        const w = appState.workers.find(x => x.id === id);
+                        return w ? w.name : '';
+                    }).filter(Boolean).join(', ') || 'Ishchi biriktirilmagan';
+
+                    const orderIcon = L.divIcon({
+                        className: 'custom-order-pin',
+                        html: `<div style="background:#f59e0b;color:#0f172a;font-weight:800;font-size:10px;padding:3px 7px;border-radius:10px;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.45);white-space:nowrap;">🏗️ ${o.title}</div>`,
+                        iconSize: [110, 24],
+                        iconAnchor: [55, 12]
+                    });
+
+                    L.marker([o.lat, o.lng], { icon: orderIcon })
+                        .addTo(orderMarkersLayer)
+                        .bindPopup(`<b>🏗️ Zakaz: ${o.title}</b><br>👤 Klent: ${o.client}<br>👷 Ishchilar: <b>${assignedNames}</b><br>📅 Muddat: ${o.deadline}`);
+
+                    L.circle([o.lat, o.lng], {
+                        radius,
+                        color: '#f59e0b',
+                        fillColor: '#f59e0b',
+                        fillOpacity: 0.15
+                    }).addTo(orderMarkersLayer);
+
+                    bounds.push([o.lat, o.lng]);
+                }
+            });
+
+            (appState.workers || []).forEach(w => {
+                if (w.lastGps && w.lastGps.lat && w.lastGps.lng) {
+                    const activeOrders = (appState.orders || [])
+                        .filter(o => o.status !== 'Tayyor' && (o.assignedWorkers || []).includes(w.id))
+                        .map(o => o.title)
+                        .join(', ');
+
+                    const workerIcon = L.divIcon({
+                        className: 'custom-worker-pin',
+                        html: `<div style="background:#10b981;color:#052e16;font-weight:800;font-size:10px;padding:3px 7px;border-radius:999px;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.45);white-space:nowrap;">👷 ${w.name}</div>`,
+                        iconSize: [90, 22],
+                        iconAnchor: [45, 11]
+                    });
+
+                    L.marker([w.lastGps.lat, w.lastGps.lng], { icon: workerIcon })
+                        .addTo(orderMarkersLayer)
+                        .bindPopup(`<b>👷 ${w.name}</b><br>🏗️ Zakaz: <b>${activeOrders || 'Umumiy obyekt'}</b><br>🕒 Oxirgi GPS: ${w.lastGps.time}`);
+
+                    bounds.push([w.lastGps.lat, w.lastGps.lng]);
+                }
+            });
+
+            if (bounds.length > 1) {
+                leafletMap.fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
+            }
         }
 
         function setWorkLocationCoords(lat, lng) {
@@ -2020,6 +2111,7 @@
             appState.workLocation.lng = +lng.toFixed(6);
             saveState();
             drawWorkMarker(appState.workLocation.lat, appState.workLocation.lng, appState.workLocation.radius || 150);
+            drawAllOrdersAndWorkersOnMap();
             sendTelegramMessage(`📍 <b>ISH JOYI (OBYEKT) GPS BELGILANDI</b>\n🌐 Koordinata: <code>${appState.workLocation.lat}, ${appState.workLocation.lng}</code>\n📏 Ruxsat etilgan radius: ${appState.workLocation.radius || 150} metr\n🗺️ <a href="https://maps.google.com/?q=${appState.workLocation.lat},${appState.workLocation.lng}">Xaritada ko‘rish</a>`);
             showToast('📍 Ish joyi nuqtasi belgilandi!');
         }
@@ -2028,10 +2120,10 @@
             if (!leafletMap) return;
             if (workMarker) leafletMap.removeLayer(workMarker);
             if (workCircle) leafletMap.removeLayer(workCircle);
-            workMarker = L.marker([lat, lng]).addTo(leafletMap).bindPopup('SamRaf Ish Joyi').openPopup();
-            workCircle = L.circle([lat, lng], { radius, color: '#38bdf8', fillOpacity: 0.2 }).addTo(leafletMap);
-            leafletMap.setView([lat, lng], 16);
-            document.getElementById('workLocationCoords').textContent = `Obyekt: ${lat}, ${lng} (Radius: ${radius} m)`;
+            workMarker = L.marker([lat, lng]).addTo(leafletMap).bindPopup('🏢 SamRaf Asosiy Ish Joyi');
+            workCircle = L.circle([lat, lng], { radius, color: '#38bdf8', fillOpacity: 0.18 }).addTo(leafletMap);
+            leafletMap.setView([lat, lng], 15);
+            document.getElementById('workLocationCoords').textContent = `Asosiy obyekt: ${lat}, ${lng} (Radius: ${radius} m)`;
         }
 
         function setWorkplaceToMyGPS() {
@@ -2059,13 +2151,22 @@
             const box = document.getElementById('workersGpsList');
             box.innerHTML = appState.workers.map(w => {
                 const g = w.lastGps;
+                const workerOrders = (appState.orders || [])
+                    .filter(o => o.status !== 'Tayyor' && (o.assignedWorkers || []).includes(w.id))
+                    .map(o => o.title);
+                const orderBadge = workerOrders.length > 0
+                    ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">🏗️ ${workerOrders.join(', ')}</span>`
+                    : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Umumiy obyekt</span>`;
                 return `
-                <div class="p-3 rounded-2xl bg-slate-900/60 border border-white/10 flex justify-between items-center text-xs">
-                    <div>
-                        <div class="font-bold text-white">${w.name}</div>
-                        <div class="text-[11px] text-slate-400">${g ? `Vaqt: ${g.time} (${g.distance}m)` : "Hali GPS yubormagan"}</div>
+                <div class="p-3 rounded-2xl bg-slate-900/60 border border-white/10 flex justify-between items-center gap-2 text-xs">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="font-bold text-white">${w.name}</span>
+                            ${orderBadge}
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${g ? `Vaqt: ${g.time} (${g.distance}m)` : "Hali GPS yubormagan"}</div>
                     </div>
-                    ${g ? `<a href="https://maps.google.com/?q=${g.lat},${g.lng}" target="_blank" class="px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[11px]">Xarita ↗</a>` : ''}
+                    ${g ? `<a href="https://maps.google.com/?q=${g.lat},${g.lng}" target="_blank" class="px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[11px] shrink-0">Xarita ↗</a>` : ''}
                 </div>`;
             }).join('');
         }
@@ -2081,6 +2182,83 @@
         }
 
         // ZAKAZLAR VA LOYIHALAR
+        function toggleOrderPickerMap() {
+            const wrap = document.getElementById('orderPickerMapWrap');
+            if (!wrap) return;
+            wrap.classList.toggle('hidden');
+            if (!wrap.classList.contains('hidden')) {
+                setTimeout(initOrderPickerMap, 120);
+            }
+        }
+
+        function initOrderPickerMap() {
+            const mapEl = document.getElementById('orderPickerMap');
+            if (!mapEl) return;
+            const lat = (selectedOrderGps && selectedOrderGps.lat) || appState.workLocation.lat || 39.6542;
+            const lng = (selectedOrderGps && selectedOrderGps.lng) || appState.workLocation.lng || 66.9597;
+
+            if (!orderPickerMap) {
+                orderPickerMap = L.map('orderPickerMap').setView([lat, lng], 14);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap'
+                }).addTo(orderPickerMap);
+
+                orderPickerMap.on('click', function(e) {
+                    setOrderSelectedCoords(e.latlng.lat, e.latlng.lng);
+                });
+            } else {
+                orderPickerMap.invalidateSize();
+                orderPickerMap.setView([lat, lng], 14);
+            }
+
+            if (selectedOrderGps) {
+                if (orderPickerMarker) orderPickerMap.removeLayer(orderPickerMarker);
+                orderPickerMarker = L.marker([selectedOrderGps.lat, selectedOrderGps.lng]).addTo(orderPickerMap);
+            }
+        }
+
+        function setOrderSelectedCoords(lat, lng) {
+            selectedOrderGps = { lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+            const txt = document.getElementById('orderSelectedCoordsText');
+            if (txt) {
+                txt.innerHTML = `<span class="text-emerald-300 font-semibold">✅ Tanlandi: ${selectedOrderGps.lat}, ${selectedOrderGps.lng}</span>`;
+            }
+            if (orderPickerMap) {
+                if (orderPickerMarker) orderPickerMap.removeLayer(orderPickerMarker);
+                orderPickerMarker = L.marker([selectedOrderGps.lat, selectedOrderGps.lng]).addTo(orderPickerMap);
+                orderPickerMap.setView([selectedOrderGps.lat, selectedOrderGps.lng], 15);
+            }
+        }
+
+        function setOrderGpsToMyLocation() {
+            if (!navigator.geolocation) {
+                showToast('GPS qo‘llab-quvvatlanmaydi');
+                return;
+            }
+            showToast('📍 GPS aniqlanmoqda...');
+            navigator.geolocation.getCurrentPosition(pos => {
+                setOrderSelectedCoords(pos.coords.latitude, pos.coords.longitude);
+                const wrap = document.getElementById('orderPickerMapWrap');
+                if (wrap && wrap.classList.contains('hidden')) {
+                    wrap.classList.remove('hidden');
+                    setTimeout(initOrderPickerMap, 120);
+                }
+                showToast('✅ Zakaz lokatsiyasi belgilandi!');
+            }, () => {
+                showToast('❌ GPS ruxsatini yoqing!');
+            }, { enableHighAccuracy: true });
+        }
+
+        function clearOrderSelectedGps() {
+            selectedOrderGps = null;
+            if (orderPickerMarker && orderPickerMap) {
+                orderPickerMap.removeLayer(orderPickerMarker);
+                orderPickerMarker = null;
+            }
+            const txt = document.getElementById('orderSelectedCoordsText');
+            if (txt) txt.textContent = 'Hali zakaz lokatsiyasi tanlanmagan (xaritani bosib belgilang)';
+        }
+
         function renderOrderWorkersCheckboxes() {
             const box = document.getElementById('orderWorkersCheckboxes');
             if (!box) return;
@@ -2103,6 +2281,7 @@
             const materialCost = Number(document.getElementById('orderMaterialCost').value) || 0;
             const desc = document.getElementById('orderDesc').value.trim();
             const assignedIds = Array.from(document.querySelectorAll('input[name="orderWorker"]:checked')).map(cb => Number(cb.value));
+            const orderCoords = selectedOrderGps ? { ...selectedOrderGps } : null;
 
             const fileInput = document.getElementById('orderImageInput');
             const finishSave = (imgBase64) => {
@@ -2122,6 +2301,8 @@
                     payments: initialPayments,
                     materialCost,
                     desc,
+                    lat: orderCoords ? orderCoords.lat : null,
+                    lng: orderCoords ? orderCoords.lng : null,
                     image: imgBase64,
                     assignedWorkers: assignedIds,
                     status: 'Jarayonda',
@@ -2139,6 +2320,9 @@
                     });
                 }
                 const wNames = assignedIds.map(id => (appState.workers.find(x => x.id === id) || {}).name).filter(Boolean).join(', ');
+                const gpsLine = orderCoords
+                    ? `\n📍 <b>Obyekt GPS:</b> <a href="https://maps.google.com/?q=${orderCoords.lat},${orderCoords.lng}">Xaritada ko‘rish</a>`
+                    : '';
                 const tgMsg =
                     `🏗️ <b>YANGI ZAKAZ QO‘SHILDI</b>\n` +
                     `📌 <b>Nomi:</b> ${title}\n` +
@@ -2146,14 +2330,18 @@
                     `📅 <b>Muddat:</b> ${deadline}\n` +
                     `💰 <b>Kelishilgan summa:</b> ${formatMoney(totalPrice)}\n` +
                     `💵 <b>1-avans:</b> ${formatMoney(advance)}\n` +
-                    `👷 <b>Ishchilar:</b> ${wNames || 'Biriktirilmagan'}`;
+                    `👷 <b>Ishchilar:</b> ${wNames || 'Biriktirilmagan'}` +
+                    gpsLine;
 
                 addAdminNotification(`🏗️ Yangi zakaz: ${title} (${client}) - ${formatMoney(totalPrice)}`, tgMsg);
                 saveState();
                 this.reset();
+                clearOrderSelectedGps();
+                document.getElementById('orderPickerMapWrap').classList.add('hidden');
                 renderOrdersList();
                 renderFinanceSection();
-                showToast('✅ Yangi zakaz saqlandi!');
+                if (leafletMap) drawAllOrdersAndWorkersOnMap();
+                showToast('✅ Yangi zakaz va GPS lokatsiyasi xaritaga saqlandi!');
             };
 
             if (fileInput.files && fileInput.files[0]) {
@@ -2270,10 +2458,12 @@
                             <button type="button" onclick="addOrderPayment(${o.id})" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shrink-0">Saqlash</button>
                         </div>
                     </div>
-
-                    <div class="flex justify-between items-center pt-1">
-                        <span class="text-[11px] text-sky-300">👷 Ishchilar: ${wNames || 'Biriktirilmagan'}</span>
-                        ${o.status !== 'Tayyor' ? `<button onclick="markOrderDone(${o.id})" class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px]">✓ Tayyor bo'ldi</button>` : ''}
+                    <div class="flex justify-between items-center pt-1 gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[11px] text-sky-300">👷 Ishchilar: ${wNames || 'Biriktirilmagan'}</span>
+                            ${o.lat && o.lng ? `<a href="https://maps.google.com/?q=${o.lat},${o.lng}" target="_blank" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-semibold">📍 Xarita ↗</a>` : ''}
+                        </div>
+                        ${o.status !== 'Tayyor' ? `<button onclick="markOrderDone(${o.id})" class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] shrink-0">✓ Tayyor bo'ldi</button>` : ''}
                     </div>
                 </div>`;
             }).join('');
@@ -2286,7 +2476,7 @@
             document.getElementById('editOrderTitle').value = o.title || '';
             document.getElementById('editOrderClient').value = o.client || '';
             document.getElementById('editOrderPhone').value = o.phone || '';
-            document.getElementById('editOrderDeadline').value = o.deadline || getTodayStr();
+            document.getElementById('editOrderDeadline').value = o.deadline || '';
             document.getElementById('editOrderTotalPrice').value = o.totalPrice || 0;
             document.getElementById('editOrderMaterialCost').value = o.materialCost || 0;
             document.getElementById('editOrderDesc').value = o.desc || '';
@@ -2299,8 +2489,8 @@
 
         document.getElementById('editOrderForm').addEventListener('submit', function(e) {
             e.preventDefault();
-            const orderId = Number(document.getElementById('editOrderId').value);
-            const o = appState.orders.find(x => x.id === orderId);
+            const id = Number(document.getElementById('editOrderId').value);
+            const o = appState.orders.find(x => x.id === id);
             if (!o) return;
 
             o.title = document.getElementById('editOrderTitle').value.trim();
@@ -2311,21 +2501,16 @@
             o.materialCost = Number(document.getElementById('editOrderMaterialCost').value) || 0;
             o.desc = document.getElementById('editOrderDesc').value.trim();
 
-            sendTelegramMessage(`✏️ <b>ZAKAZ TAHRIRLANDI</b>\n📌 <b>Zakaz:</b> ${o.title} (${o.client})\n💰 <b>Yangi narx:</b> ${formatMoney(o.totalPrice)}\n📅 <b>Muddat:</b> ${o.deadline}`);
+            addAdminNotification(`✏️ Zakaz tahrirlandi: ${o.title} (${o.client})`, `✏️ <b>ZAKAZ TAHRIRLANDI</b>\n📌 <b>Nomi:</b> ${o.title}\n👤 <b>Klent:</b> ${o.client}\n💰 <b>Summa:</b> ${formatMoney(o.totalPrice)}`);
             saveState();
             closeEditOrderModal();
             renderOrdersList();
-            showToast('✏️ Zakaz ma’lumotlari yangilandi!');
+            showToast('✅ Zakaz maʼlumotlari yangilandi!');
         });
 
         function toggleOrderPayBox(orderId) {
             const box = document.getElementById(`orderPayBox-${orderId}`);
-            if (!box) return;
-            box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden')) {
-                const inp = document.getElementById(`orderPayInput-${orderId}`);
-                if (inp) inp.focus();
-            }
+            if (box) box.classList.toggle('hidden');
         }
 
         function addOrderPayment(orderId) {
@@ -2334,7 +2519,7 @@
             if (!o || !inp) return;
             const amount = Number(inp.value);
             if (!amount || amount <= 0) {
-                showToast("To'lov summasini kiriting!");
+                showToast('To‘g‘ri summa kiriting!');
                 return;
             }
             if (!Array.isArray(o.payments)) o.payments = [];
@@ -3461,17 +3646,46 @@
 
                 const prevSessions = getNormalizedSessions(existing);
                 const isExtraShift = prevSessions.length > 0;
+                const allowedRadius = (wl && wl.radius) || 150;
 
-                if (!isExtraShift && wl && wl.lat && wl.lng) {
-                    dist = calcDistanceMeters(lat, lng, wl.lat, wl.lng);
-                    const allowedRadius = wl.radius || 150;
+                const allowedPoints = [];
+                if (wl && wl.lat && wl.lng) {
+                    allowedPoints.push({ name: 'Asosiy obyekt', lat: wl.lat, lng: wl.lng });
+                }
+                (appState.orders || []).forEach(o => {
+                    if (o.status !== 'Tayyor' && o.lat && o.lng && (o.assignedWorkers || []).includes(currentUser.id)) {
+                        allowedPoints.push({ name: `Zakaz: ${o.title}`, lat: o.lat, lng: o.lng });
+                    }
+                });
+
+                let matchedPlaceName = 'Obyekt hududida';
+                if (!isExtraShift && allowedPoints.length > 0) {
+                    let minDist = Infinity;
+                    let nearestPlace = allowedPoints[0];
+                    allowedPoints.forEach(pt => {
+                        const d = calcDistanceMeters(lat, lng, pt.lat, pt.lng);
+                        if (d < minDist) {
+                            minDist = d;
+                            nearestPlace = pt;
+                        }
+                    });
+                    dist = minDist;
+                    matchedPlaceName = nearestPlace.name;
                     if (dist > allowedRadius) {
-                        resBox.textContent = `❌ Bloklandi! Siz obyektdan ${dist} metr uzoqdasiz (ruxsat: ${allowedRadius}m).`;
+                        resBox.textContent = `❌ Bloklandi! Siz eng yaqin obyektdan (${nearestPlace.name}) ${dist} metr uzoqdasiz (ruxsat: ${allowedRadius}m).`;
                         showToast(`❌ Uydan bosib bo‘lmaydi! Obyektgacha ${dist}m bor.`);
                         return;
                     }
-                } else if (wl && wl.lat && wl.lng) {
-                    dist = calcDistanceMeters(lat, lng, wl.lat, wl.lng);
+                } else if (allowedPoints.length > 0) {
+                    let minDist = Infinity;
+                    allowedPoints.forEach(pt => {
+                        const d = calcDistanceMeters(lat, lng, pt.lat, pt.lng);
+                        if (d < minDist) {
+                            minDist = d;
+                            matchedPlaceName = pt.name;
+                        }
+                    });
+                    dist = minDist;
                 }
 
                 const nowTime = getTimeStr();
@@ -3499,46 +3713,146 @@
 
                 const locNote = isExtraShift
                     ? `Qo‘shimcha obyekt (${shiftNum}-smena)`
-                    : (wl && wl.lat) ? `Obyekt hududida (${dist} m)` : 'Obyekt nuqtasi belgilanmagan';
+                    : allowedPoints.length > 0 ? `${matchedPlaceName} (${dist} m)` : 'Obyekt nuqtasi belgilanmagan';
                 const mapLink = `https://maps.google.com/?q=${lat},${lng}`;
-                const tgMsg = isExtraShift
-                    ? `🔄 <b>QO‘SHIMCHA ISH BOSHLANDI (${shiftNum}-SMENA)</b>\n` +
-                      `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
-                      `📅 <b>Sana:</b> ${today}\n` +
-                      `⏰ <b>Boshlangan vaqt:</b> ${nowTime}\n` +
-                      `📍 <b>Joylashuv:</b> ${locNote}\n` +
-                      `🗺️ <a href="${mapLink}">Xaritada ko‘rish</a>`
-                    : `🟢 <b>ISHGA KELDI</b>\n` +
-                      `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
-                      `📅 <b>Sana:</b> ${today}\n` +
-                      `⏰ <b>Kelgan vaqt:</b> ${nowTime}\n` +
-                      (isFirstToday ? `🏆 <b>Bugun birinchi bo‘lib ishga keldi — Bugungi ish boshlandi!</b>\n` : '') +
-                      `✅ <b>Holat:</b> ${punctualityTxt}\n` +
-                      `📍 <b>Joylashuv:</b> ${locNote}\n` +
-                      `🗺️ <a href="${mapLink}">Xaritada ko‘rish</a>`;
+                const tgMsg =
+                    `${isExtraShift ? '🔄 <b>QO‘SHIMCHA ISH BOSHLANDI (' + shiftNum + '-SMENA)</b>' : '🟢 <b>ISHGA KELDI</b>'}\n` +
+                    `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
+                    `📅 <b>Sana:</b> ${today}\n` +
+                    `⏰ <b>Vaqt:</b> ${nowTime} (${punctualityTxt})\n` +
+                    `📍 <b>Joylashuv:</b> ${locNote}\n` +
+                    `🗺️ <a href="${mapLink}">Xaritada ko‘rish</a>` +
+                    (isFirstToday ? `\n🚀 <b>Bugun birinchi bo‘lib ishga keldi — ISH BOSHLANDI!</b>` : '');
 
                 addAdminNotification(
                     isExtraShift
-                        ? `🔄 ${currentUser.name} qo‘shimcha ish (${shiftNum}-smena) boshladi (${nowTime})`
+                        ? `🔄 ${currentUser.name} qo‘shimcha ${shiftNum}-smenani boshladi (${nowTime})`
                         : isFirstToday
-                        ? `🏆 ${currentUser.name} birinchi bo‘lib keldi (${nowTime}) — Bugungi ish boshlandi!`
-                        : `🟢 ${currentUser.name} ishga keldi (${nowTime})`,
+                        ? `🚀 ${currentUser.name} birinchi bo‘lib keldi (${nowTime}, ${punctualityTxt}) — ISH BOSHLANDI!`
+                        : `🟢 ${currentUser.name} ishga keldi (${nowTime}, ${punctualityTxt})`,
                     tgMsg
                 );
-
                 saveState();
                 resBox.textContent = isExtraShift
-                    ? `🔄 Qo‘shimcha ${shiftNum}-smena boshlandi (${nowTime})!`
-                    : isFirstToday
-                    ? `🏆 Birinchi bo'lib keldingiz (${nowTime})! Bugungi ish boshlandi.`
-                    : `✅ Ishga kelganingiz tasdiqlandi (${nowTime})`;
-                updateWorkerLiveStatus();
-                renderWorkerCalendarWidget();
-                showToast(isExtraShift ? `🔄 ${shiftNum}-smena boshlandi!` : isFirstToday ? '🏆 Bugungi ish boshlandi!' : '✅ Ishga keldingiz!');
+                    ? `✅ ${shiftNum}-smena boshlandi (${nowTime})!`
+                    : `✅ Tasdiqlandi (${nowTime})! ${punctualityTxt}.`;
+                renderWorkerPanel();
+                showToast(isExtraShift ? `🔄 ${shiftNum}-smena boshlandi!` : `✅ Ishga kelganingiz qayd etildi!`);
             }, () => {
-                resBox.textContent = '❌ GPS ruxsatini yoqing!';
-                showToast('❌ Joylashuvni (GPS) yoqing!');
-            }, { enableHighAccuracy: true });
+                resBox.textContent = '❌ GPS aniqlanmadi. Telefoningizda Lokatsiyani yoqing!';
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        }
+
+        // CHIROYLI VA ANIQ EXCEL (.XLS) OYLIK HISOBOTNI YUKLAB OLISH
+        function exportMonthlyExcelCSV() {
+            const mSel = document.getElementById('adminCalMonthSelect');
+            const monthKey = (mSel && mSel.value) ? mSel.value : getTodayStr().slice(0, 7);
+            const [yStr, mStr] = monthKey.split('-');
+            const mTitle = `${uzMonths[(parseInt(mStr, 10) || 1) - 1]} ${yStr}`;
+
+            let sumDays = 0, sumHours = 0, sumEarned = 0, sumAdv = 0, sumPen = 0, sumBon = 0, sumBal = 0;
+
+            const workerRowsHtml = (appState.workers || []).map((w, idx) => {
+                let mDays = 0;
+                let mHours = 0;
+                let mEarned = 0;
+                Object.entries(appState.attendance || {}).forEach(([dateKey, dayObj]) => {
+                    if (dateKey.startsWith(monthKey) && dayObj && dayObj[w.id] && dayObj[w.id].rate > 0) {
+                        const r = Number(dayObj[w.id].rate);
+                        const hrs = Number(dayObj[w.id].hours || +(r * 10).toFixed(1));
+                        const salD = getWorkerSalaryForDate(w, dateKey);
+                        mDays += r;
+                        mHours += hrs;
+                        mEarned += Math.round(r * getDailyRate(salD, dateKey));
+                    }
+                });
+                const mAdv = (appState.transactions || []).filter(t => t.workerId === w.id && t.type === 'advance' && (t.date || '').startsWith(monthKey)).reduce((s, t) => s + Number(t.amount || 0), 0);
+                const mPen = (appState.transactions || []).filter(t => t.workerId === w.id && t.type === 'penalty' && (t.date || '').startsWith(monthKey)).reduce((s, t) => s + Number(t.amount || 0), 0);
+                const mBon = (appState.transactions || []).filter(t => t.workerId === w.id && t.type === 'bonus' && (t.date || '').startsWith(monthKey)).reduce((s, t) => s + Number(t.amount || 0), 0);
+                const mBal = mEarned + mBon - mAdv - mPen;
+
+                sumDays += mDays;
+                sumHours += mHours;
+                sumEarned += mEarned;
+                sumAdv += mAdv;
+                sumPen += mPen;
+                sumBon += mBon;
+                sumBal += mBal;
+
+                const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+                return `
+                <tr style="background:${rowBg};">
+                    <td style="text-align:center;font-weight:bold;">${idx + 1}</td>
+                    <td style="font-weight:bold;color:#0f172a;">${w.name}</td>
+                    <td style="text-align:right;">${formatShortMoney(w.monthlySalary)}</td>
+                    <td style="text-align:center;font-weight:bold;color:#0369a1;">${+mDays.toFixed(2)}</td>
+                    <td style="text-align:center;">${+mHours.toFixed(1)}</td>
+                    <td style="text-align:right;color:#047857;font-weight:bold;">${formatShortMoney(mEarned)}</td>
+                    <td style="text-align:right;color:#b45309;">${formatShortMoney(mAdv)}</td>
+                    <td style="text-align:right;color:#be123c;">${formatShortMoney(mPen)}</td>
+                    <td style="text-align:right;color:#0284c7;">${formatShortMoney(mBon)}</td>
+                    <td style="text-align:right;font-weight:bold;background:#ecfdf5;color:${mBal >= 0 ? '#065f46' : '#9f1239'};">${formatShortMoney(mBal)}</td>
+                </tr>`;
+            }).join('');
+
+            const excelHtml = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><meta charset="UTF-8">
+            <style>
+                table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
+                th, td { border: 1px solid #cbd5e1; padding: 7px 10px; }
+                th { background-color: #0b2e21; color: #ffffff; font-weight: bold; text-align: center; }
+            </style>
+            </head>
+            <body>
+                <table>
+                    <tr>
+                        <td colspan="10" style="background:#124732;color:#ffffff;font-size:15pt;font-weight:bold;text-align:center;padding:12px;">
+                            SAMRAF DAVOMAT — OYLIK ISH HAQI VA DAVOMAT HISOBOTI (${mTitle.toUpperCase()})
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="10" style="background:#ecfdf5;color:#065f46;font-size:10pt;text-align:right;padding:5px 10px;">
+                            Yuklab olingan sana: ${getTodayStr()} ${getTimeStr()}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>№</th>
+                        <th>Ishchi ismi</th>
+                        <th>Oylik stavka (so'm)</th>
+                        <th>Ishlagan kun</th>
+                        <th>Ishlagan soat</th>
+                        <th>Hisoblangan ish haqi</th>
+                        <th>Olingan avans</th>
+                        <th>Jarimalar</th>
+                        <th>Bonuslar</th>
+                        <th>Qo'lga tegadigan qoldiq (so'm)</th>
+                    </tr>
+                    ${workerRowsHtml}
+                    <tr style="background:#e2e8f0;font-weight:bold;">
+                        <td colspan="3" style="text-align:right;">JAMI UMUMIY YIG'INDI:</td>
+                        <td style="text-align:center;">${+sumDays.toFixed(2)}</td>
+                        <td style="text-align:center;">${+sumHours.toFixed(1)}</td>
+                        <td style="text-align:right;color:#047857;">${formatShortMoney(sumEarned)}</td>
+                        <td style="text-align:right;color:#b45309;">${formatShortMoney(sumAdv)}</td>
+                        <td style="text-align:right;color:#be123c;">${formatShortMoney(sumPen)}</td>
+                        <td style="text-align:right;color:#0284c7;">${formatShortMoney(sumBon)}</td>
+                        <td style="text-align:right;background:#bbf7d0;color:#064e3b;">${formatShortMoney(sumBal)}</td>
+                    </tr>
+                </table>
+            </body>
+            </html>`;
+
+            const blob = new Blob(['\uFEFF' + excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SamRaf_Hisobot_${monthKey}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`📥 ${mTitle} uchun chiroyli Excel hisobot yuklab olindi!`);
         }
 
         function workerCheckOutGPS() {
@@ -3720,59 +4034,6 @@
                     <span class="text-[10px] px-2 py-0.5 rounded-full ${r.status === 'Tasdiqlandi' ? 'bg-emerald-500/20 text-emerald-300' : r.status === 'Rad etildi' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${r.status}</span>
                 </div>
             `).join('') : `<div class="text-xs text-slate-400 text-center">Zayavkalar yo'q</div>`;
-        }
-
-        // 1. EXCEL (CSV) OYLIK HISOBOTNI YUKLAB OLISH
-        function exportMonthlyExcelCSV() {
-            const mSel = document.getElementById('adminCalMonthSelect');
-            const monthKey = (mSel && mSel.value) ? mSel.value : getTodayStr().slice(0, 7);
-            const rows = [
-                ['Ishchi ismi', 'Oylik stavka (so\'m)', 'Shu oyda ishlagan kun', 'Shu oyda ishlagan soat', 'Shu oylik hisob (so\'m)', 'Avanslar (so\'m)', 'Jarimalar (so\'m)', 'Bonuslar (so\'m)', 'Yakuniy qoldiq (so\'m)']
-            ];
-
-            (appState.workers || []).forEach(w => {
-                let mDays = 0;
-                let mHours = 0;
-                let mEarned = 0;
-                Object.entries(appState.attendance || {}).forEach(([dateKey, dayObj]) => {
-                    if (dateKey.startsWith(monthKey) && dayObj && dayObj[w.id] && dayObj[w.id].rate > 0) {
-                        const r = Number(dayObj[w.id].rate);
-                        const hrs = Number(dayObj[w.id].hours || +(r * 10).toFixed(1));
-                        const salD = getWorkerSalaryForDate(w, dateKey);
-                        mDays += r;
-                        mHours += hrs;
-                        mEarned += Math.round(r * getDailyRate(salD, dateKey));
-                    }
-                });
-                const mAdv = (appState.transactions || []).filter(t => t.workerId === w.id && t.type === 'advance' && (t.date || '').startsWith(monthKey)).reduce((s, t) => s + Number(t.amount || 0), 0);
-                const mPen = (appState.transactions || []).filter(t => t.workerId === w.id && t.type === 'penalty' && (t.date || '').startsWith(monthKey)).reduce((s, t) => s + Number(t.amount || 0), 0);
-                const mBon = (appState.transactions || []).filter(t => t.workerId === w.id && t.type === 'bonus' && (t.date || '').startsWith(monthKey)).reduce((s, t) => s + Number(t.amount || 0), 0);
-                const mBal = mEarned + mBon - mAdv - mPen;
-
-                rows.push([
-                    w.name,
-                    w.monthlySalary,
-                    +mDays.toFixed(2),
-                    +mHours.toFixed(1),
-                    mEarned,
-                    mAdv,
-                    mPen,
-                    mBon,
-                    mBal
-                ]);
-            });
-
-            const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `SamRaf_Hisobot_${monthKey}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(`📥 ${monthKey} oylik Excel hisoboti yuklab olindi!`);
         }
 
         // 2. OMBOR VA MATERIALLAR NAZORATI (SKLAD)
