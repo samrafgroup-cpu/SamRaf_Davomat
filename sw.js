@@ -1,4 +1,3 @@
-```javascript
 const CACHE_NAME = 'samraf-davomat-v10';
 const ASSETS_TO_CACHE = [
   './',
@@ -38,4 +37,3 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(event.request))
   );
 });
-```
