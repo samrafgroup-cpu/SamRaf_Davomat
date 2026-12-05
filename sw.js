@@ -1,4 +1,4 @@
-const CACHE_NAME = 'samraf-davomat-v33';
+const CACHE_NAME = 'samraf-davomat-v35';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.url.includes('firebaseio.com') || event.request.url.includes('api.telegram.org')) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {
