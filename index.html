@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -11,7 +12,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <!-- Firebase SDK (Real-time bulutli sinxronlash uchun) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <style>
@@ -26,7 +26,6 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Liquid Glass Effect */
         .liquid-glass {
             background: rgba(255, 255, 255, 0.055);
             backdrop-filter: blur(22px);
@@ -59,7 +58,6 @@
             transform: scale(0.97);
         }
 
-        /* Animated Liquid Orbs */
         .orb {
             position: fixed;
             border-radius: 50%;
@@ -77,9 +75,29 @@
             100% { transform: translate(25px, 35px) scale(1.1); }
         }
 
-        /* Hide scrollbars on horizontal tabs */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .liquid-pill-dock {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            border: 1.5px solid rgba(255, 255, 255, 0.32);
+            box-shadow:
+                0 12px 36px rgba(0, 0, 0, 0.55),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.45),
+                inset 0 -1.5px 2px rgba(255, 255, 255, 0.12);
+        }
+
+        .liquid-pill-indicator {
+            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.14) 70%, rgba(255, 255, 255, 0.22));
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow:
+                0 4px 14px rgba(0, 0, 0, 0.3),
+                inset 0 2px 3px rgba(255, 255, 255, 0.65),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.15);
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.3s ease;
+        }
 
         @media print {
             body { background: #fff !important; color: #000 !important; }
@@ -94,7 +112,7 @@
         }
     </style>
 </head>
-<body class="p-4 pb-24">
+<body class="p-3 sm:p-4 pb-28">
     <div class="orb orb-1 no-print"></div>
     <div class="orb orb-2 no-print"></div>
     <div class="orb orb-3 no-print"></div>
@@ -197,9 +215,9 @@
             </div>
 
             <div class="flex gap-2">
-                <input type="text" id="mapSearchInput" placeholder="Manzil yoki hudud (masalan: Registon, Samarqand)" class="liquid-input flex-1 px-3 py-2 rounded-xl text-xs text-white">
-                <button type="button" onclick="searchMapAddress()" class="px-3 py-2 rounded-xl bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-semibold">Qidirish</button>
-                <button type="button" onclick="centerMapOnCurrentGPS()" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">📍 Men</button>
+                <input type="text" id="mapSearchInput" placeholder="Manzil yoki hudud (masalan: Registon, Samarqand)" class="liquid-input flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-white">
+                <button type="button" onclick="searchMapAddress()" class="px-3 py-2 rounded-xl bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-semibold shrink-0">Qidirish</button>
+                <button type="button" onclick="centerMapOnCurrentGPS()" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold shrink-0">📍 Men</button>
             </div>
 
             <div id="leafletMapContainer" class="w-full h-64 rounded-2xl overflow-hidden border border-white/15"></div>
@@ -234,11 +252,10 @@
                 <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
             </div>
 
-            <!-- Asosiy Sex / Obyekt GPS Lokatsiyasi (Xarita orqali) -->
             <div class="space-y-2.5">
                 <p class="text-xs font-semibold text-white">1. Asosiy Sex / Obyekt GPS (Xaritadan)</p>
                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                    Ishchilar har xil obyekt va sexlarda ishlagani uchun xaritadan asosiy nuqtani belgilashingiz yoki har bir zakazga alohida nuqta qo'yishingiz mumkin.
+                    Ishchilar uydan turib "Ishga keldim" tugmasini bosa olmasligi uchun asosiy sex yoki obyekt nuqtasini belgilang.
                 </p>
                 <div id="gpsStatusBox" class="bg-slate-900/60 p-2.5 rounded-xl text-[11px] text-slate-300 border border-white/10">
                     Asosiy GPS nuqtasi belgilanmagan
@@ -250,7 +267,6 @@
                 <button type="button" onclick="clearWorkshopLocation()" class="w-full py-2 rounded-xl bg-rose-500/15 text-rose-300 text-xs">Asosiy GPS ni tozalash</button>
             </div>
 
-            <!-- 2. Boshliq paroli va Prorab (Brigadir) kirishi -->
             <div class="pt-3 border-t border-white/10 space-y-2.5">
                 <p class="text-xs font-semibold text-white">2. Boshliq paroli va Prorab (Brigadir)</p>
                 <div class="grid grid-cols-2 gap-2">
@@ -264,7 +280,6 @@
                 <button type="button" onclick="saveSecuritySettings()" class="w-full py-2 rounded-xl bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">🔐 Parollarni saqlash</button>
             </div>
 
-            <!-- 3. Telefon ekraniga o'rnatish (PWA) -->
             <div class="pt-3 border-t border-white/10 space-y-1.5 text-[11px] text-slate-300">
                 <p class="text-xs font-semibold text-white">3. 📲 Telefonga ilova qilib o'rnatish</p>
                 <p>• <strong>iPhone (Safari):</strong> Pastdagi <em>Ulashish (Share)</em> tugmasi → <em>"На экран «Домой»"</em>.</p>
@@ -320,63 +335,50 @@
         </div>
     </div>
 
-    <!-- 2. BOSHLIG' / PRORAB EKRANI -->
-    <div id="adminScreen" class="hidden max-w-xl mx-auto space-y-4">
+    <!-- 2. BOSHLIQ / PRORAB EKRANI -->
+    <div id="adminScreen" class="hidden max-w-2xl mx-auto space-y-4">
         <!-- Header -->
-        <div class="liquid-glass rounded-2xl p-4 flex justify-between items-center no-print">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl overflow-hidden shadow-md shrink-0 flex items-center justify-center">
+        <div class="liquid-glass rounded-2xl p-3 flex justify-between items-center gap-2 no-print">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl shadow-md overflow-hidden shrink-0">
                     <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="4" y="4" width="192" height="192" rx="44" fill="#134e37"/>
+                        <defs>
+                            <linearGradient id="srGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#1b6346"/>
+                                <stop offset="100%" stop-color="#0b2e21"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="4" y="4" width="192" height="192" rx="44" fill="url(#srGradHeader)"/>
                         <rect x="36" y="54" width="44" height="8" rx="4" fill="#5ce19e"/>
-                        <text x="100" y="114" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="38">SamRaf</text>
-                        <text x="100" y="146" text-anchor="middle" fill="#5ce19e" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="14">DAVOMAT</text>
+                        <text x="100" y="112" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="38">SamRaf</text>
+                        <text x="48" y="146" text-anchor="middle" fill="#5ce19e" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="14">DA</text>
+                        <path d="M68 140 L74 146 L84 134" stroke="#5ce19e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <circle cx="98" cy="140" r="7" stroke="#5ce19e" stroke-width="2.4" fill="none"/>
+                        <path d="M98 136 L98 140 L101 142" stroke="#5ce19e" stroke-width="2" stroke-linecap="round" fill="none"/>
+                        <text x="118" y="146" text-anchor="middle" fill="#5ce19e" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="14">M</text>
+                        <path d="M137 132 C133 132 130 135 130 139 C130 144 137 149 137 149 C137 149 144 144 144 139 C144 135 141 132 137 132 Z" fill="#5ce19e"/>
+                        <text x="156" y="146" text-anchor="middle" fill="#5ce19e" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="14">T</text>
                     </svg>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h2 id="adminPanelTitle" class="font-bold text-base text-white">Boshliq Paneli</h2>
-                        <span id="networkStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Online</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h2 id="adminPanelTitle" class="font-bold text-sm sm:text-base text-white truncate">Boshliq Paneli</h2>
+                        <span id="networkStatusBadge" class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">Online</span>
                     </div>
-                    <p id="currentDateDisplay" class="text-xs text-sky-300"></p>
+                    <p id="currentDateDisplay" class="text-[11px] text-sky-300 truncate"></p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <button id="adminSettingsBtn" onclick="openSettingsModal()" class="px-3 py-2 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-medium active:scale-95 transition flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="adminSettingsBtn" onclick="openSettingsModal()" class="px-2.5 py-2 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-medium active:scale-95 transition flex items-center gap-1" title="Sozlama">
                     <span>⚙️</span>
-                    <span>Sozlama</span>
-                    <span id="tgStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    <span id="tgStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 </button>
-                <button onclick="logout()" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium active:scale-95 transition">Chiqish</button>
+                <button onclick="logout()" class="px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium active:scale-95 transition">Chiqish</button>
             </div>
-        </div>
-
-        <!-- Navigatsiya Tablari -->
-        <div class="liquid-glass p-1.5 rounded-2xl flex overflow-x-auto no-scrollbar gap-1 text-xs font-medium no-print">
-            <button onclick="switchAdminTab('davomat')" id="tab-davomat" class="px-3.5 py-2.5 rounded-xl bg-sky-500/30 text-white whitespace-nowrap transition relative">
-                Davomat
-                <span id="smsBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-emerald-400 text-[10px] text-slate-950 font-bold">0</span>
-            </button>
-            <button onclick="switchAdminTab('xarita')" id="tab-xarita" class="px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition">🗺️ Xarita</button>
-            <button onclick="switchAdminTab('zakazlar')" id="tab-zakazlar" class="px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition">Zakazlar</button>
-            <button onclick="switchAdminTab('zayavkalar')" id="tab-zayavkalar" class="px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition relative">
-                🚨 Zayavkalar
-                <span id="reqBadge" class="hidden ml-1 px-1.5 rounded-full bg-rose-500 text-[10px] text-white font-bold">0</span>
-            </button>
-            <button onclick="switchAdminTab('instrumentlar')" id="tab-instrumentlar" class="px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition">Instrumentlar</button>
-            <button onclick="switchAdminTab('chat')" id="tab-chat" class="px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition">Gruppa & Chat</button>
-            <button onclick="switchAdminTab('kassa')" id="tab-kassa" class="px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition">Kassa & Qarz</button>
-            <button onclick="switchAdminTab('ombor')" id="tab-ombor" class="px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition relative">
-                Ombor
-                <span id="lowStockBadge" class="hidden ml-1 px-1.5 rounded-full bg-rose-500 text-[10px] text-white font-bold">!</span>
-            </button>
-            <button onclick="switchAdminTab('avanslar')" id="tab-avanslar" class="px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition">Avans & Bonus</button>
-            <button onclick="switchAdminTab('ishchilar')" id="tab-ishchilar" class="px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition">Ishchi & Arxiv</button>
         </div>
 
         <!-- TAB 1: DAVOMAT VA SMS BILDIRISHNOMALAR -->
         <div id="admin-davomat" class="space-y-4">
-            <!-- Boshliqqa kelgan SMS / Bildirishnomalar -->
             <div class="liquid-glass rounded-2xl p-3.5 space-y-2 border-emerald-500/20">
                 <div class="flex justify-between items-center">
                     <span class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
@@ -385,7 +387,7 @@
                     </span>
                     <button onclick="clearNotifications()" class="text-[11px] text-slate-400 hover:text-white">Tozalash</button>
                 </div>
-                <div id="adminSmsList" class="space-y-1.5 max-h-32 overflow-y-auto pr-1"></div>
+                <div id="adminSmsList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
             </div>
 
             <div class="flex justify-between items-center px-1">
@@ -393,6 +395,39 @@
                 <span id="presentCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">Keldi: 0 / 0</span>
             </div>
             <div id="attendanceList" class="space-y-3"></div>
+
+            <!-- BOSHLIQ UCHUN INTERAKTIV OYLIK DAVOMAT KALENDARI -->
+            <div class="liquid-glass rounded-3xl p-4 space-y-3.5 border-sky-400/20">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-1.5">💰 Kunlar & Pul (Oylik kalendar)</h3>
+                        <p class="text-[11px] text-slate-400">Ishchini tanlang va kunni bosing</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <select id="adminCalWorkerSelect" onchange="renderAdminCalendarWidget()" class="liquid-input px-2.5 py-1.5 rounded-xl text-xs text-white bg-slate-900 font-semibold"></select>
+                        <select id="adminCalMonthSelect" onchange="renderAdminCalendarWidget()" class="liquid-input px-2.5 py-1.5 rounded-xl text-xs text-sky-300 bg-slate-900 font-semibold"></select>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/55 rounded-2xl p-3 border border-white/10 space-y-2.5">
+                    <div class="flex justify-between items-center text-[10px]">
+                        <span class="font-semibold text-slate-300">📅 Oylik davomat kalendari</span>
+                        <div class="flex items-center gap-2">
+                            <span class="flex items-center gap-1 text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Ishladi</span>
+                            <span class="flex items-center gap-1 text-sky-300"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Bugun</span>
+                            <span class="flex items-center gap-1 text-rose-300"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Kelmadi</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400">
+                        <span>Du</span><span>Se</span><span>Ch</span><span>Pa</span><span>Ju</span><span>Sh</span><span>Ya</span>
+                    </div>
+                    <div id="adminCalendarGrid" class="grid grid-cols-7 gap-1"></div>
+                </div>
+
+                <div id="adminCalendarDayDetail" class="hidden bg-sky-500/15 border border-sky-400/30 rounded-2xl p-3 text-xs space-y-1"></div>
+
+                <div id="adminCalendarSummaryBox" class="rounded-2xl p-3.5 bg-gradient-to-br from-emerald-950/70 to-teal-950/60 border border-emerald-400/25 space-y-2.5"></div>
+            </div>
         </div>
 
         <!-- TAB 1.5: JONLI XARITA -->
@@ -403,7 +438,7 @@
                         <h3 class="text-sm font-bold text-sky-300">🗺️ Obyektlar va ishchilar xaritasi</h3>
                         <p class="text-[11px] text-slate-400">Har xil joyda ishlayotgan ishchilar va zakaz nuqtalari</p>
                     </div>
-                    <button type="button" onclick="renderAdminLiveMap()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-semibold">🔄 Yangilash</button>
+                    <button type="button" onclick="renderAdminLiveMap()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-semibold shrink-0">🔄 Yangilash</button>
                 </div>
                 <div id="adminLiveMapContainer" class="w-full h-72 rounded-2xl overflow-hidden border border-white/15"></div>
                 <div id="adminMapLegendList" class="space-y-2 pt-1"></div>
@@ -428,26 +463,26 @@
                 </div>
 
                 <div class="bg-slate-900/50 p-3 rounded-xl border border-white/10 flex items-center justify-between gap-2">
-                    <div class="text-xs">
+                    <div class="text-xs min-w-0">
                         <span class="text-slate-300 font-medium block">🗺️ Zakaz / obyekt GPS nuqtasi:</span>
-                        <span id="orderMapPinSummary" class="text-[11px] text-slate-400">Tanlanmagan (asosiy sex GPS ishlatiladi)</span>
+                        <span id="orderMapPinSummary" class="text-[11px] text-slate-400 truncate block">Tanlanmagan (asosiy sex GPS ishlatiladi)</span>
                     </div>
                     <button type="button" onclick="openMapPicker('order')" class="px-3 py-2 rounded-xl bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-semibold shrink-0">
-                        Xaritadan tanlash
+                        Xaritadan
                     </button>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="number" id="orderTotal" required placeholder="Kelishildi (so'm)" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
-                    <input type="number" id="orderAdvance" required placeholder="Klent avansi" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
-                    <input type="number" id="orderMaterialCost" required placeholder="Material xarajati" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
+                    <input type="number" id="orderTotal" required placeholder="Kelishildi" class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white">
+                    <input type="number" id="orderAdvance" required placeholder="Klent avansi" class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white">
+                    <input type="number" id="orderMaterialCost" required placeholder="Material" class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white">
                 </div>
 
                 <textarea id="orderDesc" rows="2" required placeholder="Nima qilish kerak? (Bu matn ishchilarga ko'rinadi)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-sm text-white"></textarea>
                 
                 <div class="bg-slate-900/50 p-3 rounded-xl border border-white/10 space-y-2">
                     <label class="block text-xs text-slate-300">📐 Zakaz chizmasi yoki rasmi (ishchilarga ko'rinadi):</label>
-                    <input type="file" id="orderImageInput" accept="image/*" class="text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-500/20 file:text-sky-300">
+                    <input type="file" id="orderImageInput" accept="image/*" class="text-xs text-slate-300 w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-500/20 file:text-sky-300">
                 </div>
 
                 <div>
@@ -477,8 +512,8 @@
             <form id="toolForm" class="liquid-glass rounded-2xl p-4 space-y-3">
                 <h3 class="text-sm font-semibold text-sky-300">🔧 Yangi instrument qo'shish</h3>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="text" id="toolName" required placeholder="Nomi (Perforator, Shurupovyort...)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                    <input type="text" id="toolCode" placeholder="Raqami / turi (masalan: Bosch 2-26)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                    <input type="text" id="toolName" required placeholder="Nomi (Perforator...)" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
+                    <input type="text" id="toolCode" placeholder="Raqami / turi" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <select id="toolStatus" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white bg-slate-900">
@@ -497,34 +532,35 @@
         <!-- TAB 4: GRUPPA VA CHAT -->
         <div id="admin-chat" class="hidden space-y-4">
             <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="selectAdminChatTarget('group')" id="chatTarget-group" class="py-2.5 px-3 rounded-xl bg-sky-500/30 border border-sky-400/30 text-white text-xs font-semibold">
-                    👥 SamRaf Gruppa (Umumiy)
+                <button type="button" onclick="selectAdminChatTarget('group')" id="chatTarget-group" class="py-2.5 px-2.5 rounded-xl bg-sky-500/30 border border-sky-400/30 text-white text-xs font-semibold relative truncate">
+                    👥 SamRaf Gruppa
+                    <span id="adminGroupUnreadBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-[10px] text-white font-bold">0</span>
                 </button>
-                <div class="flex">
-                    <select id="adminDirectChatWorkerSelect" onchange="selectAdminChatTarget('worker:' + this.value)" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white bg-slate-900">
+                <div class="flex relative min-w-0">
+                    <select id="adminDirectChatWorkerSelect" onchange="selectAdminChatTarget('worker:' + this.value)" class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white bg-slate-900">
                         <option value="">💬 Ishchi bilan chat...</option>
                     </select>
                 </div>
             </div>
 
-            <div class="liquid-glass rounded-2xl p-4 space-y-3">
-                <div class="flex justify-between items-center border-b border-white/10 pb-2">
-                    <h4 id="adminChatHeaderTitle" class="text-sm font-bold text-sky-300">👥 SamRaf Gruppa</h4>
-                    <span id="adminChatSubtitle" class="text-[11px] text-slate-400">Barcha ishchilar ulangan</span>
+            <div class="liquid-glass rounded-2xl p-3 sm:p-4 space-y-3">
+                <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                    <h4 id="adminChatHeaderTitle" class="text-sm font-bold text-sky-300 truncate">👥 SamRaf Gruppa</h4>
+                    <span id="adminChatSubtitle" class="text-[10px] text-slate-400 shrink-0">Barcha ishchilar</span>
                 </div>
 
                 <div id="adminChatMessages" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
 
-                <form id="adminChatForm" class="flex items-center gap-2 pt-1">
-                    <label class="cursor-pointer px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sky-300 text-xs font-semibold shrink-0" title="Rasm yoki Video yuborish">
+                <form id="adminChatForm" class="flex items-center gap-1.5 pt-1 w-full">
+                    <label class="cursor-pointer w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sky-300 text-xs font-semibold shrink-0 flex items-center justify-center" title="Rasm yoki Video yuborish">
                         📎
                         <input type="file" id="adminChatMediaInput" accept="image/*,video/*" class="hidden" onchange="handleAdminChatMedia(this)">
                     </label>
-                    <button type="button" id="adminVoiceRecordBtn" onclick="toggleVoiceRecording('admin')" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-rose-300 text-xs font-semibold shrink-0" title="Ovozli xabar yozish">
+                    <button type="button" id="adminVoiceRecordBtn" onclick="toggleVoiceRecording('admin')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-rose-300 text-xs font-semibold shrink-0 flex items-center justify-center" title="Ovozli xabar yozish">
                         🎙️
                     </button>
-                    <input type="text" id="adminChatInput" placeholder="Xabar yozing..." class="liquid-input flex-1 px-3.5 py-2.5 rounded-xl text-xs text-white">
-                    <button type="submit" class="liquid-btn px-4 py-2.5 rounded-xl text-xs font-semibold text-white">Yuborish</button>
+                    <input type="text" id="adminChatInput" placeholder="Xabar..." class="liquid-input flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-white">
+                    <button type="submit" class="liquid-btn px-3 py-2 rounded-xl text-xs font-semibold text-white shrink-0">Yuborish</button>
                 </form>
             </div>
         </div>
@@ -534,19 +570,19 @@
             <div class="grid grid-cols-2 gap-2.5">
                 <div class="liquid-glass rounded-2xl p-3.5">
                     <p class="text-[11px] text-slate-400">Jami zakazlar summasi:</p>
-                    <p id="cashTotalRevenue" class="text-base font-bold text-white mt-1">0 so'm</p>
+                    <p id="cashTotalRevenue" class="text-sm sm:text-base font-bold text-white mt-1">0 so'm</p>
                 </div>
                 <div class="liquid-glass rounded-2xl p-3.5">
                     <p class="text-[11px] text-slate-400">Klentlardan tushgan pul:</p>
-                    <p id="cashCollected" class="text-base font-bold text-emerald-400 mt-1">0 so'm</p>
+                    <p id="cashCollected" class="text-sm sm:text-base font-bold text-emerald-400 mt-1">0 so'm</p>
                 </div>
                 <div class="liquid-glass rounded-2xl p-3.5">
                     <p class="text-[11px] text-slate-400">Jami xarajat + Ish haqi:</p>
-                    <p id="cashTotalExpenses" class="text-base font-bold text-rose-400 mt-1">0 so'm</p>
+                    <p id="cashTotalExpenses" class="text-sm sm:text-base font-bold text-rose-400 mt-1">0 so'm</p>
                 </div>
                 <div class="liquid-glass rounded-2xl p-3.5 border-sky-400/30 bg-sky-500/10">
                     <p class="text-[11px] text-sky-200">SOF FOYDA (Kassa):</p>
-                    <p id="cashNetProfit" class="text-base font-extrabold text-sky-300 mt-1">0 so'm</p>
+                    <p id="cashNetProfit" class="text-sm sm:text-base font-extrabold text-sky-300 mt-1">0 so'm</p>
                 </div>
             </div>
 
@@ -561,8 +597,8 @@
             <form id="generalExpenseForm" class="liquid-glass rounded-2xl p-4 space-y-3">
                 <h3 class="text-sm font-semibold text-rose-300">Qo'shimcha sex xarajati kiritish</h3>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="text" id="expTitle" required placeholder="Nima olindi? (Yo'lkira, svet...)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                    <input type="number" id="expAmount" required placeholder="Summa (so'm)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                    <input type="text" id="expTitle" required placeholder="Nima olindi? (Yo'lkira...)" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
+                    <input type="number" id="expAmount" required placeholder="Summa (so'm)" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
                 </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-semibold">Xarajatni yozish</button>
             </form>
@@ -576,9 +612,9 @@
                 <h3 class="text-sm font-semibold text-sky-300">Omborga material qo'shish</h3>
                 <input type="text" id="invName" required placeholder="Material nomi (masalan: Profil 6x4, MDF 16mm)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="number" id="invQty" required placeholder="Miqdori" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                    <input type="text" id="invUnit" required placeholder="Birlik (dona/list)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                    <input type="number" id="invMin" required placeholder="Min. chegara" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                    <input type="number" id="invQty" required placeholder="Miqdori" class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white">
+                    <input type="text" id="invUnit" required placeholder="Birlik" class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white">
+                    <input type="number" id="invMin" required placeholder="Min. chegara" class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white">
                 </div>
                 <button type="submit" class="liquid-btn w-full py-2.5 rounded-xl text-sm font-semibold text-white">Omborga qo'shish</button>
             </form>
@@ -591,17 +627,17 @@
             <form id="advanceForm" class="liquid-glass rounded-2xl p-4 space-y-3">
                 <h3 class="text-sm font-semibold text-amber-300">Avans, Bonus (Mukofot) yoki Jarima yozish</h3>
                 <div class="grid grid-cols-3 gap-2">
-                    <select id="advanceTypeSelect" class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white bg-slate-900">
+                    <select id="advanceTypeSelect" class="liquid-input w-full px-2 py-2.5 rounded-xl text-xs text-white bg-slate-900">
                         <option value="avans">💸 Avans (-)</option>
                         <option value="jarima">⚠️ Jarima (-)</option>
                         <option value="bonus">🎁 Bonus (+)</option>
                     </select>
-                    <select id="advanceWorkerSelect" required class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white bg-slate-900"></select>
-                    <input type="number" id="advanceAmount" required placeholder="Summa (so'm)" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
+                    <select id="advanceWorkerSelect" required class="liquid-input w-full px-2 py-2.5 rounded-xl text-xs text-white bg-slate-900"></select>
+                    <input type="number" id="advanceAmount" required placeholder="Summa" class="liquid-input w-full px-2.5 py-2.5 rounded-xl text-xs text-white">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="text" id="advanceNote" required placeholder="Sababi / Izoh (ishchiga ko'rinadi)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
-                    <input type="date" id="advanceDate" required class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
+                    <input type="text" id="advanceNote" required placeholder="Sababi / Izoh" class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
+                    <input type="date" id="advanceDate" required class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs text-white">
                 </div>
                 <button type="submit" class="liquid-btn w-full py-2.5 rounded-xl text-sm font-semibold text-white">Yozuvni saqlash</button>
             </form>
@@ -653,50 +689,152 @@
 
             <div class="space-y-2 pt-2">
                 <h4 class="text-xs font-medium text-slate-400 px-1">Yopilgan oylar arxivi:</h4>
-                <div id="archiveList" class="space-y-2.5"></div>
+                <div id="archiveList" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- PASTKI EKRANGA QOTIRILGAN BITTA QATORLI APPLE LIQUID GLASS KAPSULA DOCK -->
+        <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[96%] max-w-2xl no-print flex flex-col items-center gap-1.5">
+            <div class="px-3 py-0.5 rounded-full bg-slate-950/65 backdrop-blur-xl border border-white/20 shadow-md">
+                <span id="activeTabTitleLabel" class="text-[10px] font-semibold tracking-wide text-white/90">Davomat va Xabarlar</span>
+            </div>
+
+            <div class="liquid-pill-dock w-full rounded-full p-1.5">
+                <div id="adminIconDock" class="relative flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
+                    <div id="liquidGlassPill" class="liquid-pill-indicator absolute top-0 left-0 h-10 w-12 rounded-full pointer-events-none z-0"></div>
+
+                    <button onclick="switchAdminTab('davomat')" id="tab-davomat" title="Davomat" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        <span id="smsBadge" class="hidden top-0.5 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-emerald-400 text-[8px] text-slate-950 font-extrabold flex items-center justify-center shadow absolute">0</span>
+                    </button>
+                    <button onclick="switchAdminTab('xarita')" id="tab-xarita" title="Jonli Xarita" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </button>
+                    <button onclick="switchAdminTab('zakazlar')" id="tab-zakazlar" title="Zakazlar" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    </button>
+                    <button onclick="switchAdminTab('zayavkalar')" id="tab-zayavkalar" title="Zayavkalar" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span id="reqBadge" class="hidden top-0.5 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-rose-500 text-[8px] text-white font-extrabold flex items-center justify-center shadow absolute">0</span>
+                    </button>
+                    <button onclick="switchAdminTab('chat')" id="tab-chat" title="Gruppa & Chat" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                        <span id="adminChatTotalBadge" class="hidden top-0.5 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-rose-500 text-[8px] text-white font-extrabold flex items-center justify-center shadow absolute">0</span>
+                    </button>
+                    <button onclick="switchAdminTab('instrumentlar')" id="tab-instrumentlar" title="Instrumentlar" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </button>
+                    <button onclick="switchAdminTab('kassa')" id="tab-kassa" title="Kassa & Qarz" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </button>
+                    <button onclick="switchAdminTab('ombor')" id="tab-ombor" title="Ombor" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span id="lowStockBadge" class="hidden top-0.5 right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-[8px] text-white font-extrabold flex items-center justify-center shadow absolute">!</span>
+                    </button>
+                    <button onclick="switchAdminTab('avanslar')" id="tab-avanslar" title="Avans & Bonus" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </button>
+                    <button onclick="switchAdminTab('ishchilar')" id="tab-ishchilar" title="Ishchilar & Arxiv" class="relative z-10 w-12 h-10 shrink-0 rounded-full text-white/65 hover:text-white flex items-center justify-center transition-colors duration-200 active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- 3. ISHCHI EKRANI -->
     <div id="workerScreen" class="hidden max-w-lg mx-auto space-y-5">
-        <div class="liquid-glass rounded-2xl p-4 flex justify-between items-center">
-            <div>
-                <h2 id="workerGreeting" class="font-bold text-lg text-white">Salom!</h2>
-                <p class="text-xs text-slate-400">Shaxsiy ishchi kabineti</p>
+        <div class="liquid-glass rounded-2xl p-3.5 sm:p-4 flex justify-between items-center gap-2">
+            <div class="min-w-0">
+                <h2 id="workerGreeting" class="font-bold text-base sm:text-lg text-white truncate">Salom!</h2>
+                <p id="workerRateSubtitle" class="text-xs text-slate-400">Shaxsiy ishchi kabineti</p>
             </div>
-            <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium active:scale-95 transition">Chiqish</button>
+            <button onclick="logout()" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium active:scale-95 transition shrink-0">Chiqish</button>
         </div>
 
+        <!-- BUGUN ISHGA CHIQASIZMI? REJA TANLASH -->
+        <div class="liquid-glass rounded-3xl p-4 space-y-2.5 border-amber-400/25">
+            <div>
+                <h3 class="text-sm font-bold text-white flex items-center gap-1.5">☀️ Bugun ishga chiqasizmi?</h3>
+                <p class="text-[11px] text-slate-400">Asosiy ish vaqti: 08:00 – 18:00. Rejangizni tanlang:</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="btnPlanYes" type="button" onclick="setWorkerTodayPlan('yes')" class="py-2.5 px-3 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-bold active:scale-95 transition">
+                    ✅ Ha, chiqaman
+                </button>
+                <button id="btnPlanNo" type="button" onclick="setWorkerTodayPlan('no')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 text-xs font-bold active:scale-95 transition">
+                    ❌ Yo‘q, chiqmayman
+                </button>
+            </div>
+            <p id="workerPlanStatusText" class="text-[11px] text-center text-sky-300 hidden"></p>
+        </div>
+
+        <!-- JONLI SOAT, ISHGA KELDIM / ISHNI TUGATDIM VA TAYMER -->
         <div class="liquid-glass rounded-3xl p-4 space-y-3.5 border-sky-400/20">
-            <div class="flex justify-between items-center">
-                <span class="text-xs font-medium text-slate-300">Bugungi smena holati:</span>
-                <span id="workerShiftBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Kutilmoqda</span>
+            <div class="bg-slate-900/55 rounded-2xl p-3 border border-white/10 text-center space-y-1.5">
+                <p id="workerLiveHeaderDate" class="text-xs font-bold text-white"></p>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-[11px] text-emerald-200 font-medium">
+                    🕒 Ish vaqti: 08:00 – 18:00
+                </span>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <button id="btnCheckIn" onclick="workerCheckIn()" class="py-4 px-3 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 border border-white/20 active:scale-95 transition flex flex-col items-center justify-center gap-1 disabled:opacity-40 disabled:pointer-events-none">
-                    <span>Men keldim</span>
-                    <span class="text-[10px] font-normal opacity-85">Ishni boshlash</span>
+                    <span>🟢 Men keldim</span>
+                    <span class="text-[10px] font-normal opacity-85">Ish joyidan boshlash</span>
                 </button>
-                <button id="btnCheckOut" onclick="workerCheckOut()" class="py-4 px-3 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold text-sm shadow-lg shadow-amber-500/25 border border-white/20 active:scale-95 transition flex flex-col items-center justify-center gap-1 disabled:opacity-40 disabled:pointer-events-none">
-                    <span>Ishni tugatdim</span>
+                <button id="btnCheckOut" onclick="workerCheckOut()" class="py-4 px-3 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-600 text-white font-bold text-sm shadow-lg shadow-rose-500/25 border border-white/20 active:scale-95 transition flex flex-col items-center justify-center gap-1 disabled:opacity-40 disabled:pointer-events-none">
+                    <span>🏁 Ishni tugatdim</span>
                     <span class="text-[10px] font-normal opacity-85">Smenani yopish</span>
                 </button>
             </div>
 
-            <p id="workerShiftDetails" class="text-[11px] text-center text-sky-300 font-medium"></p>
+            <div class="grid grid-cols-2 gap-2.5 text-center">
+                <div class="bg-slate-900/55 rounded-2xl p-2.5 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">Bugungi ish vaqti</span>
+                    <span id="workerLiveTimerDisplay" class="text-base font-extrabold font-mono text-white tracking-wider">00:00:00</span>
+                </div>
+                <div class="bg-slate-900/55 rounded-2xl p-2.5 border border-white/10">
+                    <span class="text-[10px] text-slate-400 block">Bugungi kunlik hisob</span>
+                    <span id="workerDailyCalcDisplay" class="text-xs font-bold text-emerald-300 mt-0.5 block">Ish tugaganda ko‘rinadi</span>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <span id="workerPunctualityBadge" class="inline-block text-[11px] px-3 py-1 rounded-full bg-slate-800/80 text-slate-300 border border-white/10">Smena kutilmoqda</span>
+            </div>
         </div>
 
-        <div class="liquid-glass rounded-3xl p-4 space-y-3 border-emerald-400/20">
-            <div class="flex justify-between items-center">
+        <!-- KUNLAR & PUL: INTERAKTIV OYLIK DAVOMAT KALENDARI -->
+        <div class="liquid-glass rounded-3xl p-4 space-y-3.5 border-emerald-400/25">
+            <div class="flex justify-between items-center gap-2">
                 <div>
-                    <h3 class="text-sm font-semibold text-emerald-300">📅 Shu oylik ish kunlaringiz</h3>
-                    <p id="workerMonthTitle" class="text-[11px] text-slate-400">Joriy oy hisobi</p>
+                    <h3 class="text-sm font-bold text-white flex items-center gap-1.5">💰 Kunlar & Pul</h3>
+                    <p class="text-[11px] text-slate-400">Oylik kalendar, ishlangan kunlar va avans</p>
                 </div>
-                <span id="workerTotalDaysBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Jami: 0 kun</span>
+                <select id="workerCalMonthSelect" onchange="renderWorkerCalendarWidget()" class="liquid-input px-3 py-1.5 rounded-xl text-xs text-sky-300 bg-slate-900 font-semibold"></select>
             </div>
-            <div id="workerMonthlyHistoryList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+
+            <div class="bg-slate-900/55 rounded-2xl p-3 border border-white/10 space-y-2.5">
+                <div class="flex justify-between items-center text-[10px]">
+                    <span class="font-semibold text-slate-300">📅 Oylik davomat kalendari</span>
+                    <div class="flex items-center gap-2">
+                        <span class="flex items-center gap-1 text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Ishladi</span>
+                        <span class="flex items-center gap-1 text-sky-300"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Bugun</span>
+                        <span class="flex items-center gap-1 text-rose-300"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Kelmadi</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400">
+                    <span>Du</span><span>Se</span><span>Ch</span><span>Pa</span><span>Ju</span><span>Sh</span><span>Ya</span>
+                </div>
+                <div id="workerCalendarGrid" class="grid grid-cols-7 gap-1"></div>
+            </div>
+
+            <!-- Tanlangan kun tafsilotlari -->
+            <div id="workerCalendarDayDetail" class="hidden bg-sky-500/15 border border-sky-400/30 rounded-2xl p-3 text-xs space-y-1"></div>
+
+            <!-- Oylik hisob-kitob kartasi -->
+            <div id="workerCalendarSummaryBox" class="rounded-2xl p-3.5 bg-gradient-to-br from-emerald-950/70 to-teal-950/60 border border-emerald-400/25 space-y-2.5"></div>
         </div>
 
         <div class="space-y-3">
@@ -716,12 +854,12 @@
             <h3 class="text-sm font-semibold text-amber-300">🚨 Boshliqqa shoshilinch zayavka yuborish</h3>
             <form id="workerRequestForm" class="space-y-2.5">
                 <div class="grid grid-cols-3 gap-2">
-                    <select id="workerReqCategory" class="liquid-input px-2.5 py-2.5 rounded-xl text-xs text-white bg-slate-900">
+                    <select id="workerReqCategory" class="liquid-input px-2 py-2.5 rounded-xl text-xs text-white bg-slate-900">
                         <option value="Material">🧱 Material</option>
                         <option value="Pul / Yo‘lkira">💸 Pul / Yo‘lkira</option>
                         <option value="Instrument">🔧 Instrument</option>
                     </select>
-                    <input type="text" id="workerReqText" required placeholder="Nima kerak? (masalan: 2 ta MDF, 50 ming yo'lkira)" class="liquid-input col-span-2 px-3 py-2.5 rounded-xl text-xs text-white">
+                    <input type="text" id="workerReqText" required placeholder="Nima kerak?" class="liquid-input col-span-2 px-3 py-2.5 rounded-xl text-xs text-white">
                 </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500/25 border border-amber-400/35 text-amber-200 text-xs font-semibold active:scale-95 transition">
                     📤 Zayavkani yuborish
@@ -735,28 +873,30 @@
             <div id="workerNoticesList" class="space-y-2"></div>
         </div>
 
-        <div class="liquid-glass rounded-3xl p-4 space-y-3 border-sky-400/20">
+        <div class="liquid-glass rounded-3xl p-3 sm:p-4 space-y-3 border-sky-400/20">
             <div class="grid grid-cols-2 gap-1.5 bg-slate-900/60 p-1 rounded-2xl border border-white/10">
-                <button type="button" onclick="switchWorkerChatTab('group')" id="wChatTab-group" class="py-2 rounded-xl bg-sky-500/30 text-white text-xs font-semibold transition">
-                    👥 SamRaf Gruppa
+                <button type="button" onclick="switchWorkerChatTab('group')" id="wChatTab-group" class="py-2 px-1.5 rounded-xl bg-sky-500/30 text-white text-xs font-semibold transition truncate">
+                    👥 Gruppa
+                    <span id="workerGroupUnreadBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-[10px] text-white font-bold">0</span>
                 </button>
-                <button type="button" onclick="switchWorkerChatTab('direct')" id="wChatTab-direct" class="py-2 rounded-xl text-slate-400 text-xs font-semibold transition">
-                    💬 Boshliq bilan chat
+                <button type="button" onclick="switchWorkerChatTab('direct')" id="wChatTab-direct" class="py-2 px-1.5 rounded-xl text-slate-400 text-xs font-semibold transition truncate">
+                    💬 Boshliq
+                    <span id="workerDirectUnreadBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-[10px] text-white font-bold">0</span>
                 </button>
             </div>
 
             <div id="workerChatMessages" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
 
-            <form id="workerChatForm" class="flex items-center gap-2 pt-1">
-                <label class="cursor-pointer px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sky-300 text-xs font-semibold shrink-0" title="Rasm yoki Video yuborish">
+            <form id="workerChatForm" class="flex items-center gap-1.5 pt-1 w-full">
+                <label class="cursor-pointer w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sky-300 text-xs font-semibold shrink-0 flex items-center justify-center" title="Rasm yoki Video yuborish">
                     📎
                     <input type="file" id="workerChatMediaInput" accept="image/*,video/*" class="hidden" onchange="handleWorkerChatMedia(this)">
                 </label>
-                <button type="button" id="workerVoiceRecordBtn" onclick="toggleVoiceRecording('worker')" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-rose-300 text-xs font-semibold shrink-0" title="Ovozli xabar yozish">
+                <button type="button" id="workerVoiceRecordBtn" onclick="toggleVoiceRecording('worker')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-rose-300 text-xs font-semibold shrink-0 flex items-center justify-center" title="Ovozli xabar yozish">
                     🎙️
                 </button>
-                <input type="text" id="workerChatInput" placeholder="Xabar yozing..." class="liquid-input flex-1 px-3.5 py-2.5 rounded-xl text-xs text-white">
-                <button type="submit" class="liquid-btn px-4 py-2.5 rounded-xl text-xs font-semibold text-white">Yuborish</button>
+                <input type="text" id="workerChatInput" placeholder="Xabar..." class="liquid-input flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-white">
+                <button type="submit" class="liquid-btn px-3 py-2 rounded-xl text-xs font-semibold text-white shrink-0">Yuborish</button>
             </form>
         </div>
     </div>
@@ -766,7 +906,6 @@
         const todayStr = new Date().toISOString().split('T')[0];
         document.getElementById('currentDateDisplay').innerText = `Sana: ${todayStr}`;
 
-        // Boshlang'ich ma'lumotlar
         let authSettings = JSON.parse(localStorage.getItem('sr_auth_v4')) || {
             adminLogin: 'admin',
             adminPass: '777',
@@ -784,12 +923,12 @@
             { id: 'w1', name: 'Jasur', login: 'jasur', pass: '111', monthlySalary: 3900000 }
         ];
         let attendance = JSON.parse(localStorage.getItem('sr_attendance_v4')) || {};
+        let dailyPlans = JSON.parse(localStorage.getItem('sr_daily_plans_v4')) || {};
         let notifications = JSON.parse(localStorage.getItem('sr_notifications_v4')) || [];
         let advances = JSON.parse(localStorage.getItem('sr_advances_v4')) || [];
         let generalExpenses = JSON.parse(localStorage.getItem('sr_expenses_v4')) || [];
         let archives = JSON.parse(localStorage.getItem('sr_archives_v4')) || [];
 
-        // TELEGRAM VA FIREBASE SOZLAMALARI
         const DEFAULT_TG_CONFIG = {
             token: '9126263222:AAEBlRupPIeo_BTDMXLfzwGMk2NuSfXSojQ',
             chatId: '-1005728967833'
@@ -841,520 +980,285 @@
         let pickedCoords = { lat: 39.6542, lng: 66.9597 };
         let adminLiveMap = null;
         let adminLiveLayerGroup = null;
+        let activeAdminTab = 'davomat';
+        let selectedWorkerCalDate = todayStr;
+        let selectedAdminCalDate = todayStr;
 
-        function getFullStateSnapshot() {
-            return {
-                workers, attendance, notifications, advances, generalExpenses,
-                archives, tgSettings, workshopGPS, inventory, tools,
-                groupChatMessages, directChats, orders, workerRequests, authSettings, updatedAt: Date.now()
-            };
+        const UZ_MONTH_NAMES = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
+        const UZ_WEEKDAY_NAMES = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+
+        function formatDurationHMS(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+            const s = String(totalSec % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
         }
 
-        function applyCloudSnapshot(snap) {
-            if (!snap || isSyncingFromCloud) return;
-            isSyncingFromCloud = true;
-            if (snap.workers) workers = snap.workers;
-            if (snap.attendance) attendance = snap.attendance;
-            if (snap.notifications) notifications = snap.notifications;
-            if (snap.advances) advances = snap.advances;
-            if (snap.generalExpenses) generalExpenses = snap.generalExpenses;
-            if (snap.archives) archives = snap.archives;
-            if (snap.tgSettings) tgSettings = snap.tgSettings;
-            if (snap.workshopGPS !== undefined) workshopGPS = snap.workshopGPS;
-            if (snap.inventory) inventory = snap.inventory;
-            if (snap.tools) tools = snap.tools;
-            if (snap.groupChatMessages) groupChatMessages = snap.groupChatMessages;
-            if (snap.directChats) directChats = snap.directChats;
-            if (snap.orders) orders = snap.orders;
-            if (snap.workerRequests) workerRequests = snap.workerRequests;
-            if (snap.authSettings) authSettings = snap.authSettings;
-            saveData(true);
-            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-            if (session) {
-                if (session.role === 'admin' || session.role === 'prorab') showAdminPanel();
-                else if (session.role === 'worker') showWorkerPanel(session.id);
-            }
-            isSyncingFromCloud = false;
-        }
-
-        function initFirebaseSync() {
-            if (!fbConfig || !fbConfig.databaseURL || !window.firebase) {
-                return;
-            }
-            try {
-                if (!firebase.apps.length) {
-                    const appConfig = { databaseURL: fbConfig.databaseURL };
-                    if (fbConfig.apiKey) appConfig.apiKey = fbConfig.apiKey;
-                    firebase.initializeApp(appConfig);
+        function startWorkerLiveClock() {
+            clearInterval(window._workerClockInterval);
+            const tick = () => {
+                const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+                if (!session || session.role !== 'worker') return;
+                const now = new Date();
+                const dateEl = document.getElementById('workerLiveHeaderDate');
+                if (dateEl) {
+                    const hm = now.toTimeString().slice(0, 5);
+                    dateEl.innerText = `${now.getDate()}-${UZ_MONTH_NAMES[now.getMonth()].toLowerCase()}, ${now.getFullYear()} • ${UZ_WEEKDAY_NAMES[now.getDay()]} • ${hm}`;
                 }
-                fbDb = firebase.database();
-                fbDb.ref('samraf_davomat_v4').on('value', (snap) => {
-                    const val = snap.val();
-                    if (val) applyCloudSnapshot(val);
-                });
-            } catch (e) {
-                fbDb = null;
-            }
-        }
-
-        function saveData(skipCloudPush = false) {
-            localStorage.setItem('sr_workers_v4', JSON.stringify(workers));
-            localStorage.setItem('sr_attendance_v4', JSON.stringify(attendance));
-            localStorage.setItem('sr_notifications_v4', JSON.stringify(notifications));
-            localStorage.setItem('sr_advances_v4', JSON.stringify(advances));
-            localStorage.setItem('sr_expenses_v4', JSON.stringify(generalExpenses));
-            localStorage.setItem('sr_archives_v4', JSON.stringify(archives));
-            localStorage.setItem('sr_gps_v4', JSON.stringify(workshopGPS));
-            localStorage.setItem('sr_inventory_v4', JSON.stringify(inventory));
-            localStorage.setItem('sr_tools_v4', JSON.stringify(tools));
-            localStorage.setItem('sr_group_chat_v4', JSON.stringify(groupChatMessages));
-            localStorage.setItem('sr_direct_chats_v4', JSON.stringify(directChats));
-            localStorage.setItem('sr_orders_v4', JSON.stringify(orders));
-            localStorage.setItem('sr_requests_v4', JSON.stringify(workerRequests));
-            localStorage.setItem('sr_auth_v4', JSON.stringify(authSettings));
-
-            if (!skipCloudPush && fbDb) {
-                try {
-                    fbDb.ref('samraf_davomat_v4').set(getFullStateSnapshot());
-                } catch (e) {}
-            }
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toastAlert');
-            const text = document.getElementById('toastText');
-            if (!toast || !text) return;
-            text.innerText = msg;
-            toast.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 3500);
-        }
-
-        function showConfirm(message, onConfirm) {
-            const modal = document.getElementById('customModal');
-            document.getElementById('modalMessage').innerText = message;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            const cleanup = () => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            };
-            document.getElementById('modalCancelBtn').onclick = cleanup;
-            document.getElementById('modalConfirmBtn').onclick = () => {
-                cleanup();
-                if (onConfirm) onConfirm();
-            };
-        }
-
-        function openImageZoom(src) {
-            if (!src) return;
-            document.getElementById('zoomedImg').src = src;
-            const modal = document.getElementById('imageZoomModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeImageZoom() {
-            const modal = document.getElementById('imageZoomModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function updateOnlineStatus() {
-            const badge = document.getElementById('networkStatusBadge');
-            if (!badge) return;
-            if (navigator.onLine) {
-                badge.innerText = 'Online';
-                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-            } else {
-                badge.innerText = 'Oflayn';
-                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
-            }
-        }
-        window.addEventListener('online', updateOnlineStatus);
-        window.addEventListener('offline', updateOnlineStatus);
-
-        // LOGIN & AUTH
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const login = document.getElementById('loginInput').value.trim();
-            const pass = document.getElementById('passwordInput').value.trim();
-            const errEl = document.getElementById('loginError');
-
-            if (login === authSettings.adminLogin && pass === authSettings.adminPass) {
-                errEl.classList.add('hidden');
-                currentUserRole = 'admin';
-                localStorage.setItem('sr_session_v4', JSON.stringify({ role: 'admin' }));
-                showAdminPanel();
-                return;
-            }
-            if (login === authSettings.prorabLogin && pass === authSettings.prorabPass) {
-                errEl.classList.add('hidden');
-                currentUserRole = 'prorab';
-                localStorage.setItem('sr_session_v4', JSON.stringify({ role: 'prorab' }));
-                showAdminPanel();
-                return;
-            }
-            const worker = workers.find(w => w.login === login && w.pass === pass);
-            if (worker) {
-                errEl.classList.add('hidden');
-                currentUserRole = 'worker';
-                localStorage.setItem('sr_session_v4', JSON.stringify({ role: 'worker', id: worker.id }));
-                showWorkerPanel(worker.id);
-                return;
-            }
-            errEl.classList.remove('hidden');
-        });
-
-        function logout() {
-            localStorage.removeItem('sr_session_v4');
-            document.getElementById('adminScreen').classList.add('hidden');
-            document.getElementById('workerScreen').classList.add('hidden');
-            document.getElementById('loginScreen').classList.remove('hidden');
-            document.getElementById('loginInput').value = '';
-            document.getElementById('passwordInput').value = '';
-        }
-
-        // TELEGRAM
-        async function sendTelegramChannelMessage(text) {
-            if (!tgSettings.token || !tgSettings.chatId) return;
-            try {
-                await fetch(`https://api.telegram.org/bot${tgSettings.token}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        chat_id: tgSettings.chatId,
-                        text: text,
-                        parse_mode: 'HTML'
-                    })
-                });
-            } catch (e) {}
-        }
-
-        function addAdminNotification(msg, sendTg = true) {
-            const nowTime = new Date().toTimeString().slice(0, 5);
-            notifications.unshift({ id: 'n_' + Date.now(), text: msg, time: nowTime, date: todayStr });
-            if (notifications.length > 50) notifications.pop();
-            saveData();
-            renderNotifications();
-            if (sendTg) sendTelegramChannelMessage(`📢 <b>SamRaf Davomat:</b>\n${msg}`);
-        }
-
-        function renderNotifications() {
-            const list = document.getElementById('adminSmsList');
-            const badge = document.getElementById('smsBadge');
-            if (!list) return;
-            if (notifications.length > 0) {
-                badge.innerText = notifications.length;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-            list.innerHTML = notifications.length === 0
-                ? `<p class="text-[11px] text-slate-400">Hozircha yangi xabarlar yo'q</p>`
-                : notifications.map(n => `
-                    <div class="bg-slate-900/60 px-3 py-2 rounded-xl border border-white/10 flex justify-between items-start gap-2 text-xs">
-                        <span class="text-slate-200">${n.text}</span>
-                        <span class="text-[10px] text-sky-400 shrink-0">${n.time}</span>
-                    </div>
-                `).join('');
-        }
-
-        function clearNotifications() {
-            notifications = [];
-            saveData();
-            renderNotifications();
-        }
-
-        // SETTINGS & SECURITY
-        function openSettingsModal() {
-            document.getElementById('adminNewLoginInput').value = authSettings.adminLogin || 'admin';
-            document.getElementById('adminNewPassInput').value = authSettings.adminPass || '777';
-            document.getElementById('prorabLoginInput').value = authSettings.prorabLogin || 'prorab';
-            document.getElementById('prorabPassInput').value = authSettings.prorabPass || '555';
-            updateGpsStatusUI();
-            const modal = document.getElementById('settingsModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeSettingsModal() {
-            const modal = document.getElementById('settingsModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function saveSecuritySettings() {
-            const aL = document.getElementById('adminNewLoginInput').value.trim();
-            const aP = document.getElementById('adminNewPassInput').value.trim();
-            const pL = document.getElementById('prorabLoginInput').value.trim();
-            const pP = document.getElementById('prorabPassInput').value.trim();
-            if (!aL || !aP || !pL || !pP) return showToast("Barcha login va parollarni to'ldiring!");
-            authSettings = { adminLogin: aL, adminPass: aP, prorabLogin: pL, prorabPass: pP };
-            saveData();
-            showToast("Boshliq va Prorab parollari saqlandi!");
-        }
-
-        function updateTgDot() {
-            const dot = document.getElementById('tgStatusDot');
-            if (!dot) return;
-            dot.className = (tgSettings.token && tgSettings.chatId)
-                ? 'w-2 h-2 rounded-full bg-emerald-400'
-                : 'w-2 h-2 rounded-full bg-slate-500';
-        }
-
-        // GPS & MAP PICKER
-        function updateGpsStatusUI() {
-            const box = document.getElementById('gpsStatusBox');
-            if (!box) return;
-            if (workshopGPS) {
-                box.innerText = `Saqlangan: ${workshopGPS.lat.toFixed(5)}, ${workshopGPS.lng.toFixed(5)} (Radius: ${workshopGPS.radius || 250}m)`;
-            } else {
-                box.innerText = "Asosiy GPS nuqtasi belgilanmagan";
-            }
-        }
-
-        function setWorkshopLocation() {
-            if (!navigator.geolocation) return showToast("Brauzer GPS ni qo'llab-quvvatlamaydi");
-            navigator.geolocation.getCurrentPosition(pos => {
-                workshopGPS = { lat: pos.coords.latitude, lng: pos.coords.longitude, radius: 250 };
-                saveData();
-                updateGpsStatusUI();
-                showToast("Hozirgi GPS asosiy sex sifatida saqlandi!");
-            }, () => showToast("GPS joylashuvni olib bo'lmadi"));
-        }
-
-        function clearWorkshopLocation() {
-            workshopGPS = null;
-            saveData();
-            updateGpsStatusUI();
-            showToast("Asosiy GPS tozalandi");
-        }
-
-        function openMapPicker(mode) {
-            mapPickerMode = mode;
-            document.getElementById('mapPickerTitle').innerText = mode === 'workshop'
-                ? '🗺️ Asosiy Sex GPS nuqtasini belgilash'
-                : '🗺️ Zakaz / Obyekt GPS nuqtasini belgilash';
-            const modal = document.getElementById('mapPickerModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            const initial = mode === 'workshop' && workshopGPS
-                ? workshopGPS
-                : (mode === 'order' && pendingOrderGPS ? pendingOrderGPS : { lat: 39.6542, lng: 66.9597, radius: 250 });
-            pickedCoords = { lat: initial.lat, lng: initial.lng };
-            document.getElementById('pickedRadiusInput').value = initial.radius || 250;
-            updatePickedDisplays();
-
-            setTimeout(() => {
-                if (!leafletMap && window.L) {
-                    leafletMap = L.map('leafletMapContainer').setView([pickedCoords.lat, pickedCoords.lng], 14);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(leafletMap);
-                    leafletMarker = L.marker([pickedCoords.lat, pickedCoords.lng], { draggable: true }).addTo(leafletMap);
-                    leafletCircle = L.circle([pickedCoords.lat, pickedCoords.lng], { radius: Number(document.getElementById('pickedRadiusInput').value) || 250, color: '#38bdf8' }).addTo(leafletMap);
-
-                    leafletMap.on('click', function(e) {
-                        pickedCoords = { lat: e.latlng.lat, lng: e.latlng.lng };
-                        syncMapMarker();
-                    });
-                    leafletMarker.on('dragend', function(e) {
-                        const pos = e.target.getLatLng();
-                        pickedCoords = { lat: pos.lat, lng: pos.lng };
-                        syncMapMarker();
-                    });
-                } else if (leafletMap) {
-                    leafletMap.invalidateSize();
-                    leafletMap.setView([pickedCoords.lat, pickedCoords.lng], 14);
-                    syncMapMarker();
-                }
-            }, 150);
-        }
-
-        function syncMapMarker() {
-            if (!leafletMarker || !leafletCircle) return;
-            const rad = Number(document.getElementById('pickedRadiusInput').value) || 250;
-            leafletMarker.setLatLng([pickedCoords.lat, pickedCoords.lng]);
-            leafletCircle.setLatLng([pickedCoords.lat, pickedCoords.lng]);
-            leafletCircle.setRadius(rad);
-            updatePickedDisplays();
-        }
-
-        document.getElementById('pickedRadiusInput').addEventListener('input', syncMapMarker);
-
-        function updatePickedDisplays() {
-            document.getElementById('pickedLatDisplay').innerText = pickedCoords.lat.toFixed(5);
-            document.getElementById('pickedLngDisplay').innerText = pickedCoords.lng.toFixed(5);
-        }
-
-        function centerMapOnCurrentGPS() {
-            if (!navigator.geolocation) return;
-            navigator.geolocation.getCurrentPosition(pos => {
-                pickedCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                if (leafletMap) leafletMap.setView([pickedCoords.lat, pickedCoords.lng], 15);
-                syncMapMarker();
-            });
-        }
-
-        async function searchMapAddress() {
-            const q = document.getElementById('mapSearchInput').value.trim();
-            if (!q) return;
-            try {
-                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}`);
-                const data = await res.json();
-                if (data && data[0]) {
-                    pickedCoords = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
-                    if (leafletMap) leafletMap.setView([pickedCoords.lat, pickedCoords.lng], 15);
-                    syncMapMarker();
-                } else {
-                    showToast("Manzil topilmadi");
-                }
-            } catch (e) {
-                showToast("Qidirishda xatolik");
-            }
-        }
-
-        function closeMapPicker() {
-            const modal = document.getElementById('mapPickerModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function confirmMapLocation() {
-            const radius = Number(document.getElementById('pickedRadiusInput').value) || 250;
-            if (mapPickerMode === 'workshop') {
-                workshopGPS = { lat: pickedCoords.lat, lng: pickedCoords.lng, radius };
-                saveData();
-                updateGpsStatusUI();
-                showToast("Asosiy sex GPS nuqtasi saqlandi!");
-            } else {
-                pendingOrderGPS = { lat: pickedCoords.lat, lng: pickedCoords.lng, radius };
-                document.getElementById('orderMapPinSummary').innerText = `Belgilandi: ${pickedCoords.lat.toFixed(4)}, ${pickedCoords.lng.toFixed(4)} (${radius}m)`;
-                showToast("Zakaz GPS nuqtasi tanlandi!");
-            }
-            closeMapPicker();
-        }
-
-        function calcDistanceMeters(lat1, lon1, lat2, lon2) {
-            const R = 6371000;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        }
-
-        // ADMIN PANEL & TABS
-        function showAdminPanel() {
-            document.getElementById('loginScreen').classList.add('hidden');
-            document.getElementById('workerScreen').classList.add('hidden');
-            document.getElementById('adminScreen').classList.remove('hidden');
-
-            const isProrab = currentUserRole === 'prorab';
-            document.getElementById('adminPanelTitle').innerText = isProrab ? 'Prorab (Brigadir) Paneli' : 'Boshliq Paneli';
-            document.getElementById('adminSettingsBtn').classList.toggle('hidden', isProrab);
-            ['kassa', 'avanslar', 'ishchilar'].forEach(t => {
-                const btn = document.getElementById(`tab-${t}`);
-                if (btn) btn.classList.toggle('hidden', isProrab);
-            });
-
-            updateTgDot();
-            renderNotifications();
-            renderAttendance();
-            renderOrders();
-            renderAdminRequests();
-            renderTools();
-            renderAdminChat();
-            if (!isProrab) {
-                renderCashAndDebt();
-                renderInventory();
-                renderAdvances();
-                renderWorkers();
-                renderArchive();
-            }
-        }
-
-        function switchAdminTab(tab) {
-            const allTabs = ['davomat', 'xarita', 'zakazlar', 'zayavkalar', 'instrumentlar', 'chat', 'kassa', 'ombor', 'avanslar', 'ishchilar'];
-            allTabs.forEach(t => {
-                const panel = document.getElementById(`admin-${t}`);
-                const btn = document.getElementById(`tab-${t}`);
-                if (panel) panel.classList.add('hidden');
-                if (btn) btn.className = 'px-3.5 py-2.5 rounded-xl text-slate-400 whitespace-nowrap transition relative';
-            });
-            const targetPanel = document.getElementById(`admin-${tab}`);
-            const targetBtn = document.getElementById(`tab-${tab}`);
-            if (targetPanel) targetPanel.classList.remove('hidden');
-            if (targetBtn) targetBtn.className = 'px-3.5 py-2.5 rounded-xl bg-sky-500/30 text-white whitespace-nowrap transition relative';
-
-            if (tab === 'xarita') renderAdminLiveMap();
-            if (tab === 'chat') renderAdminChat();
-        }
-
-        // LIVE MAP (ADMIN)
-        function renderAdminLiveMap() {
-            const container = document.getElementById('adminLiveMapContainer');
-            const legend = document.getElementById('adminMapLegendList');
-            if (!container || !window.L) return;
-
-            setTimeout(() => {
-                if (!adminLiveMap) {
-                    adminLiveMap = L.map('adminLiveMapContainer').setView([39.6542, 66.9597], 13);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(adminLiveMap);
-                    adminLiveLayerGroup = L.layerGroup().addTo(adminLiveMap);
-                } else {
-                    adminLiveMap.invalidateSize();
-                    adminLiveLayerGroup.clearLayers();
-                }
-
-                const bounds = [];
-                let legendHtml = '';
-
-                if (workshopGPS) {
-                    L.marker([workshopGPS.lat, workshopGPS.lng]).addTo(adminLiveLayerGroup).bindPopup('🏭 Asosiy Sex / Baza');
-                    L.circle([workshopGPS.lat, workshopGPS.lng], { radius: workshopGPS.radius || 250, color: '#38bdf8' }).addTo(adminLiveLayerGroup);
-                    bounds.push([workshopGPS.lat, workshopGPS.lng]);
-                    legendHtml += `<div class="bg-slate-900/60 p-2.5 rounded-xl border border-sky-400/20 text-xs flex justify-between"><span class="text-sky-300 font-semibold">🏭 Asosiy Sex / Baza</span><span class="text-slate-400">${workshopGPS.lat.toFixed(4)}, ${workshopGPS.lng.toFixed(4)}</span></div>`;
-                }
-
-                orders.filter(o => o.status !== 'done' && o.gps).forEach(o => {
-                    const wNames = o.assignedWorkers.map(id => (workers.find(w => w.id === id) || {}).name).filter(Boolean).join(', ') || 'Ishchi biriktirilmagan';
-                    L.marker([o.gps.lat, o.gps.lng]).addTo(adminLiveLayerGroup).bindPopup(`🔨 <b>${o.title}</b><br>Ishchilar: ${wNames}`);
-                    bounds.push([o.gps.lat, o.gps.lng]);
-                    legendHtml += `<div class="bg-slate-900/60 p-2.5 rounded-xl border border-amber-400/20 text-xs flex justify-between items-center"><div><span class="text-amber-300 font-semibold block">🔨 ${o.title}</span><span class="text-[11px] text-slate-400">Ishchilar: ${wNames}</span></div><span class="text-[10px] text-slate-400">${o.clientAddress || ''}</span></div>`;
-                });
-
-                const todayAtt = attendance[todayStr] || {};
-                workers.forEach(w => {
-                    const rec = todayAtt[w.id];
-                    if (rec && rec.checkInGPS) {
-                        L.circleMarker([rec.checkInGPS.lat, rec.checkInGPS.lng], { radius: 8, color: '#10b981', fillOpacity: 0.9 })
-                            .addTo(adminLiveLayerGroup)
-                            .bindPopup(`👷 <b>${w.name}</b><br>Keldi: ${rec.checkInTime}`);
-                        bounds.push([rec.checkInGPS.lat, rec.checkInGPS.lng]);
-                        legendHtml += `<div class="bg-slate-900/60 p-2.5 rounded-xl border border-emerald-400/20 text-xs flex justify-between"><span class="text-emerald-300 font-semibold">👷 ${w.name} (Ishda)</span><span class="text-slate-400">Kirish: ${rec.checkInTime}</span></div>`;
+                const rec = attendance[todayStr] && attendance[todayStr][session.id];
+                const timerEl = document.getElementById('workerLiveTimerDisplay');
+                if (timerEl) {
+                    if (rec && rec.checkInTimestamp && !rec.checkOutTime) {
+                        timerEl.innerText = formatDurationHMS(Date.now() - rec.checkInTimestamp);
+                    } else if (rec && rec.checkInTimestamp && rec.checkOutTimestamp) {
+                        timerEl.innerText = formatDurationHMS(rec.checkOutTimestamp - rec.checkInTimestamp);
+                    } else {
+                        timerEl.innerText = '00:00:00';
                     }
-                });
-
-                if (bounds.length > 0) adminLiveMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
-                legend.innerHTML = legendHtml || `<p class="text-xs text-slate-400 text-center py-2">Xaritada ko'rsatish uchun Sozlamalar yoki Zakazlarda GPS nuqta belgilang.</p>`;
-            }, 120);
+                }
+            };
+            tick();
+            window._workerClockInterval = setInterval(tick, 1000);
         }
 
-        // ATTENDANCE & SALARY CALCULATION
+        function setWorkerTodayPlan(choice) {
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            if (!session || session.role !== 'worker') return;
+            const worker = workers.find(w => w.id === session.id);
+            if (!worker) return;
+
+            if (!dailyPlans[todayStr]) dailyPlans[todayStr] = {};
+            if (dailyPlans[todayStr][worker.id] === choice) return;
+
+            dailyPlans[todayStr][worker.id] = choice;
+            saveData();
+            const label = choice === 'yes' ? '✅ Ha, bugun ishga chiqaman' : '❌ Yo‘q, bugun ishga chiqmayman';
+            addAdminNotification(`📋 <b>${worker.name}</b> rejasini bildirdi: ${label}`);
+            showToast(`Rejangiz saqlandi: ${label}`);
+            showWorkerPanel(worker.id);
+        }
+
+        function getMonthOptionsList() {
+            const set = new Set();
+            const now = new Date();
+            for (let offset = -5; offset <= 2; offset++) {
+                const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+                const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                set.add(ym);
+            }
+            Object.keys(attendance).forEach(d => set.add(d.slice(0, 7)));
+            advances.forEach(a => { if (a.date) set.add(a.date.slice(0, 7)); });
+            return Array.from(set).sort().reverse();
+        }
+
+        function formatMonthLabel(ym) {
+            const [y, m] = ym.split('-');
+            return `${UZ_MONTH_NAMES[parseInt(m, 10) - 1]} ${y}`;
+        }
+
+        function calcHoursWorked(rec) {
+            if (!rec) return 0;
+            if (rec.checkInTime && rec.checkOutTime) {
+                const [h1, m1] = rec.checkInTime.split(':').map(Number);
+                const [h2, m2] = rec.checkOutTime.split(':').map(Number);
+                const diff = ((h2 * 60 + m2) - (h1 * 60 + m1)) / 60;
+                return diff > 0 ? Number(diff.toFixed(1)) : Number(((rec.multiplier || 1) * 9).toFixed(1));
+            }
+            return Number(((rec.multiplier || 1) * 9).toFixed(1));
+        }
+
+        function populateMonthSelector(selectEl) {
+            if (!selectEl) return;
+            const prev = selectEl.value || todayStr.slice(0, 7);
+            const opts = getMonthOptionsList();
+            selectEl.innerHTML = opts.map(ym => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join('');
+            selectEl.value = opts.includes(prev) ? prev : todayStr.slice(0, 7);
+        }
+
+        function renderCalendarForTarget(prefix, workerId, monthYm, selectedDateStr) {
+            const worker = workers.find(w => w.id === workerId);
+            const gridEl = document.getElementById(`${prefix}CalendarGrid`);
+            const summaryEl = document.getElementById(`${prefix}CalendarSummaryBox`);
+            if (!worker || !gridEl || !summaryEl) return;
+
+            const [yearStr, monthStr] = monthYm.split('-');
+            const year = parseInt(yearStr, 10);
+            const monthIdx = parseInt(monthStr, 10) - 1;
+            const firstDayOfWeek = (new Date(year, monthIdx, 1).getDay() + 6) % 7;
+            const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+
+            let cellsHtml = '';
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                cellsHtml += `<div></div>`;
+            }
+
+            let totalDays = 0;
+            let totalHours = 0;
+            const dailyRate = getDailyRate(worker);
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${monthYm}-${String(day).padStart(2, '0')}`;
+                const rec = attendance[dateKey] && attendance[dateKey][worker.id];
+                const mult = rec ? (rec.multiplier || (rec.checkInTime ? 1 : 0)) : 0;
+                const isToday = dateKey === todayStr;
+                const isPast = dateKey < todayStr;
+                const isSelected = dateKey === selectedDateStr;
+
+                if (mult > 0) {
+                    totalDays += mult;
+                    totalHours += calcHoursWorked(rec);
+                }
+
+                let btnStyle = 'bg-white/5 border-white/10 text-slate-300';
+                let subLabel = '';
+                if (mult > 0) {
+                    btnStyle = 'bg-emerald-500/25 border-emerald-400/50 text-emerald-200 font-bold';
+                    subLabel = `<span class="text-[8px] leading-none text-emerald-300">${mult}</span>`;
+                } else if (isToday) {
+                    btnStyle = 'bg-sky-500/20 border-sky-400 text-white font-bold';
+                } else if (isPast) {
+                    btnStyle = 'bg-rose-500/25 border-rose-400/40 text-rose-200';
+                }
+
+                if (isSelected) {
+                    btnStyle += ' ring-2 ring-amber-300 scale-105';
+                }
+
+                cellsHtml += `
+                    <button type="button" onclick="selectCalendarDate('${prefix}', '${dateKey}')" class="h-9 rounded-xl border ${btnStyle} flex flex-col items-center justify-center transition active:scale-95">
+                        <span class="text-[11px] leading-tight">${day}</span>
+                        ${subLabel}
+                    </button>
+                `;
+            }
+
+            gridEl.innerHTML = cellsHtml;
+
+            const totalEarned = Math.round(totalDays * dailyRate);
+            let monthAdvance = 0;
+            let monthFine = 0;
+            let monthBonus = 0;
+            advances.filter(a => a.workerId === worker.id && a.date && a.date.startsWith(monthYm)).forEach(a => {
+                if (a.type === 'jarima') monthFine += a.amount;
+                else if (a.type === 'bonus') monthBonus += a.amount;
+                else monthAdvance += a.amount;
+            });
+            const netBalance = totalEarned + monthBonus - monthAdvance - monthFine;
+
+            summaryEl.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-emerald-200">📅 ${formatMonthLabel(monthYm)} — Oylik hisob</span>
+                    <span class="text-[10px] text-emerald-300/80">Kunlik: ${dailyRate.toLocaleString()} so'm</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-950/50 rounded-xl p-2 border border-white/10">
+                        <p class="text-xs font-extrabold text-white">${totalDays} kun</p>
+                        <p class="text-[10px] text-slate-400">Ishlangan kun</p>
+                    </div>
+                    <div class="bg-slate-950/50 rounded-xl p-2 border border-white/10">
+                        <p class="text-xs font-extrabold text-sky-300">${totalHours.toFixed(1)} soat</p>
+                        <p class="text-[10px] text-slate-400">Jami soat</p>
+                    </div>
+                    <div class="bg-slate-950/50 rounded-xl p-2 border border-white/10">
+                        <p class="text-xs font-extrabold text-emerald-300">${totalEarned.toLocaleString()}</p>
+                        <p class="text-[10px] text-slate-400">Jami hisob</p>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center text-[11px] pt-1 border-t border-white/10">
+                    <span class="text-amber-300">💸 Olingan avans: <b>${(monthAdvance + monthFine).toLocaleString()} so'm</b></span>
+                    <span class="text-emerald-300">💵 Qoldiq: <b>${netBalance.toLocaleString()} so'm</b></span>
+                </div>
+            `;
+
+            showCalendarDayDetails(prefix, worker, selectedDateStr);
+        }
+
+        function showCalendarDayDetails(prefix, worker, dateKey) {
+            const box = document.getElementById(`${prefix}CalendarDayDetail`);
+            if (!box || !worker || !dateKey) return;
+            const rec = attendance[dateKey] && attendance[dateKey][worker.id];
+            const dailyRate = getDailyRate(worker);
+            box.classList.remove('hidden');
+
+            if (rec && (rec.multiplier > 0 || rec.checkInTime)) {
+                const mult = rec.multiplier || 1;
+                const hrs = calcHoursWorked(rec);
+                const dayMoney = Math.round(mult * dailyRate);
+                box.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-white">📌 ${dateKey} (${worker.name})</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 font-bold">${mult} kun (${hrs} soat)</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 pt-1 text-[11px]">
+                        <div class="bg-slate-950/50 px-2 py-1.5 rounded-lg"><span class="text-slate-400 block text-[9px]">Keldi:</span><b class="text-emerald-300">${rec.checkInTime || '08:00'}</b></div>
+                        <div class="bg-slate-950/50 px-2 py-1.5 rounded-lg"><span class="text-slate-400 block text-[9px]">Ketdi:</span><b class="text-amber-300">${rec.checkOutTime || 'Ishda / Belgilangan'}</b></div>
+                        <div class="bg-slate-950/50 px-2 py-1.5 rounded-lg"><span class="text-slate-400 block text-[9px]">Hisoblandi:</span><b class="text-sky-300">${dayMoney.toLocaleString()} so'm</b></div>
+                    </div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-white">📌 ${dateKey} (${worker.name})</span>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-semibold">${dateKey > todayStr ? 'Hali kelmagan sana' : 'Ishga kelmagan / Dam'}</span>
+                    </div>
+                `;
+            }
+        }
+
+        function selectCalendarDate(prefix, dateKey) {
+            if (prefix === 'worker') {
+                selectedWorkerCalDate = dateKey;
+                renderWorkerCalendarWidget();
+            } else {
+                selectedAdminCalDate = dateKey;
+                renderAdminCalendarWidget();
+            }
+        }
+
+        function renderWorkerCalendarWidget() {
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            if (!session || session.role !== 'worker') return;
+            const sel = document.getElementById('workerCalMonthSelect');
+            populateMonthSelector(sel);
+            const ym = sel.value || todayStr.slice(0, 7);
+            if (!selectedWorkerCalDate.startsWith(ym)) selectedWorkerCalDate = ym === todayStr.slice(0, 7) ? todayStr : `${ym}-01`;
+            renderCalendarForTarget('worker', session.id, ym, selectedWorkerCalDate);
+        }
+
+        function renderAdminCalendarWidget() {
+            const wSel = document.getElementById('adminCalWorkerSelect');
+            const mSel = document.getElementById('adminCalMonthSelect');
+            if (!wSel || !mSel || workers.length === 0) return;
+            const prevW = wSel.value;
+            wSel.innerHTML = workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+            wSel.value = workers.some(w => w.id === prevW) ? prevW : workers[0].id;
+            populateMonthSelector(mSel);
+            const ym = mSel.value || todayStr.slice(0, 7);
+            if (!selectedAdminCalDate.startsWith(ym)) selectedAdminCalDate = ym === todayStr.slice(0, 7) ? todayStr : `${ym}-01`;
+            renderCalendarForTarget('admin', wSel.value, ym, selectedAdminCalDate);
+        }
+
+        let chatReadState = JSON.parse(localStorage.getItem('sr_chat_read_v4')) || {
+            adminGroup: 0,
+            adminDirect: {},
+            workerGroup: {},
+            workerDirect: {}
+        };
+        let lastKnownNotifId = notifications[0] ? notifications[0].id : '';
+        let lastKnownGroupMsgId = groupChatMessages[groupChatMessages.length - 1] ? groupChatMessages[groupChatMessages.length - 1].id : '';
+        let lastKnownDirectIds = {};
+
         function getDailyRate(worker) {
             return Math.round((worker.monthlySalary || 0) / WORK_DAYS_PER_MONTH);
         }
 
         function calculateMultiplierFromHours(hours) {
-            if (hours >= 13) return 1.5;
-            if (hours >= 10) return 1.25;
-            if (hours >= 7) return 1;
-            if (hours >= 3.5) return 0.5;
-            return 0.25;
+            if (hours <= 0) return 0;
+            if (hours <= 5) return 0.5;
+            if (hours <= 9.5) return 1;
+            if (hours <= 11.5) return 1.25;
+            return 1.5;
         }
 
         function setAdminAttendanceMultiplier(workerId, mult) {
@@ -1365,14 +1269,14 @@
                 const prev = attendance[todayStr][workerId] || {};
                 attendance[todayStr][workerId] = {
                     ...prev,
-                    multiplier: mult,
                     checkInTime: prev.checkInTime || '08:00',
-                    checkOutTime: prev.checkOutTime || '18:00',
-                    locked: true
+                    multiplier: mult,
+                    locked: false
                 };
             }
             saveData();
             renderAttendance();
+            renderAdminCalendarWidget();
             if (currentUserRole !== 'prorab') renderCashAndDebt();
         }
 
@@ -1381,1130 +1285,221 @@
                 attendance[todayStr][workerId].locked = false;
                 saveData();
                 renderAttendance();
-                showToast("Ishchi tugmasi qulfdan ochildi");
+                showToast("Qulf ochildi, endi stavkani o'zgartirishingiz mumkin.");
             }
         }
 
-        function getWorkerMonthlyStats(worker) {
-            let days = 0;
-            for (const date in attendance) {
-                if (attendance[date][worker.id] && attendance[date][worker.id].multiplier) {
-                    days += attendance[date][worker.id].multiplier;
+        function renderAdminLiveMap() {
+            const container = document.getElementById('adminLiveMapContainer');
+            const legend = document.getElementById('adminMapLegendList');
+            if (!container || !window.L) return;
+
+            setTimeout(() => {
+                if (!adminLiveMap) {
+                    const center = workshopGPS ? [workshopGPS.lat, workshopGPS.lng] : [39.6542, 66.9597];
+                    adminLiveMap = L.map('adminLiveMapContainer').setView(center, 13);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(adminLiveMap);
+                    adminLiveLayerGroup = L.layerGroup().addTo(adminLiveMap);
+                } else {
+                    adminLiveMap.invalidateSize();
+                    adminLiveLayerGroup.clearLayers();
                 }
-            }
-            const earned = Math.round(days * getDailyRate(worker));
-            let totalAdv = 0, totalFine = 0, totalBonus = 0;
-            advances.filter(a => a.workerId === worker.id).forEach(a => {
-                if (a.type === 'jarima') totalFine += a.amount;
-                else if (a.type === 'bonus') totalBonus += a.amount;
-                else totalAdv += a.amount;
-            });
-            const net = earned + totalBonus - totalAdv - totalFine;
-            return { days, earned, totalAdv, totalFine, totalBonus, net };
-        }
 
-        function renderAttendance() {
-            const container = document.getElementById('attendanceList');
-            if (!container) return;
-            container.innerHTML = '';
-            let presentCount = 0;
-            const isProrab = currentUserRole === 'prorab';
-            const rates = [
-                { label: 'Kelmadi', val: 0 },
-                { label: '0.5', val: 0.5 },
-                { label: '1 kun', val: 1 },
-                { label: '1.25', val: 1.25 },
-                { label: '1.5', val: 1.5 }
-            ];
+                const points = [];
+                const legendItems = [];
 
-            workers.forEach(w => {
-                const rec = (attendance[todayStr] && attendance[todayStr][w.id]) || null;
-                const currentMult = rec ? (rec.multiplier || (rec.checkInTime ? 1 : 0)) : 0;
-                if (rec && (rec.checkInTime || currentMult > 0)) presentCount++;
-                const stats = getWorkerMonthlyStats(w);
-
-                const buttonsHtml = rates.map(r => {
-                    const active = currentMult === r.val;
-                    const cls = active
-                        ? (r.val === 0 ? 'bg-rose-500/40 border-rose-400 text-white' : 'bg-emerald-500/40 border-emerald-400 text-white')
-                        : 'bg-white/5 border-white/10 text-slate-400';
-                    return `<button onclick="setAdminAttendanceMultiplier('${w.id}', ${r.val})" class="py-1.5 rounded-lg border text-xs font-medium transition ${cls}">${r.label}</button>`;
-                }).join('');
-
-                container.innerHTML += `
-                    <div class="liquid-glass rounded-2xl p-4 space-y-3">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h4 class="font-bold text-base text-white">${w.name}</h4>
-                                ${!isProrab ? `<p class="text-[11px] text-slate-400">Oylik: ${w.monthlySalary.toLocaleString()} | Kunlik: ${getDailyRate(w).toLocaleString()} so'm</p>` : ''}
-                                ${rec && rec.checkInTime ? `<p class="text-[11px] text-sky-300 mt-0.5">⏰ Kirish: ${rec.checkInTime} ${rec.checkOutTime ? '| Chiqish: ' + rec.checkOutTime : '(Ishlamoqda)'}</p>` : ''}
-                                ${rec && rec.gpsWarning ? `<p class="text-[11px] text-rose-400 mt-0.5">⚠️ ${rec.gpsWarning}</p>` : ''}
-                            </div>
-                            <div class="text-right space-y-1">
-                                <span class="text-xs px-2.5 py-1 rounded-full ${rec ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                                    ${rec ? (rec.checkOutTime ? `Yopildi (${currentMult})` : 'Ishda') : 'Kelmadi'}
-                                </span>
-                                ${!isProrab ? `<p class="text-xs font-bold text-emerald-400">Qoldiq: ${stats.net.toLocaleString()} so'm</p>` : ''}
-                                ${rec && rec.locked ? `<button onclick="unlockWorkerAttendance('${w.id}')" class="block ml-auto text-[10px] text-amber-300 underline">🔓 Qulfni ochish</button>` : ''}
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-5 gap-1.5 pt-1">${buttonsHtml}</div>
-                    </div>
-                `;
-            });
-
-            document.getElementById('presentCount').innerText = `Keldi: ${presentCount} / ${workers.length}`;
-        }
-
-        // WORKER CHECK-IN / CHECK-OUT
-        function workerCheckIn() {
-            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-            if (!session || session.role !== 'worker') return;
-            const worker = workers.find(w => w.id === session.id);
-            if (!worker) return;
-
-            if (!attendance[todayStr]) attendance[todayStr] = {};
-            if (attendance[todayStr][worker.id] && attendance[todayStr][worker.id].locked) {
-                return showToast("Bugungi smena allaqachon qulflangan!");
-            }
-
-            const now = new Date();
-            const timeStr = now.toTimeString().slice(0, 5);
-
-            const finalizeCheckIn = (gpsObj, warningText) => {
-                attendance[todayStr][worker.id] = {
-                    checkInTime: timeStr,
-                    checkInTimestamp: now.getTime(),
-                    checkOutTime: '',
-                    multiplier: 1,
-                    locked: true,
-                    checkInGPS: gpsObj,
-                    gpsWarning: warningText
-                };
-                saveData();
-                addAdminNotification(`👷 <b>${worker.name}</b> ishga keldi (${timeStr})${warningText ? ' ⚠️ ' + warningText : ''}`);
-                showToast("Ishni boshladingiz! Boshliqqa xabar yuborildi.");
-                showWorkerPanel(worker.id);
-            };
-
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(pos => {
-                    const userGPS = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                    let warn = '';
-                    const activeOrderWithGps = orders.find(o => o.status !== 'done' && o.assignedWorkers.includes(worker.id) && o.gps);
-                    const targetGPS = activeOrderWithGps ? activeOrderWithGps.gps : workshopGPS;
-                    if (targetGPS) {
-                        const dist = Math.round(calcDistanceMeters(userGPS.lat, userGPS.lng, targetGPS.lat, targetGPS.lng));
-                        if (dist > (targetGPS.radius || 250)) {
-                            warn = `Obyektdan ${dist}m uzoqdan bosildi!`;
-                        }
-                    }
-                    finalizeCheckIn(userGPS, warn);
-                }, () => finalizeCheckIn(null, 'GPS o‘chirilgan'));
-            } else {
-                finalizeCheckIn(null, '');
-            }
-        }
-
-        function workerCheckOut() {
-            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-            if (!session || session.role !== 'worker') return;
-            const worker = workers.find(w => w.id === session.id);
-            if (!worker) return;
-
-            const rec = attendance[todayStr] && attendance[todayStr][worker.id];
-            if (!rec || !rec.checkInTime) return showToast("Avval 'Men keldim' tugmasini bosing!");
-            if (rec.checkOutTime) return showToast("Bugungi smena allaqachon yopilgan!");
-
-            const now = new Date();
-            const timeStr = now.toTimeString().slice(0, 5);
-            const diffHours = rec.checkInTimestamp ? (now.getTime() - rec.checkInTimestamp) / 3600000 : 9;
-            const mult = calculateMultiplierFromHours(diffHours);
-
-            rec.checkOutTime = timeStr;
-            rec.multiplier = mult;
-            rec.locked = true;
-            saveData();
-            addAdminNotification(`🏁 <b>${worker.name}</b> ishni tugatdi (${rec.checkInTime} - ${timeStr}, ${mult} kun)`);
-            showToast("Smena yopildi! Rahmat.");
-            showWorkerPanel(worker.id);
-        }
-
-        // ORDERS & RECEIPTS & COMPLETION PHOTO/VIDEO
-        function readFileAsBase64(file) {
-            return new Promise((resolve) => {
-                if (!file) return resolve('');
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => resolve('');
-                reader.readAsDataURL(file);
-            });
-        }
-
-        document.getElementById('orderForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const imgFile = document.getElementById('orderImageInput').files[0];
-            const imgData = await readFileAsBase64(imgFile);
-            const selectedWorkers = Array.from(document.querySelectorAll('input[name="assignedWorkers"]:checked')).map(cb => cb.value);
-
-            const newOrder = {
-                id: 'o_' + Date.now(),
-                title: document.getElementById('orderTitle').value.trim(),
-                clientName: document.getElementById('orderClientName').value.trim(),
-                clientPhone: document.getElementById('orderClientPhone').value.trim(),
-                clientAddress: document.getElementById('orderClientAddress').value.trim(),
-                deadline: document.getElementById('orderDeadline').value || '',
-                gps: pendingOrderGPS,
-                total: Number(document.getElementById('orderTotal').value) || 0,
-                advance: Number(document.getElementById('orderAdvance').value) || 0,
-                materialCost: Number(document.getElementById('orderMaterialCost').value) || 0,
-                desc: document.getElementById('orderDesc').value.trim(),
-                image: imgData,
-                completionPhoto: '',
-                assignedWorkers: selectedWorkers,
-                status: 'in_progress',
-                date: todayStr
-            };
-            orders.unshift(newOrder);
-            pendingOrderGPS = null;
-            document.getElementById('orderMapPinSummary').innerText = "Tanlanmagan (asosiy sex GPS ishlatiladi)";
-            saveData();
-            this.reset();
-            renderOrders();
-            if (currentUserRole !== 'prorab') renderCashAndDebt();
-            showToast("Yangi zakaz yaratildi!");
-        });
-
-        function deleteOrder(id) {
-            showConfirm("Ushbu zakazni o'chirmoqchimisiz?", () => {
-                orders = orders.filter(o => o.id !== id);
-                saveData();
-                renderOrders();
-                if (currentUserRole !== 'prorab') renderCashAndDebt();
-            });
-        }
-
-        function openOrderReceipt(orderId) {
-            const o = orders.find(x => x.id === orderId);
-            if (!o) return;
-            const remain = o.total - o.advance;
-            document.getElementById('rcpNumber').innerText = `#${o.id.slice(-4)}`;
-            document.getElementById('receiptBody').innerHTML = `
-                <div class="flex justify-between"><span class="text-slate-500">Sana:</span><span class="font-semibold">${o.date}</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">Mijoz:</span><span class="font-semibold">${o.clientName} (${o.clientPhone})</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">Buyurtma:</span><span class="font-semibold">${o.title}</span></div>
-                ${o.deadline ? `<div class="flex justify-between"><span class="text-slate-500">Topshirish muddati:</span><span class="font-semibold">${o.deadline}</span></div>` : ''}
-                <div class="border-t border-dashed border-slate-300 my-2 pt-2 space-y-1">
-                    <div class="flex justify-between"><span>Kelishilgan summa:</span><span class="font-bold">${o.total.toLocaleString()} so'm</span></div>
-                    <div class="flex justify-between text-emerald-700"><span>To'langan (Avans):</span><span class="font-bold">${o.advance.toLocaleString()} so'm</span></div>
-                    <div class="flex justify-between text-rose-700 text-sm pt-1"><span>Qolgan to'lov:</span><span class="font-extrabold">${remain.toLocaleString()} so'm</span></div>
-                </div>
-            `;
-            activeReceiptText = `🧾 SAMRAF RASMIY KVITANSIYA #${o.id.slice(-4)}\n📅 Sana: ${o.date}\n👤 Mijoz: ${o.clientName} (${o.clientPhone})\n🔨 Buyurtma: ${o.title}\n💰 Jami summa: ${o.total.toLocaleString()} so'm\n✅ To'landi (Avans): ${o.advance.toLocaleString()} so'm\n⏳ Qolgan qarz: ${remain.toLocaleString()} so'm`;
-            const modal = document.getElementById('receiptModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeReceiptModal() {
-            const modal = document.getElementById('receiptModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function copyReceiptText() {
-            if (!activeReceiptText) return;
-            const ta = document.createElement('textarea');
-            ta.value = activeReceiptText;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast("Chek matni nusxalandi! Telegramga tashlashingiz mumkin.");
-        }
-
-        function renderOrders() {
-            const list = document.getElementById('adminOrderList');
-            if (!list) return;
-            const isProrab = currentUserRole === 'prorab';
-            list.innerHTML = orders.length === 0
-                ? `<p class="text-xs text-slate-400 text-center py-4">Zakazlar yo'q</p>`
-                : orders.map(o => {
-                    const remain = o.total - o.advance;
-                    const profit = o.total - o.materialCost;
-                    const isDone = o.status === 'done';
-                    const isOverdue = !isDone && o.deadline && o.deadline < todayStr;
-                    const workerNames = o.assignedWorkers.map(id => (workers.find(w => w.id === id) || {}).name).filter(Boolean).join(', ') || 'Biriktirilmagan';
-
-                    let reportMediaHtml = '';
-                    if (o.completionPhoto) {
-                        reportMediaHtml = o.completionPhoto.startsWith('data:video')
-                            ? `<video src="${o.completionPhoto}" controls class="w-full max-h-48 rounded-xl mt-2 border border-emerald-400/30"></video>`
-                            : `<img src="${o.completionPhoto}" onclick="openImageZoom('${o.completionPhoto}')" class="w-full max-h-40 object-cover rounded-xl mt-2 cursor-pointer border border-emerald-400/30" alt="Otchyot">`;
-                    }
-
-                    return `
-                        <div class="liquid-glass rounded-2xl p-4 space-y-2.5 ${isDone ? 'border-emerald-500/30' : (isOverdue ? 'border-rose-500/40' : '')}">
-                            <div class="flex justify-between items-start gap-2">
-                                <div>
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <h4 class="font-bold text-white text-sm">${o.title}</h4>
-                                        <span class="text-[10px] px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${isDone ? 'Tayyor ✅' : 'Jarayonda'}</span>
-                                        ${isOverdue ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300">Muddati o'tgan!</span>` : ''}
-                                    </div>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">Klent: ${o.clientName} (${o.clientPhone}) ${o.deadline ? '• Muddat: ' + o.deadline : ''}</p>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    ${!isProrab ? `<button onclick="openOrderReceipt('${o.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-semibold">🧾 Chek</button>` : ''}
-                                    <button onclick="deleteOrder('${o.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px]">✕</button>
-                                </div>
-                            </div>
-                            <p class="text-xs text-slate-200 bg-white/5 p-2.5 rounded-xl">${o.desc}</p>
-                            ${o.image ? `<img src="${o.image}" onclick="openImageZoom('${o.image}')" class="w-full max-h-36 object-cover rounded-xl cursor-pointer border border-white/10" alt="Chizma">` : ''}
-                            ${reportMediaHtml}
-                            ${!isProrab ? `
-                                <div class="grid grid-cols-4 gap-1.5 text-[11px] pt-1">
-                                    <div class="bg-slate-900/60 p-2 rounded-lg"><span class="text-slate-400 block">Summa:</span><span class="font-semibold text-white">${o.total.toLocaleString()}</span></div>
-                                    <div class="bg-slate-900/60 p-2 rounded-lg"><span class="text-slate-400 block">Avans:</span><span class="font-semibold text-emerald-400">${o.advance.toLocaleString()}</span></div>
-                                    <div class="bg-slate-900/60 p-2 rounded-lg"><span class="text-slate-400 block">Qoldiq:</span><span class="font-semibold text-amber-300">${remain.toLocaleString()}</span></div>
-                                    <div class="bg-slate-900/60 p-2 rounded-lg"><span class="text-slate-400 block">Foyda:</span><span class="font-semibold text-sky-300">${profit.toLocaleString()}</span></div>
-                                </div>
-                            ` : ''}
-                            <p class="text-[11px] text-sky-300">👷 Ishchilar: ${workerNames}</p>
-                        </div>
-                    `;
-                }).join('');
-        }
-
-        async function markOrderDone(orderId) {
-            const order = orders.find(o => o.id === orderId);
-            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-            const worker = session ? workers.find(w => w.id === session.id) : null;
-            if (!order) return;
-
-            const fileInput = document.getElementById(`reportMedia_${orderId}`);
-            const mediaData = fileInput && fileInput.files[0] ? await readFileAsBase64(fileInput.files[0]) : '';
-
-            order.status = 'done';
-            if (mediaData) order.completionPhoto = mediaData;
-            saveData();
-            addAdminNotification(`✅ <b>${order.title}</b> zakazi tayyor bo'ldi! (${worker ? worker.name : 'Ishchi'})`);
-            showToast("Zakaz tayyor deb belgilandi!");
-            if (worker) showWorkerPanel(worker.id);
-        }
-
-        // URGENT REQUESTS (ZAYAVKALAR)
-        document.getElementById('workerRequestForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-            const worker = session ? workers.find(w => w.id === session.id) : null;
-            if (!worker) return;
-
-            const req = {
-                id: 'req_' + Date.now(),
-                workerId: worker.id,
-                workerName: worker.name,
-                category: document.getElementById('workerReqCategory').value,
-                text: document.getElementById('workerReqText').value.trim(),
-                status: 'pending',
-                time: new Date().toTimeString().slice(0, 5),
-                date: todayStr
-            };
-            workerRequests.unshift(req);
-            saveData();
-            this.reset();
-            addAdminNotification(`🚨 <b>Zayavka (${worker.name}):</b> [${req.category}] ${req.text}`);
-            showToast("Shoshilinch zayavka boshliqqa yuborildi!");
-            showWorkerPanel(worker.id);
-        });
-
-        function resolveWorkerRequest(reqId) {
-            const req = workerRequests.find(r => r.id === reqId);
-            if (!req) return;
-            req.status = 'done';
-            saveData();
-            renderAdminRequests();
-            showToast("Zayavka bajarildi deb belgilandi");
-        }
-
-        function renderAdminRequests() {
-            const list = document.getElementById('adminRequestsList');
-            const badge = document.getElementById('reqBadge');
-            if (!list) return;
-            const pending = workerRequests.filter(r => r.status === 'pending').length;
-            if (pending > 0) {
-                badge.innerText = pending;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-
-            list.innerHTML = workerRequests.length === 0
-                ? `<p class="text-xs text-slate-400 text-center py-6 liquid-glass rounded-2xl">Hozircha zayavkalar yo'q</p>`
-                : workerRequests.map(r => `
-                    <div class="liquid-glass rounded-2xl p-3.5 flex justify-between items-center gap-3 ${r.status === 'pending' ? 'border-rose-500/35' : 'opacity-60'}">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold text-white">${r.workerName}</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">${r.category}</span>
-                                <span class="text-[10px] text-slate-400">${r.date} ${r.time}</span>
-                            </div>
-                            <p class="text-xs text-slate-200 mt-1">${r.text}</p>
-                        </div>
-                        ${r.status === 'pending'
-                            ? `<button onclick="resolveWorkerRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-xs font-semibold shrink-0">✓ Hal qilindi</button>`
-                            : `<span class="text-xs text-emerald-400 font-semibold shrink-0">Bajarildi</span>`
-                        }
-                    </div>
-                `).join('');
-        }
-
-        // TOOLS (INSTRUMENTLAR)
-        document.getElementById('toolForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const newTool = {
-                id: 't_' + Date.now(),
-                name: document.getElementById('toolName').value.trim(),
-                code: document.getElementById('toolCode').value.trim(),
-                status: document.getElementById('toolStatus').value,
-                holderId: document.getElementById('toolWorkerSelect').value || ''
-            };
-            tools.unshift(newTool);
-            saveData();
-            this.reset();
-            renderTools();
-            showToast("Instrument qo'shildi!");
-        });
-
-        function deleteTool(id) {
-            tools = tools.filter(t => t.id !== id);
-            saveData();
-            renderTools();
-        }
-
-        function transferWorkerTool(toolId, targetWorkerId) {
-            const tool = tools.find(t => t.id === toolId);
-            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-            const fromWorker = session ? workers.find(w => w.id === session.id) : null;
-            if (!tool) return;
-
-            if (targetWorkerId === 'sexga') {
-                tool.holderId = '';
-                tool.status = 'sexda';
-                addAdminNotification(`🔧 <b>${fromWorker ? fromWorker.name : 'Ishchi'}</b> "${tool.name}" instrumentini sexga qaytardi.`);
-            } else if (targetWorkerId) {
-                const toWorker = workers.find(w => w.id === targetWorkerId);
-                tool.holderId = targetWorkerId;
-                tool.status = 'obyektda';
-                addAdminNotification(`🔄 "${tool.name}" instrumenti <b>${fromWorker ? fromWorker.name : ''}</b> dan <b>${toWorker ? toWorker.name : ''}</b> ga o'tkazildi.`);
-            }
-            saveData();
-            if (fromWorker) showWorkerPanel(fromWorker.id);
-        }
-
-        function renderTools() {
-            const list = document.getElementById('adminToolList');
-            const select = document.getElementById('toolWorkerSelect');
-            if (select) {
-                select.innerHTML = `<option value="">Sexda (Biriktirilmagan)</option>` +
-                    workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
-            }
-            if (!list) return;
-            list.innerHTML = tools.length === 0
-                ? `<p class="text-xs text-slate-400 text-center py-4">Instrumentlar kiritilmagan</p>`
-                : tools.map(t => {
-                    const holder = workers.find(w => w.id === t.holderId);
-                    return `
-                        <div class="liquid-glass rounded-2xl p-3.5 flex justify-between items-center text-xs">
-                            <div>
-                                <h4 class="font-bold text-white text-sm">${t.name} <span class="text-slate-400 font-normal">${t.code ? '(' + t.code + ')' : ''}</span></h4>
-                                <p class="text-sky-300 mt-0.5">Holati: ${t.status === 'tamirda' ? "Ta'mirda" : (holder ? `👷 ${holder.name} qo'lida` : '🏭 Sexda')}</p>
-                            </div>
-                            <button onclick="deleteTool('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300">O'chirish</button>
-                        </div>
-                    `;
-                }).join('');
-        }
-
-        // GROUP & DIRECT CHAT + PHOTO/VIDEO + VOICE RECORDING
-        function selectAdminChatTarget(val) {
-            adminChatTarget = val || 'group';
-            const grpBtn = document.getElementById('chatTarget-group');
-            const sel = document.getElementById('adminDirectChatWorkerSelect');
-            if (adminChatTarget === 'group') {
-                grpBtn.className = 'py-2.5 px-3 rounded-xl bg-sky-500/30 border border-sky-400/30 text-white text-xs font-semibold';
-                if (sel) sel.value = '';
-                document.getElementById('adminChatHeaderTitle').innerText = '👥 SamRaf Gruppa';
-                document.getElementById('adminChatSubtitle').innerText = 'Barcha ishchilar ulangan';
-            } else {
-                grpBtn.className = 'py-2.5 px-3 rounded-xl bg-white/5 border border-white/10 text-slate-400 text-xs font-semibold';
-                const wId = adminChatTarget.replace('worker:', '');
-                const w = workers.find(x => x.id === wId);
-                document.getElementById('adminChatHeaderTitle').innerText = `💬 ${w ? w.name : 'Ishchi'} bilan chat`;
-                document.getElementById('adminChatSubtitle').innerText = 'Shaxsiy yozishma';
-            }
-            renderAdminChat();
-        }
-
-        function switchWorkerChatTab(tab) {
-            workerChatTab = tab;
-            document.getElementById('wChatTab-group').className = tab === 'group'
-                ? 'py-2 rounded-xl bg-sky-500/30 text-white text-xs font-semibold transition'
-                : 'py-2 rounded-xl text-slate-400 text-xs font-semibold transition';
-            document.getElementById('wChatTab-direct').className = tab === 'direct'
-                ? 'py-2 rounded-xl bg-sky-500/30 text-white text-xs font-semibold transition'
-                : 'py-2 rounded-xl text-slate-400 text-xs font-semibold transition';
-            renderWorkerChat();
-        }
-
-        function pushChatMessage(targetMode, senderName, senderRole, payload, workerIdForDirect) {
-            const msgObj = {
-                id: 'm_' + Date.now(),
-                sender: senderName,
-                role: senderRole,
-                time: new Date().toTimeString().slice(0, 5),
-                ...payload
-            };
-            if (targetMode === 'group') {
-                groupChatMessages.push(msgObj);
-                if (groupChatMessages.length > 80) groupChatMessages.shift();
-            } else if (workerIdForDirect) {
-                if (!directChats[workerIdForDirect]) directChats[workerIdForDirect] = [];
-                directChats[workerIdForDirect].push(msgObj);
-            }
-            saveData();
-        }
-
-        function renderChatBubbleList(messages, viewerRole) {
-            if (!messages || messages.length === 0) {
-                return `<p class="text-xs text-slate-400 text-center py-6">Hozircha xabarlar yo'q</p>`;
-            }
-            return messages.map(m => {
-                const isMine = (viewerRole === 'admin' && (m.role === 'admin' || m.role === 'prorab')) || (viewerRole === 'worker' && m.role === 'worker');
-                let mediaHtml = '';
-                if (m.image) {
-                    mediaHtml = `<img src="${m.image}" onclick="openImageZoom('${m.image}')" class="max-h-40 rounded-xl mt-1.5 cursor-pointer border border-white/15" alt="Rasm">`;
-                } else if (m.video) {
-                    mediaHtml = `<video src="${m.video}" controls class="max-h-44 rounded-xl mt-1.5 border border-white/15"></video>`;
-                } else if (m.audio) {
-                    mediaHtml = `<audio src="${m.audio}" controls class="w-48 h-8 mt-1.5"></audio>`;
+                if (workshopGPS) {
+                    L.marker([workshopGPS.lat, workshopGPS.lng]).addTo(adminLiveLayerGroup).bindPopup('🏭 Asosiy Sex');
+                    L.circle([workshopGPS.lat, workshopGPS.lng], { radius: workshopGPS.radius || 250, color: '#10b981' }).addTo(adminLiveLayerGroup);
+                    points.push([workshopGPS.lat, workshopGPS.lng]);
+                    legendItems.push(`<div class="text-xs text-emerald-300">🏭 <b>Asosiy Sex:</b> ${workshopGPS.lat.toFixed(4)}, ${workshopGPS.lng.toFixed(4)}</div>`);
                 }
-                return `
-                    <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
-                        <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-xs ${isMine ? 'bg-sky-500/30 border border-sky-400/30 text-white' : 'bg-slate-900/75 border border-white/10 text-slate-200'}">
-                            <div class="flex justify-between items-center gap-3 mb-0.5">
-                                <span class="font-bold text-[10px] ${m.role === 'admin' ? 'text-amber-300' : 'text-sky-300'}">${m.sender}</span>
-                                <span class="text-[9px] text-slate-400">${m.time}</span>
-                            </div>
-                            ${m.text ? `<p class="leading-relaxed">${m.text}</p>` : ''}
-                            ${mediaHtml}
-                        </div>
-                    </div>
-                `;
-            }).join('');
+
+                orders.filter(o => o.status !== 'done' && o.gps).forEach(o => {
+                    L.marker([o.gps.lat, o.gps.lng]).addTo(adminLiveLayerGroup).bindPopup(`🔨 Zakaz: ${o.title}`);
+                    points.push([o.gps.lat, o.gps.lng]);
+                    legendItems.push(`<div class="text-xs text-sky-300">🔨 <b>Zakaz (${o.title}):</b> ${o.clientAddress || 'Belgilangan nuqta'}</div>`);
+                });
+
+                workers.forEach(w => {
+                    const rec = attendance[todayStr] && attendance[todayStr][w.id];
+                    if (rec && rec.checkInGPS) {
+                        L.circleMarker([rec.checkInGPS.lat, rec.checkInGPS.lng], { radius: 8, color: '#f59e0b', fillOpacity: 0.9 })
+                            .addTo(adminLiveLayerGroup)
+                            .bindPopup(`👷 ${w.name} (${rec.checkInTime})`);
+                        points.push([rec.checkInGPS.lat, rec.checkInGPS.lng]);
+                        legendItems.push(`<div class="text-xs text-amber-300">👷 <b>${w.name}:</b> ${rec.checkInTime} da kelgan</div>`);
+                    }
+                });
+
+                if (points.length > 0) {
+                    adminLiveMap.fitBounds(points, { padding: [30, 30], maxZoom: 15 });
+                }
+                if (legend) {
+                    legend.innerHTML = legendItems.length > 0
+                        ? legendItems.join('')
+                        : `<p class="text-xs text-slate-400">Hozircha xaritada faol GPS nuqtalar yo'q</p>`;
+                }
+            }, 150);
         }
 
-        function renderAdminChat() {
-            const box = document.getElementById('adminChatMessages');
-            if (!box) return;
-            const msgs = adminChatTarget === 'group'
-                ? groupChatMessages
-                : (directChats[adminChatTarget.replace('worker:', '')] || []);
-            box.innerHTML = renderChatBubbleList(msgs, 'admin');
-            box.scrollTop = box.scrollHeight;
-        }
-
-        function renderWorkerChat() {
-            const box = document.getElementById('workerChatMessages');
-            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-            if (!box || !session) return;
-            const msgs = workerChatTab === 'group'
-                ? groupChatMessages
-                : (directChats[session.id] || []);
-            box.innerHTML = renderChatBubbleList(msgs, 'worker');
-            box.scrollTop = box.scrollHeight;
-        }
-
-        document.getElementById('adminChatForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const inp = document.getElementById('adminChatInput');
-            const txt = inp.value.trim();
-            if (!txt) return;
-            const senderLabel = currentUserRole === 'prorab' ? 'Prorab' : 'Boshliq';
-            if (adminChatTarget === 'group') {
-                pushChatMessage('group', senderLabel, currentUserRole, { text: txt });
-            } else {
-                const wId = adminChatTarget.replace('worker:', '');
-                if (!wId) return showToast("Avval ishchini tanlang!");
-                pushChatMessage('direct', senderLabel, currentUserRole, { text: txt }, wId);
+        function requestDeviceNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
             }
-            inp.value = '';
-            renderAdminChat();
-        });
-
-        document.getElementById('workerChatForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-            const worker = session ? workers.find(w => w.id === session.id) : null;
-            const inp = document.getElementById('workerChatInput');
-            const txt = inp.value.trim();
-            if (!txt || !worker) return;
-            pushChatMessage(workerChatTab, worker.name, 'worker', { text: txt }, worker.id);
-            inp.value = '';
-            renderWorkerChat();
-        });
-
-        async function handleAdminChatMedia(input) {
-            const file = input.files[0];
-            if (!file) return;
-            const dataUrl = await readFileAsBase64(file);
-            const isVideo = file.type.startsWith('video');
-            const payload = isVideo ? { video: dataUrl } : { image: dataUrl };
-            const senderLabel = currentUserRole === 'prorab' ? 'Prorab' : 'Boshliq';
-            if (adminChatTarget === 'group') {
-                pushChatMessage('group', senderLabel, currentUserRole, payload);
-            } else {
-                const wId = adminChatTarget.replace('worker:', '');
-                if (wId) pushChatMessage('direct', senderLabel, currentUserRole, payload, wId);
-            }
-            input.value = '';
-            renderAdminChat();
         }
 
-        async function handleWorkerChatMedia(input) {
-            const file = input.files[0];
-            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-            const worker = session ? workers.find(w => w.id === session.id) : null;
-            if (!file || !worker) return;
-            const dataUrl = await readFileAsBase64(file);
-            const isVideo = file.type.startsWith('video');
-            const payload = isVideo ? { video: dataUrl } : { image: dataUrl };
-            pushChatMessage(workerChatTab, worker.name, 'worker', payload, worker.id);
-            input.value = '';
-            renderWorkerChat();
-        }
-
-        async function toggleVoiceRecording(senderType) {
-            const btn = document.getElementById(senderType === 'admin' ? 'adminVoiceRecordBtn' : 'workerVoiceRecordBtn');
-            if (mediaRecorderInstance && mediaRecorderInstance.state === 'recording') {
-                mediaRecorderInstance.stop();
-                if (btn) btn.innerText = '🎙️';
-                return;
-            }
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                return showToast("Mikrofon ushbu brauzerda qo'llab-quvvatlanmaydi");
-            }
+        function sendSystemDeviceNotification(title, bodyText) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const cleanBody = bodyText.replace(/<[^>]*>/g, '');
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                recordedAudioChunks = [];
-                activeVoiceSenderType = senderType;
-                mediaRecorderInstance = new MediaRecorder(stream);
-                mediaRecorderInstance.ondataavailable = e => {
-                    if (e.data.size > 0) recordedAudioChunks.push(e.data);
-                };
-                mediaRecorderInstance.onstop = () => {
-                    stream.getTracks().forEach(t => t.stop());
-                    const blob = new Blob(recordedAudioChunks, { type: 'audio/webm' });
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                        const audioUrl = reader.result;
-                        if (activeVoiceSenderType === 'admin') {
-                            const senderLabel = currentUserRole === 'prorab' ? 'Prorab' : 'Boshliq';
-                            if (adminChatTarget === 'group') pushChatMessage('group', senderLabel, currentUserRole, { audio: audioUrl });
-                            else {
-                                const wId = adminChatTarget.replace('worker:', '');
-                                if (wId) pushChatMessage('direct', senderLabel, currentUserRole, { audio: audioUrl }, wId);
-                            }
-                            renderAdminChat();
-                        } else {
-                            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
-                            const worker = session ? workers.find(w => w.id === session.id) : null;
-                            if (worker) {
-                                pushChatMessage(workerChatTab, worker.name, 'worker', { audio: audioUrl }, worker.id);
-                                renderWorkerChat();
+                if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.ready.then(reg => {
+                        reg.showNotification(title, {
+                            body: cleanBody,
+                            vibrate: [200, 100, 200],
+                            tag: 'samraf-' + Date.now()
+                        });
+                    }).catch(() => {
+                        new Notification(title, { body: cleanBody });
+                    });
+                } else {
+                    new Notification(title, { body: cleanBody });
+                }
+            } catch (e) {}
+        }
+
+        function saveChatReadState() {
+            localStorage.setItem('sr_chat_read_v4', JSON.stringify(chatReadState));
+        }
+
+        function updateAllUnreadBadges() {
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+            if (!session) return;
+
+            if (session.role === 'admin' || session.role === 'prorab') {
+                const grpUnread = Math.max(0, groupChatMessages.length - (chatReadState.adminGroup || 0));
+                let directUnreadTotal = 0;
+                workers.forEach(w => {
+                    const msgs = directChats[w.id] || [];
+                    const readCount = (chatReadState.adminDirect && chatReadState.adminDirect[w.id]) || 0;
+                    directUnreadTotal += Math.max(0, msgs.length - readCount);
+                });
+
+                const totalUnread = grpUnread + directUnreadTotal;
+                const totalBadge = document.getElementById('adminChatTotalBadge');
+                const grpBadge = document.getElementById('adminGroupUnreadBadge');
+
+                if (totalBadge) {
+                    totalBadge.innerText = totalUnread;
+                    totalBadge.classList.toggle('hidden', totalUnread === 0);
+                }
+                if (grpBadge) {
+                    grpBadge.innerText = grpUnread;
+                    grpBadge.classList.toggle('hidden', grpUnread === 0);
+                }
+
+                const chatSel = document.getElementById('adminDirectChatWorkerSelect');
+                if (chatSel) {
+                    const curVal = chatSel.value;
+                    chatSel.innerHTML = `<option value="">💬 Ishchi bilan chat...</option>` +
+                        workers.map(w => {
+                            const msgs = directChats[w.id] || [];
+                            const u = Math.max(0, msgs.length - ((chatReadState.adminDirect && chatReadState.adminDirect[w.id]) || 0));
+                            return `<option value="${w.id}">${w.name}${u > 0 ? ' 🔴 +' + u : ''}</option>`;
+                        }).join('');
+                    chatSel.value = curVal;
+                }
+            } else if (session.role === 'worker') {
+                const wId = session.id;
+                const grpRead = (chatReadState.workerGroup && chatReadState.workerGroup[wId]) || 0;
+                const dirRead = (chatReadState.workerDirect && chatReadState.workerDirect[wId]) || 0;
+                const grpUnread = Math.max(0, groupChatMessages.length - grpRead);
+                const dirUnread = Math.max(0, (directChats[wId] || []).length - dirRead);
+
+                const wGrpBadge = document.getElementById('workerGroupUnreadBadge');
+                const wDirBadge = document.getElementById('workerDirectUnreadBadge');
+                if (wGrpBadge) {
+                    wGrpBadge.innerText = grpUnread;
+                    wGrpBadge.classList.toggle('hidden', grpUnread === 0);
+                }
+                if (wDirBadge) {
+                    wDirBadge.innerText = dirUnread;
+                    wDirBadge.classList.toggle('hidden', dirUnread === 0);
+                }
+            }
+        }
+
+        function getFullStateSnapshot() {
+            return {
+                workers, attendance, dailyPlans, notifications, advances, generalExpenses,
+                archives, tgSettings, workshopGPS, inventory, tools,
+                groupChatMessages, directChats, orders, workerRequests, authSettings, updatedAt: Date.now()
+            };
+        }
+
+        function applyCloudSnapshot(snap) {
+            if (!snap || isSyncingFromCloud) return;
+            isSyncingFromCloud = true;
+            const session = JSON.parse(localStorage.getItem('sr_session_v4'));
+
+            if (snap.notifications && snap.notifications.length > 0) {
+                const newestNotif = snap.notifications[0];
+                if (newestNotif.id && newestNotif.id !== lastKnownNotifId) {
+                    lastKnownNotifId = newestNotif.id;
+                    if (session && (session.role === 'admin' || session.role === 'prorab')) {
+                        sendSystemDeviceNotification('SamRaf Davomat', newestNotif.text);
+                        showToast(newestNotif.text.replace(/<[^>]*>/g, ''));
+                    }
+                }
+            }
+
+            if (snap.groupChatMessages && snap.groupChatMessages.length > 0) {
+                const lastG = snap.groupChatMessages[snap.groupChatMessages.length - 1];
+                if (lastG.id && lastG.id !== lastKnownGroupMsgId) {
+                    lastKnownGroupMsgId = lastG.id;
+                    const isFromMe = session && ((session.role !== 'worker' && (lastG.role === 'admin' || lastG.role === 'prorab')) || (session.role === 'worker' && lastG.senderId === session.id));
+                    if (session && !isFromMe) {
+                        sendSystemDeviceNotification(`👥 Gruppa (${lastG.sender})`, lastG.text || '📎 Media / Ovozli xabar');
+                    }
+                }
+            }
+
+            if (snap.directChats && session) {
+                if (session.role === 'admin' || session.role === 'prorab') {
+                    Object.keys(snap.directChats).forEach(wId => {
+                        const list = snap.directChats[wId] || [];
+                        const lastM = list[list.length - 1];
+                        if (lastM && lastM.id !== lastKnownDirectIds[wId]) {
+                            lastKnownDirectIds[wId] = lastM.id;
+                            if (lastM.role === 'worker') {
+                                sendSystemDeviceNotification(`💬 ${lastM.sender}`, lastM.text || '📎 Media / Ovozli xabar');
                             }
                         }
-                    };
-                    reader.readAsDataURL(blob);
-                };
-                mediaRecorderInstance.start();
-                if (btn) btn.innerText = '⏹️';
-                showToast("Ovoz yozilmoqda... To'xtatish uchun yana bosing");
-            } catch (e) {
-                showToast("Mikrofonga ruxsat berilmadi");
-            }
-        }
-
-        // KASSA & CLIENT DEBT
-        function markClientDebtPaid(orderId) {
-            const o = orders.find(x => x.id === orderId);
-            if (!o) return;
-            o.advance = o.total;
-            saveData();
-            renderCashAndDebt();
-            renderOrders();
-            showToast("Klent qarzi to'liq yopildi!");
-        }
-
-        document.getElementById('generalExpenseForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            generalExpenses.unshift({
-                id: 'exp_' + Date.now(),
-                title: document.getElementById('expTitle').value.trim(),
-                amount: Number(document.getElementById('expAmount').value) || 0,
-                date: todayStr
-            });
-            saveData();
-            this.reset();
-            renderCashAndDebt();
-            showToast("Xarajat yozildi");
-        });
-
-        function renderCashAndDebt() {
-            const totalRev = orders.reduce((s, o) => s + o.total, 0);
-            const collected = orders.reduce((s, o) => s + o.advance, 0);
-            const matExp = orders.reduce((s, o) => s + o.materialCost, 0);
-            const genExp = generalExpenses.reduce((s, x) => s + x.amount, 0);
-            const wagesTotal = workers.reduce((s, w) => s + getWorkerMonthlyStats(w).earned, 0);
-            const netProfit = collected - matExp - genExp - wagesTotal;
-
-            document.getElementById('cashTotalRevenue').innerText = `${totalRev.toLocaleString()} so'm`;
-            document.getElementById('cashCollected').innerText = `${collected.toLocaleString()} so'm`;
-            document.getElementById('cashTotalExpenses').innerText = `${(matExp + genExp + wagesTotal).toLocaleString()} so'm`;
-            document.getElementById('cashNetProfit').innerText = `${netProfit.toLocaleString()} so'm`;
-
-            const debtors = orders.filter(o => o.total > o.advance);
-            const totalDebt = debtors.reduce((s, o) => s + (o.total - o.advance), 0);
-            document.getElementById('totalClientDebtBadge').innerText = `${totalDebt.toLocaleString()} so'm`;
-
-            document.getElementById('clientDebtorsList').innerHTML = debtors.length === 0
-                ? `<p class="text-xs text-slate-400">Qarzdor klentlar yo'q</p>`
-                : debtors.map(o => `
-                    <div class="bg-slate-900/60 p-3 rounded-xl border border-amber-400/20 flex justify-between items-center text-xs">
-                        <div>
-                            <p class="font-bold text-white">${o.clientName} (${o.clientPhone})</p>
-                            <p class="text-slate-400">${o.title} • Qoldiq: <span class="text-amber-300 font-bold">${(o.total - o.advance).toLocaleString()} so'm</span></p>
-                        </div>
-                        <button onclick="markClientDebtPaid('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/25 text-emerald-300 font-semibold">To'landi ✓</button>
-                    </div>
-                `).join('');
-
-            document.getElementById('generalExpenseList').innerHTML = generalExpenses.map(x => `
-                <div class="liquid-glass rounded-xl p-3 flex justify-between items-center text-xs">
-                    <span class="text-slate-200">${x.title} <span class="text-slate-500">(${x.date})</span></span>
-                    <span class="font-bold text-rose-400">-${x.amount.toLocaleString()} so'm</span>
-                </div>
-            `).join('');
-        }
-
-        // INVENTORY (OMBOR)
-        document.getElementById('inventoryForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            inventory.unshift({
-                id: 'inv_' + Date.now(),
-                name: document.getElementById('invName').value.trim(),
-                qty: Number(document.getElementById('invQty').value) || 0,
-                unit: document.getElementById('invUnit').value.trim(),
-                min: Number(document.getElementById('invMin').value) || 0
-            });
-            saveData();
-            this.reset();
-            renderInventory();
-            showToast("Material omborga qo'shildi!");
-        });
-
-        function adjustInventory(id, delta) {
-            const item = inventory.find(x => x.id === id);
-            if (!item) return;
-            item.qty = Math.max(0, item.qty + delta);
-            saveData();
-            renderInventory();
-        }
-
-        function renderInventory() {
-            const list = document.getElementById('inventoryList');
-            const badge = document.getElementById('lowStockBadge');
-            if (!list) return;
-            const hasLow = inventory.some(i => i.qty <= i.min);
-            if (badge) badge.classList.toggle('hidden', !hasLow);
-
-            list.innerHTML = inventory.length === 0
-                ? `<p class="text-xs text-slate-400 text-center py-4">Ombor bo'sh</p>`
-                : inventory.map(i => {
-                    const isLow = i.qty <= i.min;
-                    return `
-                        <div class="liquid-glass rounded-2xl p-3.5 flex justify-between items-center text-xs ${isLow ? 'border-rose-500/40' : ''}">
-                            <div>
-                                <h4 class="font-bold text-white text-sm">${i.name} ${isLow ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 ml-1">Kam qoldi!</span>' : ''}</h4>
-                                <p class="text-slate-300 mt-0.5">Qoldiq: <span class="font-bold text-sky-300">${i.qty} ${i.unit}</span> (Min: ${i.min})</p>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="adjustInventory('${i.id}', -1)" class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-sm">-1</button>
-                                <button onclick="adjustInventory('${i.id}', 1)" class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-sm">+1</button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-        }
-
-        // ADVANCES, BONUSES & FINES
-        document.getElementById('advanceDate').value = todayStr;
-        document.getElementById('advanceForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const wId = document.getElementById('advanceWorkerSelect').value;
-            const w = workers.find(x => x.id === wId);
-            if (!w) return;
-            const type = document.getElementById('advanceTypeSelect').value;
-            const amount = Number(document.getElementById('advanceAmount').value) || 0;
-            const note = document.getElementById('advanceNote').value.trim();
-            const date = document.getElementById('advanceDate').value || todayStr;
-
-            advances.unshift({ id: 'adv_' + Date.now(), workerId: wId, workerName: w.name, type, amount, note, date });
-            saveData();
-            this.reset();
-            document.getElementById('advanceDate').value = todayStr;
-            renderAdvances();
-            renderAttendance();
-            showToast("Yozuv saqlandi!");
-        });
-
-        function renderAdvances() {
-            const list = document.getElementById('adminAdvanceList');
-            const summary = document.getElementById('totalAdvancesSummary');
-            if (!list) return;
-            const totalMinus = advances.filter(a => a.type !== 'bonus').reduce((s, a) => s + a.amount, 0);
-            if (summary) summary.innerText = `Avans+Jarima: ${totalMinus.toLocaleString()} so'm`;
-
-            list.innerHTML = advances.length === 0
-                ? `<p class="text-xs text-slate-400 text-center py-4">Yozuvlar yo'q</p>`
-                : advances.map(a => {
-                    const badgeCls = a.type === 'bonus'
-                        ? 'bg-emerald-500/20 text-emerald-300'
-                        : (a.type === 'jarima' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300');
-                    const label = a.type === 'bonus' ? '🎁 Bonus' : (a.type === 'jarima' ? '⚠️ Jarima' : '💸 Avans');
-                    return `
-                        <div class="liquid-glass rounded-xl p-3 flex justify-between items-center text-xs">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-white">${a.workerName}</span>
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full ${badgeCls}">${label}</span>
-                                    <span class="text-[10px] text-slate-400">${a.date}</span>
-                                </div>
-                                <p class="text-slate-300 mt-0.5">${a.note}</p>
-                            </div>
-                            <span class="font-bold ${a.type === 'bonus' ? 'text-emerald-400' : 'text-rose-400'}">
-                                ${a.type === 'bonus' ? '+' : '-'}${a.amount.toLocaleString()} so'm
-                            </span>
-                        </div>
-                    `;
-                }).join('');
-        }
-
-        // WORKERS MANAGEMENT, EDIT, ARCHIVE & CSV EXPORT
-        function previewDailyCalc(val) {
-            const daily = Math.round((Number(val) || 0) / WORK_DAYS_PER_MONTH);
-            document.getElementById('dailyPreviewText').innerText = `1 kunlik stavka (oylik ÷ 26 kun): ${daily.toLocaleString()} so'm`;
-        }
-
-        document.getElementById('workerForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const newW = {
-                id: 'w_' + Date.now(),
-                name: document.getElementById('workerName').value.trim(),
-                login: document.getElementById('workerLogin').value.trim(),
-                pass: document.getElementById('workerPass').value.trim(),
-                monthlySalary: Number(document.getElementById('workerMonthly').value) || 0
-            };
-            workers.push(newW);
-            if (!directChats[newW.id]) directChats[newW.id] = [];
-            saveData();
-            this.reset();
-            previewDailyCalc(0);
-            renderWorkers();
-            renderAttendance();
-            renderTools();
-            showToast(`${newW.name} qo'shildi va gruppaga ulandi!`);
-        });
-
-        function openEditWorkerModal(id) {
-            const w = workers.find(x => x.id === id);
-            if (!w) return;
-            document.getElementById('editWorkerId').value = w.id;
-            document.getElementById('editWorkerName').value = w.name;
-            document.getElementById('editWorkerLogin').value = w.login;
-            document.getElementById('editWorkerPass').value = w.pass;
-            document.getElementById('editWorkerMonthly').value = w.monthlySalary;
-            const modal = document.getElementById('editWorkerModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeEditWorkerModal() {
-            const modal = document.getElementById('editWorkerModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        document.getElementById('editWorkerForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const id = document.getElementById('editWorkerId').value;
-            const w = workers.find(x => x.id === id);
-            if (!w) return;
-            w.name = document.getElementById('editWorkerName').value.trim();
-            w.login = document.getElementById('editWorkerLogin').value.trim();
-            w.pass = document.getElementById('editWorkerPass').value.trim();
-            w.monthlySalary = Number(document.getElementById('editWorkerMonthly').value) || 0;
-            saveData();
-            closeEditWorkerModal();
-            renderWorkers();
-            renderAttendance();
-            showToast("Ishchi ma'lumotlari yangilandi!");
-        });
-
-        function deleteWorker(id) {
-            showConfirm("Ishchini ro'yxatdan o'chirmoqchimisiz?", () => {
-                workers = workers.filter(w => w.id !== id);
-                saveData();
-                renderWorkers();
-                renderAttendance();
-            });
-        }
-
-        function renderWorkers() {
-            const list = document.getElementById('workerManageList');
-            const checkboxes = document.getElementById('orderWorkerCheckboxes');
-            const advSel = document.getElementById('advanceWorkerSelect');
-            const chatSel = document.getElementById('adminDirectChatWorkerSelect');
-
-            if (checkboxes) {
-                checkboxes.innerHTML = workers.map(w => `
-                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs">
-                        <input type="checkbox" name="assignedWorkers" value="${w.id}" class="accent-sky-400">
-                        <span>${w.name}</span>
-                    </label>
-                `).join('');
-            }
-            if (advSel) {
-                advSel.innerHTML = workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
-            }
-            if (chatSel) {
-                chatSel.innerHTML = `<option value="">💬 Ishchi bilan chat...</option>` +
-                    workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
-            }
-            if (!list) return;
-
-            list.innerHTML = workers.map(w => `
-                <div class="liquid-glass rounded-xl p-3.5 flex justify-between items-center text-xs">
-                    <div>
-                        <p class="font-bold text-white text-sm">${w.name}</p>
-                        <p class="text-slate-400 mt-0.5">Login: ${w.login} | Parol: ${w.pass} | Oylik: ${w.monthlySalary.toLocaleString()} so'm</p>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="openEditWorkerModal('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 font-semibold">✏️ Tahrirlash</button>
-                        <button onclick="deleteWorker('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-300">✕</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function exportCSVReport() {
-            let csv = 'Ism,Oylik,Ish kunlari,Hisoblangan,Avans,Jarima,Bonus,Qoldiq\n';
-            workers.forEach(w => {
-                const st = getWorkerMonthlyStats(w);
-                csv += `"${w.name}",${w.monthlySalary},${st.days},${st.earned},${st.totalAdv},${st.totalFine},${st.totalBonus},${st.net}\n`;
-            });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `SamRaf_Hisobot_${todayStr}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        function closeCurrentMonth() {
-            showConfirm("Joriy oyni yopib arxivga saqlaysizmi? Davomat va avanslar yangi oy uchun tozalanadi.", () => {
-                const summary = workers.map(w => ({ name: w.name, ...getWorkerMonthlyStats(w) }));
-                archives.unshift({ id: 'arc_' + Date.now(), date: todayStr, summary });
-                attendance = {};
-                advances = [];
-                saveData();
-                renderAttendance();
-                renderAdvances();
-                renderArchive();
-                showToast("Oy yopildi va arxivga saqlandi!");
-            });
-        }
-
-        function renderArchive() {
-            const list = document.getElementById('archiveList');
-            if (!list) return;
-            list.innerHTML = archives.length === 0
-                ? `<p class="text-xs text-slate-400">Arxiv bo'sh</p>`
-                : archives.map(a => `
-                    <div class="liquid-glass rounded-xl p-3 text-xs space-y-1">
-                        <p class="font-bold text-amber-300">📁 Yopilgan sana: ${a.date}</p>
-                        ${a.summary.map(s => `<p class="text-slate-300">• ${s.name}: ${s.days} kun — Qoldiq: ${s.net.toLocaleString()} so'm</p>`).join('')}
-                    </div>
-                `).join('');
-        }
-
-        // WORKER PANEL RENDERING
-        function showWorkerPanel(workerId) {
-            const worker = workers.find(w => w.id === workerId);
-            if (!worker) return logout();
-
-            document.getElementById('loginScreen').classList.add('hidden');
-            document.getElementById('adminScreen').classList.add('hidden');
-            document.getElementById('workerScreen').classList.remove('hidden');
-
-            document.getElementById('workerGreeting').innerText = `Salom, ${worker.name}!`;
-
-            const rec = attendance[todayStr] && attendance[todayStr][worker.id];
-            const btnIn = document.getElementById('btnCheckIn');
-            const btnOut = document.getElementById('btnCheckOut');
-            const badge = document.getElementById('workerShiftBadge');
-            const details = document.getElementById('workerShiftDetails');
-
-            if (!rec) {
-                badge.innerText = 'Kutilmoqda';
-                badge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
-                btnIn.disabled = false;
-                btnOut.disabled = true;
-                details.innerText = '';
-            } else if (rec && !rec.checkOutTime) {
-                badge.innerText = 'Ish jarayonida';
-                badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
-                btnIn.disabled = true;
-                btnOut.disabled = false;
-                details.innerText = `Ish boshlandi: ${rec.checkInTime}`;
-            } else {
-                badge.innerText = 'Smena yopildi';
-                badge.className = 'text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300';
-                btnIn.disabled = true;
-                btnOut.disabled = true;
-                details.innerText = `Kirish: ${rec.checkInTime} — Chiqish: ${rec.checkOutTime}`;
-            }
-
-            const currentMonthPrefix = todayStr.slice(0, 7);
-            document.getElementById('workerMonthTitle').innerText = `Oy: ${currentMonthPrefix}`;
-            const histList = document.getElementById('workerMonthlyHistoryList');
-            let monthDaysSum = 0;
-            const monthRows = [];
-
-            Object.keys(attendance).sort().reverse().forEach(d => {
-                if (d.startsWith(currentMonthPrefix) && attendance[d][worker.id]) {
-                    const entry = attendance[d][worker.id];
-                    const mult = entry.multiplier || 1;
-                    monthDaysSum += mult;
-                    monthRows.push(`
-                        <div class="bg-slate-900/60 px-3 py-2 rounded-xl border border-white/10 flex justify-between items-center text-xs">
-                            <div>
-                                <span class="font-semibold text-white">${d}</span>
-                                <span class="text-slate-400 ml-2">${entry.checkInTime || '--:--'} ${entry.checkOutTime ? '→ ' + entry.checkOutTime : ''}</span>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">${mult} kun</span>
-                        </div>
-                    `);
+                    });
+                } else if (session.role === 'worker') {
+                    const list = snap.directChats[session.id] || [];
+                    const lastM = list[list.length - 1];
+                    if (lastM && lastM.id !== lastKnownDirectIds[session.id]) {
+                        lastKnownDirectIds[session.id] = lastM.id;
+                        if (lastM.role !== 'worker') {
+                            sendSystemDeviceNotification(`💬 ${lastM.sender}`, lastM.text || '📎 Media / Ovozli xabar');
+                        }
+                    }
                 }
-            });
-            document.getElementById('workerTotalDaysBadge').innerText = `Jami: ${monthDaysSum} kun`;
-            histList.innerHTML = monthRows.length > 0
-                ? monthRows.join('')
-                : `<p class="text-xs text-slate-400 text-center py-3">Shu oyda hali ish kunlari qayd etilmagan</p>`;
-
-            const myOrders = orders.filter(o => o.assignedWorkers.includes(worker.id));
-            document.getElementById('workerTaskCount').innerText = `${myOrders.length} ta vazifa`;
-            const oList = document.getElementById('workerOrderList');
-            oList.innerHTML = myOrders.length === 0
-                ? `<p class="text-xs text-slate-400 text-center py-5 liquid-glass rounded-2xl">Sizga biriktirilgan vazifalar yo'q</p>`
-                : myOrders.map(o => {
-                    const isDone = o.status === 'done';
-                    const navQuery = o.gps ? `${o.gps.lat},${o.gps.lng}` : encodeURIComponent(o.clientAddress || o.title);
-                    const navUrl = `https://www.google.com/maps/search/?api=1&query=${navQuery}`;
-                    return `
-                        <div class="liquid-glass rounded-2xl p-4 space-y-3 border-l-4 ${isDone ? 'border-l-emerald-400' : 'border-l-sky-400'}">
-                            <div class="flex justify-between items-start gap-2">
-                                <div>
-                                    <h4 class="font-bold text-base text-white">${o.title}</h4>
-                                    ${o.clientAddress ? `<p class="text-xs text-slate-400 mt-0.5">📍 ${o.clientAddress}</p>` : ''}
-                                    ${o.deadline ? `<p class="text-[11px] text-amber-300 mt-0.5">⏳ Muddat: ${o.deadline}</p>` : ''}
-                                </div>
-                                <a href="${navUrl}" target="_blank" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-semibold shrink-0">📍 Navigator</a>
-                            </div>
-                            <p class="text-sm text-slate-200 bg-white/5 p-3 rounded-xl leading-relaxed">${o.desc}</p>
-                            ${o.image ? `<img src="${o.image}" onclick="openImageZoom('${o.image}')" class="w-full max-h-44 object-cover rounded-xl cursor-pointer border border-white/15" alt="Chizma">` : ''}
-                            ${!isDone ? `
-                                <div class="pt-1 space-y-2">
-                                    <label class="block text-[11px] text-slate-300">📸 Bitgan ish rasmi yoki videosi (ixtiyoriy):</label>
-                                    <input type="file" id="reportMedia_${o.id}" accept="image/*,video/*" class="text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:bg-white/10 file:text-sky-300">
-                                    <button onclick="markOrderDone('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold active:scale-95 transition">✓ Tayyor bo'ldi</button>
-                                </div>
-                            ` : `<p class="text-xs font-semibold text-emerald-400">Tayyor deb topshirilgan ✅</p>`}
-                        </div>
-                    `;
-                }).join('');
-
-            const myTools = tools.filter(t => t.holderId === worker.id);
-            const tList = document.getElementById('workerToolList');
-            const otherWorkersOpts = workers.filter(w => w.id !== worker.id).map(w => `<option value="${w.id}">➡️ ${w.name} ga berish</option>`).join('');
-            tList.innerHTML = myTools.length === 0
-                ? `<p class="text-xs text-slate-400 liquid-glass rounded-2xl p-3.5 text-center">Sizga biriktirilgan instrument yo'q</p>`
-                : myTools.map(t => `
-                    <div class="liquid-glass rounded-2xl p-3.5 flex justify-between items-center gap-2 text-xs">
-                        <div>
-                            <p class="font-bold text-white">${t.name}</p>
-                            <p class="text-slate-400">${t.code || ''}</p>
-                        </div>
-                        <select onchange="transferWorkerTool('${t.id}', this.value)" class="liquid-input px-2.5 py-1.5 rounded-xl text-xs text-sky-300 bg-slate-900">
-                            <option value="">O'tkazish...</option>
-                            <option value="sexga">🏭 Sexga qaytarildi</option>
-                            ${otherWorkersOpts}
-                        </select>
-                    </div>
-                `).join('');
-
-            const myReqs = workerRequests.filter(r => r.workerId === worker.id);
-            document.getElementById('workerMyRequestsList').innerHTML = myReqs.slice(0, 3).map(r => `
-                <div class="bg-slate-900/50 px-3 py-2 rounded-xl flex justify-between items-center text-[11px]">
-                    <span class="text-slate-300">[${r.category}] ${r.text}</span>
-                    <span class="${r.status === 'done' ? 'text-emerald-400' : 'text-amber-300'}">${r.status === 'done' ? 'Hal qilindi ✓' : 'Kutilmoqda'}</span>
-                </div>
-            `).join('');
-
-            const myNotices = advances.filter(a => a.workerId === worker.id && (a.type === 'bonus' || a.type === 'jarima'));
-            document.getElementById('workerNoticesList').innerHTML = myNotices.length === 0
-                ? `<p class="text-xs text-slate-400 liquid-glass rounded-2xl p-3.5 text-center">Yangi bildirishnomalar yo'q</p>`
-                : myNotices.map(n => `
-                    <div class="liquid-glass rounded-xl p-3 text-xs border-l-4 ${n.type === 'bonus' ? 'border-l-emerald-400' : 'border-l-rose-400'}">
-                        <span class="font-bold ${n.type === 'bonus' ? 'text-emerald-300' : 'text-rose-300'}">${n.type === 'bonus' ? '🎁 Rag‘batlantirish' : '⚠️ Ogohlantirish'} (${n.date}):</span>
-                        <p class="text-slate-200 mt-0.5">${n.note}</p>
-                    </div>
-                `).join('');
-
-            renderWorkerChat();
-        }
-
-        // INIT ON LOAD
-        updateOnlineStatus();
-        initFirebaseSync();
-        const savedSession = JSON.parse(localStorage.getItem('sr_session_v4'));
-        if (savedSession) {
-            if (savedSession.role === 'admin' || savedSession.role === 'prorab') {
-                currentUserRole = savedSession.role;
-                showAdminPanel();
-            } else if (savedSession.role === 'worker') {
-                currentUserRole = 'worker';
-                showWorkerPanel(savedSession.id);
             }
-        }
 
-        // PWA Service Worker ro'yxatdan o'tkazish
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
-    </script>
-</body>
-</html>
+            if (snap.workers) workers = snap.workers;
+            if (snap.attendance) attendance = snap.attendance;
+            if (snap.dailyPlans) dailyPlans = snap.dailyPlans;
+            if (snap.notifications) notifications = snap.notifications;
+            if (snap.advances) advances = snap.advances;
+            if (snap.generalExpenses) generalExpenses = snap.generalExpenses;
+            if (snap.archives) archives = snap.archives;
+            if (snap.tgSettings) tgSettings = snap.tgSettings;
+            if (snap.workshopGPS !== undefined) workshopGPS = snap.workshopGPS;
+            if (snap.inventory) inventory = snap.inventory;
+            if (snap.tools) tools = snap.tools;
+            if (snap.groupChatMessages) groupChatMessages = snap.groupChatMessages;
+            if (snap.directChats) directChats = snap.directChats;
+     
