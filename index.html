@@ -1034,7 +1034,9 @@
             if (!appState.authSettings.prorabPass) appState.authSettings.prorabPass = '555';
             if (!appState.cloudSettings) appState.cloudSettings = { ...defaultState.cloudSettings };
             if (!appState.cloudSettings.firebaseUrl) appState.cloudSettings.firebaseUrl = DEFAULT_FIREBASE_URL;
-            if (!appState.cloudSettings.tgBotToken) appState.cloudSettings.tgBotToken = DEFAULT_TG_TOKEN;
+            if (!appState.cloudSettings.tgBotToken || !appState.cloudSettings.tgBotToken.includes(':')) {
+                appState.cloudSettings.tgBotToken = DEFAULT_TG_TOKEN;
+            }
             if (!appState.cloudSettings.tgChatId) appState.cloudSettings.tgChatId = DEFAULT_TG_CHAT_ID;
             if (!appState.workLocation) appState.workLocation = { lat: null, lng: null, radius: 150 };
             if (!Array.isArray(appState.workers)) {
@@ -1170,45 +1172,49 @@
             const url = (appState.cloudSettings.firebaseUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/$/, '');
             if (!url) return false;
             try {
-                const res = await fetch(`${url}/samrafData.json?t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) throw new Error('Network error');
+                const res = await fetch(`${url}/samrafData.json`);
                 const remote = await res.json();
-                initialSyncDone = true;
                 if (remote && typeof remote === 'object') {
-                    const localCloud = { ...appState.cloudSettings };
-                    const localAuth = { ...appState.authSettings };
-                    appState = { ...defaultState, ...remote };
-                    if (remote.workersCleared && !Array.isArray(remote.workers)) {
+                    const localSettings = { ...appState.cloudSettings };
+                    appState = { ...appState, ...remote };
+                    if (remote.workersCleared && (!remote.workers || remote.workers.length === 0)) {
                         appState.workers = [];
+                        appState.workersCleared = true;
                     }
                     ensureStateDefaults();
-                    if (!remote.cloudSettings || !remote.cloudSettings.firebaseUrl) appState.cloudSettings = localCloud;
-                    if (!remote.authSettings || !remote.authSettings.adminLogin) appState.authSettings = localAuth;
+                    if (!appState.cloudSettings.tgBotToken) appState.cloudSettings.tgBotToken = localSettings.tgBotToken || DEFAULT_TG_TOKEN;
+                    if (!appState.cloudSettings.tgChatId) appState.cloudSettings.tgChatId = localSettings.tgChatId || DEFAULT_TG_CHAT_ID;
                     localStorage.setItem('samraf_davomat_v1', JSON.stringify(appState));
 
-                    if ((appState.adminNotifications || []).length > lastNotifCount) {
-                        const newest = appState.adminNotifications[0];
-                        if (newest && currentUser && (currentUser.role === 'admin' || currentUser.role === 'prorab')) {
-                            playSmsNotificationSound();
-                            showToast(`🔔 ${newest.text}`);
-                            sendBrowserNotification('SamRaf Davomat', newest.text);
-                        }
+                    const newNotifs = appState.adminNotifications || [];
+                    if (initialSyncDone && currentUser && (currentUser.role === 'admin' || currentUser.role === 'prorab') && newNotifs.length > lastNotifCount) {
+                        playSmsNotificationSound();
+                        showToast(newNotifs[0].text);
+                        sendBrowserNotification('SamRaf Davomat', newNotifs[0].text);
                     }
-                    lastNotifCount = (appState.adminNotifications || []).length;
+                    lastNotifCount = newNotifs.length;
 
                     if (currentUser) {
                         if (currentUser.role === 'admin' || currentUser.role === 'prorab') {
-                            renderAdminPanel();
+                            renderAdminNotifications();
+                            renderAttendanceList();
+                            renderAdminCalendarWidget();
+                            renderAdminRequests();
+                            renderAdminAnnouncementsList();
+                            if (currentAdminTab === 'chat') renderAdminChatMessages();
                         } else if (currentUser.role === 'worker') {
-                            const updatedMe = appState.workers.find(w => w.id === currentUser.id);
-                            if (updatedMe) currentUser = { role: 'worker', ...updatedMe };
+                            const freshW = appState.workers.find(w => w.id === currentUser.id);
+                            if (freshW) currentUser = { ...currentUser, ...freshW };
                             renderWorkerPanel();
+                            renderWorkerChatMessages();
                         }
                     }
                 }
+                initialSyncDone = true;
                 updateSyncBadge(true);
                 return true;
             } catch (e) {
+                initialSyncDone = true;
                 updateSyncBadge(false);
                 return false;
             }
@@ -1248,23 +1254,49 @@
             }
         }
 
-        async function sendTelegramMessage(text) {
+        async function sendTelegramMessage(text, showDebugToast = false) {
             const token = (appState.cloudSettings.tgBotToken || DEFAULT_TG_TOKEN).trim();
             const chatId = (appState.cloudSettings.tgChatId || DEFAULT_TG_CHAT_ID).trim();
-            if (!token || !chatId) return;
+            if (!token || !chatId) {
+                if (showDebugToast) showToast('❌ Telegram Token yoki Kanal ID kiritilmagan!');
+                return false;
+            }
             try {
-                await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                let res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         chat_id: chatId,
                         text: text,
                         parse_mode: 'HTML',
-                        disable_web_page_preview: false
+                        disable_web_page_preview: true
                     })
                 });
+                let data = await res.json().catch(() => ({}));
+                if (!data.ok) {
+                    const plainText = text.replace(/<[^>]*>/g, '');
+                    res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: chatId,
+                            text: plainText,
+                            disable_web_page_preview: true
+                        })
+                    });
+                    data = await res.json().catch(() => ({}));
+                }
+                if (!data.ok) {
+                    const errDesc = data.description || 'Nomaʼlum Telegram xatosi';
+                    console.warn('Telegram API error:', errDesc);
+                    if (showDebugToast) showToast(`❌ Telegram xatosi: ${errDesc}`);
+                    return false;
+                }
+                return true;
             } catch (e) {
                 console.warn('Telegram send error:', e);
+                if (showDebugToast) showToast('❌ Internet yoki Telegram bloklangan (VPN kerak bo‘lishi mumkin)');
+                return false;
             }
         }
 
@@ -2878,15 +2910,23 @@
 
         async function testTelegramSend() {
             saveCloudAndTgSettings();
-            await sendTelegramMessage('✅ <b>SamRaf Davomat</b>: Telegram kanali muvaffaqiyatli ulandi!');
-            showToast('📨 Telegram kanaliga test xabar yuborildi!');
+            showToast('⏳ Telegramga yuborilmoqda...');
+            const ok = await sendTelegramMessage('✅ <b>SamRaf Davomat</b>: Telegram kanali muvaffaqiyatli ulandi!', true);
+            if (ok) {
+                showToast('📨 Telegram kanaliga test xabar yuborildi!');
+            }
         }
 
         function saveRoleCredentials() {
-            appState.authSettings.adminLogin = document.getElementById('setAdminLogin').value.trim() || 'admin';
-            appState.authSettings.adminPass = document.getElementById('setAdminPass').value.trim() || '777';
-            appState.authSettings.prorabLogin = document.getElementById('setProrabLogin').value.trim() || 'prorab';
-            appState.authSettings.prorabPass = document.getElementById('setProrabPass').value.trim() || '555';
+            const adminLogin = document.getElementById('setAdminLogin').value.trim();
+            const adminPass = document.getElementById('setAdminPass').value.trim();
+            const prorabLogin = document.getElementById('setProrabLogin').value.trim();
+            const prorabPass = document.getElementById('setProrabPass').value.trim();
+            if (!adminLogin || !adminPass || !prorabLogin || !prorabPass) {
+                showToast('❌ Login va parollar bo‘sh bo‘lmasligi kerak!');
+                return;
+            }
+            appState.authSettings = { adminLogin, adminPass, prorabLogin, prorabPass };
             saveState();
             showToast('✅ Boshliq va Prorab login/parollari yangilandi!');
         }
@@ -2894,15 +2934,18 @@
         document.getElementById('addWorkerForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const name = document.getElementById('wName').value.trim();
-            const login = document.getElementById('wLogin').value.trim().toLowerCase();
+            const login = document.getElementById('wLogin').value.trim();
             const password = document.getElementById('wPass').value.trim();
-            const monthlySalary = Number(document.getElementById('wSalary').value);
-            if (!name || !login || !password || !monthlySalary) return;
+            const monthlySalary = Number(document.getElementById('wSalary').value) || 0;
+            if (!name || !login || !password) return;
+
+            if (appState.workers.some(w => (w.login || '').toLowerCase() === login.toLowerCase())) {
+                showToast('❌ Bu login band! Boshqa login yozing.');
+                return;
+            }
 
             const today = getTodayStr();
-            const dailyRate = getDailyRate(monthlySalary, today);
-            appState.workersCleared = false;
-            appState.workers.push({
+            const newWorker = {
                 id: Date.now(),
                 name,
                 login,
@@ -2910,338 +2953,281 @@
                 monthlySalary,
                 salaryHistory: [{ effectiveDate: today, salary: monthlySalary }],
                 lastGps: null
-            });
+            };
+            appState.workers.push(newWorker);
+            appState.workersCleared = false;
 
             const tgMsg =
                 `👷 <b>YANGI ISHCHI QO‘SHILDI</b>\n` +
                 `👤 <b>Ismi:</b> ${name}\n` +
                 `🔑 <b>Login:</b> <code>${login}</code> | <b>Parol:</b> <code>${password}</code>\n` +
-                `💰 <b>Oylik maoshi:</b> ${formatMoney(monthlySalary)}\n` +
-                `💵 <b>Kunlik stavka:</b> ${formatMoney(dailyRate)}\n` +
-                `📅 <b>Sana:</b> ${today}`;
+                `💰 <b>Oylik stavka:</b> ${formatMoney(monthlySalary)} (${today} dan)`;
 
             addAdminNotification(`👷 Yangi ishchi qo‘shildi: ${name} (${formatMoney(monthlySalary)})`, tgMsg);
             saveState();
             this.reset();
             renderAdminPanel();
-            showToast(`✅ ${name} qo'shildi va Telegramga yuborildi!`);
+            showToast(`✅ ${name} ishchilar ro‘yxatiga qo‘shildi!`);
         });
 
         function renderWorkersManageList() {
             const box = document.getElementById('workersManageList');
-            box.innerHTML = appState.workers.map(w => {
-                const daily = getDailyRate(w.monthlySalary);
-                const lastHist = (w.salaryHistory && w.salaryHistory.length > 0)
-                    ? w.salaryHistory[w.salaryHistory.length - 1].effectiveDate
-                    : '2026-01-01';
-                return `
-                <div class="liquid-card rounded-2xl p-3 space-y-2 text-xs">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <div class="font-bold text-white">${w.name} <span class="text-slate-400 font-normal">(${w.login} / ${w.password})</span></div>
-                            <div class="text-[11px] text-emerald-300">Oylik: ${formatMoney(w.monthlySalary)} (Kunlik: ${formatMoney(daily)})</div>
-                            <div class="text-[10px] text-slate-400">Amal qilish sanasi: ${lastHist}</div>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="toggleWorkerSalaryBox(${w.id})" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px]">✏️ Oylik</button>
-                            <button type="button" onclick="deleteWorker(${w.id})" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-[11px]">O'chirish</button>
-                        </div>
-                    </div>
-                    <div id="workerSalaryBox-${w.id}" class="hidden p-2.5 rounded-xl bg-slate-900/70 border border-amber-400/30 space-y-1.5">
-                        <div class="text-[10px] text-amber-200">Yangi oylik bugundan (${getTodayStr()}) boshlab hisoblanadi (oldingi kunlar eski oylikda qoladi):</div>
-                        <div class="flex items-center gap-1.5">
-                            <input type="number" id="workerSalaryInput-${w.id}" value="${w.monthlySalary}" class="liquid-input flex-1 px-3 py-1.5 rounded-lg text-xs text-white">
-                            <button type="button" onclick="updateWorkerSalaryFromToday(${w.id})" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">Saqlash</button>
-                        </div>
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        function toggleWorkerSalaryBox(workerId) {
-            const box = document.getElementById(`workerSalaryBox-${workerId}`);
-            if (box) box.classList.toggle('hidden');
-        }
-
-        function updateWorkerSalaryFromToday(workerId) {
-            const w = appState.workers.find(x => x.id === workerId);
-            const inp = document.getElementById(`workerSalaryInput-${workerId}`);
-            if (!w || !inp) return;
-            const newSal = Number(inp.value);
-            if (!newSal || newSal <= 0) {
-                showToast("To'g'ri oylik summasini kiriting!");
+            if (!box) return;
+            if (appState.workers.length === 0) {
+                box.innerHTML = `<div class="liquid-card rounded-2xl p-4 text-center text-xs text-slate-400">Hozircha ishchilar yo‘q</div>`;
                 return;
             }
-            const today = getTodayStr();
-            w.monthlySalary = newSal;
-            if (!Array.isArray(w.salaryHistory)) w.salaryHistory = [];
-            const idx = w.salaryHistory.findIndex(h => h.effectiveDate === today);
-            if (idx >= 0) {
-                w.salaryHistory[idx].salary = newSal;
-            } else {
-                w.salaryHistory.push({ effectiveDate: today, salary: newSal });
-            }
-
-            const msg = `💰 ${w.name}ning oyligi ${today} sanasidan ${formatMoney(newSal)} etib belgilandi!`;
-            const tgMsg =
-                `💰 <b>ISHCHI OYLIGI YANGILANDI</b>\n` +
-                `👤 <b>Ishchi:</b> ${w.name}\n` +
-                `💵 <b>Yangi oylik:</b> ${formatMoney(newSal)} (Kunlik: ${formatMoney(getDailyRate(newSal, today))})\n` +
-                `📅 <b>Kuchga kirish sanasi:</b> ${today}`;
-
-            addAdminNotification(msg, tgMsg);
-            addWorkerNotification(w.id, `💰 Sizning oylik maoshingiz ${today} sanasidan ${formatMoney(newSal)} etib belgilandi!`, 'bonus');
-            saveState();
-            renderAdminPanel();
-            showToast(`✅ ${w.name} oyligi bugundan yangilandi!`);
+            box.innerHTML = appState.workers.map(w => `
+                <div class="liquid-card rounded-2xl p-3.5 space-y-2 text-xs">
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <div class="font-bold text-sm text-white">${w.name}</div>
+                            <div class="text-[11px] text-slate-400">Login: <span class="text-sky-300">${w.login}</span> • Parol: <span class="text-amber-300">${w.password}</span></div>
+                            <div class="text-[11px] text-emerald-300 font-semibold mt-0.5">Oylik: ${formatMoney(w.monthlySalary)} (Kunlik: ${formatMoney(getDailyRate(w.monthlySalary))})</div>
+                        </div>
+                        <button type="button" onclick="deleteWorker(${w.id})" class="px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-semibold">O‘chirish</button>
+                    </div>
+                    <div class="flex items-center gap-1.5 pt-1 border-t border-white/10">
+                        <input type="number" id="newSalInput-${w.id}" placeholder="Yangi oylik (so'm)" class="liquid-input flex-1 px-2.5 py-1.5 rounded-xl text-xs text-white">
+                        <input type="date" id="newSalDate-${w.id}" value="${getTodayStr()}" class="liquid-input px-2 py-1.5 rounded-xl text-[11px] text-white">
+                        <button type="button" onclick="updateWorkerSalary(${w.id})" class="px-3 py-1.5 rounded-xl bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 font-bold text-[11px] shrink-0">Oylikni yangilash</button>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        function deleteWorker(id) {
-            const w = appState.workers.find(x => x.id === id);
-            appState.workers = appState.workers.filter(x => x.id !== id);
+        function updateWorkerSalary(workerId) {
+            const w = appState.workers.find(x => x.id === workerId);
+            const inp = document.getElementById(`newSalInput-${workerId}`);
+            const dateInp = document.getElementById(`newSalDate-${workerId}`);
+            if (!w || !inp) return;
+            const newSal = Number(inp.value);
+            const effDate = (dateInp && dateInp.value) || getTodayStr();
+            if (!newSal || newSal <= 0) {
+                showToast('Yangi oylik summasini kiriting!');
+                return;
+            }
+            if (!Array.isArray(w.salaryHistory)) w.salaryHistory = [];
+            w.salaryHistory = w.salaryHistory.filter(h => h.effectiveDate !== effDate);
+            w.salaryHistory.push({ effectiveDate: effDate, salary: newSal });
+            w.monthlySalary = newSal;
+
+            const tgMsg =
+                `💵 <b>ISHCHI OYLIGI YANGILANDI</b>\n` +
+                `👤 <b>Ishchi:</b> ${w.name}\n` +
+                `💰 <b>Yangi oylik:</b> ${formatMoney(newSal)}\n` +
+                `📅 <b>Kuchga kirish sanasi:</b> ${effDate}`;
+
+            addAdminNotification(`💵 ${w.name}ning oyligi ${effDate} dan ${formatMoney(newSal)} qilindi`, tgMsg);
+            saveState();
+            renderAdminPanel();
+            showToast(`✅ ${w.name}ning oyligi ${effDate} dan yangilandi!`);
+        }
+
+        function deleteWorker(workerId) {
+            const w = appState.workers.find(x => x.id === workerId);
+            if (!w) return;
+            appState.workers = appState.workers.filter(x => x.id !== workerId);
             if (appState.workers.length === 0) {
                 appState.workersCleared = true;
             }
-            if (w) {
-                addAdminNotification(`🗑️ Ishchi ro‘yxatdan o‘chirildi: ${w.name}`, `🗑️ <b>ISHCHI O‘CHIRILDI</b>\n👤 <b>Ismi:</b> ${w.name}\n📅 <b>Sana:</b> ${getTodayStr()} ${getTimeStr()}`);
-            }
+            addAdminNotification(`🗑️ Ishchi o‘chirildi: ${w.name}`, `🗑️ <b>ISHCHI O‘CHIRILDI</b>\n👤 <b>Ismi:</b> ${w.name}`);
             saveState();
             renderAdminPanel();
-            showToast(w ? `🗑️ ${w.name} o‘chirildi!` : 'Ishchi o‘chirildi!');
+            showToast(`🗑️ ${w.name} o‘chirildi`);
         }
 
-        // KASSA & MOLIYA
+        // KASSA VA MOLIYAVIY HISOB-KITOB
         document.getElementById('financeType').addEventListener('change', function() {
+            const wrap = document.getElementById('workerSelectContainer');
             const needsWorker = ['advance', 'penalty', 'bonus'].includes(this.value);
-            document.getElementById('workerSelectContainer').classList.toggle('hidden', !needsWorker);
+            if (wrap) wrap.classList.toggle('hidden', !needsWorker);
         });
 
         document.getElementById('financeForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const type = document.getElementById('financeType').value;
-            const amount = Number(document.getElementById('financeAmount').value);
+            const amount = Number(document.getElementById('financeAmount').value) || 0;
             const desc = document.getElementById('financeDesc').value.trim();
-            const workerId = Number(document.getElementById('financeWorkerSelect').value);
-            if (!amount || amount <= 0) return;
+            const workerId = Number(document.getElementById('financeWorkerSelect').value) || null;
+            if (amount <= 0 || !desc) return;
+
+            const needsWorker = ['advance', 'penalty', 'bonus'].includes(type);
+            const worker = needsWorker ? appState.workers.find(w => w.id === workerId) : null;
+            if (needsWorker && !worker) {
+                showToast('Ishchini tanlang!');
+                return;
+            }
 
             const today = getTodayStr();
             const nowTime = getTimeStr();
-            const tx = { id: Date.now(), type, amount, desc, date: today, time: nowTime };
+            appState.transactions.unshift({
+                id: Date.now(),
+                type,
+                workerId: worker ? worker.id : null,
+                amount,
+                desc,
+                date: today,
+                time: nowTime
+            });
+
+            let tgMsg = '';
             if (type === 'income') {
-                const tgMsg =
-                    `📥 <b>KASSAGA PUL TUSHDI</b>\n` +
-                    `➕ <b>Summa:</b> ${formatMoney(amount)}\n` +
-                    `📝 <b>Izoh:</b> ${desc}\n` +
-                    `📅 <b>Vaqt:</b> ${today} ${nowTime}`;
-                addAdminNotification(`📥 Kassaga tushum: +${formatMoney(amount)} (${desc})`, tgMsg);
+                tgMsg = `💰 <b>KASSAGA PUL TUSHDI</b>\n➕ <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Izoh:</b> ${desc}`;
+                addAdminNotification(`💰 Kassaga tushum: +${formatMoney(amount)} (${desc})`, tgMsg);
             } else if (type === 'expense') {
-                const tgMsg =
-                    `📤 <b>KASSADAN XARAJAT / CHIQIM</b>\n` +
-                    `➖ <b>Summa:</b> ${formatMoney(amount)}\n` +
-                    `📝 <b>Izoh:</b> ${desc}\n` +
-                    `📅 <b>Vaqt:</b> ${today} ${nowTime}`;
-                addAdminNotification(`📤 Kassadan chiqim: -${formatMoney(amount)} (${desc})`, tgMsg);
-            } else if (['advance', 'penalty', 'bonus'].includes(type)) {
-                tx.workerId = workerId;
-                const w = appState.workers.find(x => x.id === workerId);
-                const wName = w ? w.name : 'Ishchi';
-                if (type === 'advance') {
-                    const tgMsg =
-                        `💸 <b>ISHCHIGA AVANS BERILDI</b>\n` +
-                        `👤 <b>Ishchi:</b> ${wName}\n` +
-                        `💰 <b>Summa:</b> ${formatMoney(amount)}\n` +
-                        `📝 <b>Izoh:</b> ${desc}`;
-                    addAdminNotification(`💸 ${wName}ga ${formatMoney(amount)} avans berildi (${desc})`, tgMsg);
-                    addWorkerNotification(workerId, `💸 Sizga ${formatMoney(amount)} avans berildi. Izoh: ${desc}`, 'advance');
-                } else if (type === 'penalty') {
-                    const tgMsg =
-                        `⚠️ <b>ISHCHIGA JARIMA YOZILDI</b>\n` +
-                        `👤 <b>Ishchi:</b> ${wName}\n` +
-                        `❗ <b>Jarima summasi:</b> ${formatMoney(amount)}\n` +
-                        `📝 <b>Sabab:</b> ${desc}`;
-                    addAdminNotification(`⚠️ ${wName}ga ${formatMoney(amount)} jarima yozildi (${desc})`, tgMsg);
-                    addWorkerNotification(workerId, `⚠️ DIQQAT! Sizga ${formatMoney(amount)} jarima yozildi. Sabab: ${desc}`, 'penalty');
-                    appState.messages.push({
-                        id: Date.now() + 2,
-                        channel: 'private',
-                        workerId,
-                        senderRole: currentUser ? currentUser.role : 'admin',
-                        senderName: currentUser ? currentUser.name : 'Boshliq',
-                        type: 'text',
-                        content: `⚠️ Sizga ${formatMoney(amount)} jarima yozildi! Sabab: ${desc}`,
-                        time: nowTime
-                    });
-                } else if (type === 'bonus') {
-                    const tgMsg =
-                        `🎁 <b>ISHCHIGA BONUS YOZILDI</b>\n` +
-                        `👤 <b>Ishchi:</b> ${wName}\n` +
-                        `➕ <b>Bonus summasi:</b> ${formatMoney(amount)}\n` +
-                        `📝 <b>Sabab:</b> ${desc}`;
-                    addAdminNotification(`🎁 ${wName}ga ${formatMoney(amount)} bonus yozildi (${desc})`, tgMsg);
-                    addWorkerNotification(workerId, `🎁 Tabriklaymiz! Sizga ${formatMoney(amount)} bonus yozildi. Sabab: ${desc}`, 'bonus');
-                    appState.messages.push({
-                        id: Date.now() + 2,
-                        channel: 'private',
-                        workerId,
-                        senderRole: currentUser ? currentUser.role : 'admin',
-                        senderName: currentUser ? currentUser.name : 'Boshliq',
-                        type: 'text',
-                        content: `🎁 Sizga ${formatMoney(amount)} bonus yozildi! Sabab: ${desc}`,
-                        time: nowTime
-                    });
-                }
+                tgMsg = `💸 <b>KASSADAN XARAJAT / CHIQIM</b>\n➖ <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Izoh:</b> ${desc}`;
+                addAdminNotification(`💸 Kassa xarajati: -${formatMoney(amount)} (${desc})`, tgMsg);
+            } else if (type === 'advance') {
+                tgMsg = `💸 <b>ISHCHIGA AVANS BERILDI</b>\n👤 <b>Ishchi:</b> ${worker.name}\n💵 <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Izoh:</b> ${desc}`;
+                addAdminNotification(`💸 ${worker.name}ga avans: ${formatMoney(amount)} (${desc})`, tgMsg);
+                addWorkerNotification(worker.id, `💸 Sizga ${formatMoney(amount)} avans berildi (${desc})`, 'advance');
+            } else if (type === 'penalty') {
+                tgMsg = `⚠️ <b>ISHCHIGA JARIMA YOZILDI</b>\n👤 <b>Ishchi:</b> ${worker.name}\n➖ <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Sabab:</b> ${desc}`;
+                addAdminNotification(`⚠️ ${worker.name}ga jarima: -${formatMoney(amount)} (${desc})`, tgMsg);
+                addWorkerNotification(worker.id, `⚠️ Sizga ${formatMoney(amount)} jarima yozildi: ${desc}`, 'penalty');
+            } else if (type === 'bonus') {
+                tgMsg = `🎁 <b>ISHCHIGA BONUS YOZILDI</b>\n👤 <b>Ishchi:</b> ${worker.name}\n➕ <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Sabab:</b> ${desc}`;
+                addAdminNotification(`🎁 ${worker.name}ga bonus: +${formatMoney(amount)} (${desc})`, tgMsg);
+                addWorkerNotification(worker.id, `🎁 Sizga ${formatMoney(amount)} bonus yozildi: ${desc}`, 'bonus');
             }
-            appState.transactions.push(tx);
+
             saveState();
             this.reset();
             document.getElementById('workerSelectContainer').classList.add('hidden');
             renderFinanceSection();
             renderAttendanceList();
-            showToast('✅ Amaliyot saqlandi va Telegramga yuborildi!');
+            showToast('✅ Pul amaliyoti saqlandi va Telegramga yuborildi!');
         });
-
-        function deleteCashTransaction(txId) {
-            appState.transactions = (appState.transactions || []).filter(t => t.id !== txId);
-            saveState();
-            renderFinanceSection();
-            renderAttendanceList();
-            showToast("Yozuv o'chirildi");
-        }
 
         function getWorkerBalance(workerId) {
             const w = appState.workers.find(x => x.id === workerId);
-            if (!w) return { totalDays: 0, earned: 0, advance: 0, penalty: 0, bonus: 0, balance: 0, dailyRate: 0 };
+            if (!w) return { dailyRate: 0, totalDays: 0, earned: 0, advance: 0, penalty: 0, bonus: 0, balance: 0 };
 
             let totalDays = 0;
             let earned = 0;
-            Object.entries(appState.attendance).forEach(([dateKey, dayObj]) => {
-                if (dayObj && dayObj[workerId] && dayObj[workerId].rate > 0) {
-                    const rate = Number(dayObj[workerId].rate);
-                    const salForDate = getWorkerSalaryForDate(w, dateKey);
-                    const dRate = getDailyRate(salForDate, dateKey);
-                    totalDays += rate;
-                    earned += Math.round(rate * dRate);
+            Object.entries(appState.attendance || {}).forEach(([dateStr, dayObj]) => {
+                const rec = dayObj && dayObj[workerId];
+                if (rec && Number(rec.rate) > 0) {
+                    const r = Number(rec.rate);
+                    const salD = getWorkerSalaryForDate(w, dateStr);
+                    totalDays += r;
+                    earned += Math.round(r * getDailyRate(salD, dateStr));
                 }
             });
 
-            const todayDailyRate = getDailyRate(getWorkerSalaryForDate(w, getTodayStr()), getTodayStr());
-            let advance = 0, penalty = 0, bonus = 0;
-            appState.transactions.forEach(t => {
-                if (t.workerId === workerId) {
-                    if (t.type === 'advance') advance += Number(t.amount);
-                    if (t.type === 'penalty') penalty += Number(t.amount);
-                    if (t.type === 'bonus') bonus += Number(t.amount);
+            let advance = 0;
+            let penalty = 0;
+            let bonus = 0;
+            (appState.transactions || []).forEach(t => {
+                if (Number(t.workerId) === Number(workerId)) {
+                    if (t.type === 'advance') advance += Number(t.amount || 0);
+                    if (t.type === 'penalty') penalty += Number(t.amount || 0);
+                    if (t.type === 'bonus') bonus += Number(t.amount || 0);
                 }
             });
 
             const balance = earned + bonus - advance - penalty;
-            return { totalDays, earned, advance, penalty, bonus, balance, dailyRate: todayDailyRate };
+            return {
+                dailyRate: getDailyRate(w.monthlySalary),
+                totalDays: +totalDays.toFixed(2),
+                earned,
+                advance,
+                penalty,
+                bonus,
+                balance
+            };
         }
 
         function renderFinanceSection() {
-            const sel = document.getElementById('financeWorkerSelect');
-            if (sel) sel.innerHTML = appState.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+            const fSel = document.getElementById('financeWorkerSelect');
+            if (fSel) {
+                fSel.innerHTML = appState.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+            }
 
-            let cash = 0;
-            appState.transactions.forEach(t => {
-                if (t.type === 'income') cash += Number(t.amount);
-                if (t.type === 'expense' || t.type === 'advance') cash -= Number(t.amount);
+            let totalIncome = 0;
+            let totalOut = 0;
+            const monthKey = getTodayStr().slice(0, 7);
+            let monthInc = 0;
+            let monthExp = 0;
+
+            (appState.transactions || []).forEach(t => {
+                const amt = Number(t.amount || 0);
+                if (t.type === 'income') {
+                    totalIncome += amt;
+                    if ((t.date || '').startsWith(monthKey)) monthInc += amt;
+                } else if (t.type === 'expense' || t.type === 'advance') {
+                    totalOut += amt;
+                    if ((t.date || '').startsWith(monthKey)) monthExp += amt;
+                }
             });
+
+            const cashBalance = totalIncome - totalOut;
+            let totalWorkerOwed = 0;
+            appState.workers.forEach(w => {
+                const b = getWorkerBalance(w.id);
+                if (b.balance > 0) totalWorkerOwed += b.balance;
+            });
+
+            const elCash = document.getElementById('totalCashAmount');
+            const elDebt = document.getElementById('totalWorkerDebt');
+            if (elCash) elCash.textContent = formatMoney(cashBalance);
+            if (elDebt) elDebt.textContent = formatMoney(totalWorkerOwed);
+
+            const elMInc = document.getElementById('monthIncomeVal');
+            const elMExp = document.getElementById('monthExpenseVal');
+            const elMNet = document.getElementById('monthNetVal');
+            const elMBadge = document.getElementById('monthlyProfitBadge');
+            if (elMInc) elMInc.textContent = formatShortMoney(monthInc);
+            if (elMExp) elMExp.textContent = formatShortMoney(monthExp);
+            if (elMNet) elMNet.textContent = formatShortMoney(monthInc - monthExp);
+            if (elMBadge) elMBadge.textContent = monthKey;
+
+            renderWeeklyCashChart();
 
             const txBox = document.getElementById('cashTransactionsList');
             if (txBox) {
-                const sortedTx = [...(appState.transactions || [])].reverse();
-                if (sortedTx.length === 0) {
-                    txBox.innerHTML = `<div class="liquid-card rounded-2xl p-3 text-center text-[11px] text-slate-400">Hozircha kassa amaliyotlari yo'q</div>`;
-                } else {
-                    txBox.innerHTML = sortedTx.map(t => {
-                        const w = t.workerId ? appState.workers.find(x => x.id === t.workerId) : null;
-                        const wTag = w ? ` (${w.name})` : '';
-                        let badge = '📥 Tushum';
-                        let sign = '+';
-                        let color = 'text-emerald-400';
-                        if (t.type === 'expense') {
-                            badge = '📤 Xarajat';
-                            sign = '-';
-                            color = 'text-rose-400';
-                        } else if (t.type === 'advance') {
-                            badge = `💸 Avans${wTag}`;
-                            sign = '-';
-                            color = 'text-amber-300';
-                        } else if (t.type === 'penalty') {
-                            badge = `⚠️ Jarima${wTag}`;
-                            sign = '-';
-                            color = 'text-rose-400';
-                        } else if (t.type === 'bonus') {
-                            badge = `🎁 Bonus${wTag}`;
-                            sign = '+';
-                            color = 'text-sky-300';
-                        }
-                        return `
-                        <div class="liquid-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-bold text-white">${badge}</span>
-                                    <span class="text-[10px] text-slate-400">${t.date || ''} ${t.time || ''}</span>
-                                </div>
-                                <div class="text-[11px] text-slate-300 truncate mt-0.5">${t.desc || '-'}</div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <span class="font-extrabold ${color}">${sign}${formatMoney(t.amount)}</span>
-                                <button type="button" onclick="deleteCashTransaction(${t.id})" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[10px]">✕</button>
-                            </div>
-                        </div>`;
-                    }).join('');
-                }
+                const txs = appState.transactions || [];
+                txBox.innerHTML = txs.length ? txs.slice(0, 30).map(t => {
+                    const w = t.workerId ? appState.workers.find(x => x.id === t.workerId) : null;
+                    const typeMap = {
+                        income: { label: 'Tushum', sign: '+', cls: 'text-emerald-400' },
+                        expense: { label: 'Xarajat', sign: '-', cls: 'text-rose-400' },
+                        advance: { label: `Avans${w ? ' (' + w.name + ')' : ''}`, sign: '-', cls: 'text-amber-300' },
+                        penalty: { label: `Jarima${w ? ' (' + w.name + ')' : ''}`, sign: '-', cls: 'text-rose-400' },
+                        bonus: { label: `Bonus${w ? ' (' + w.name + ')' : ''}`, sign: '+', cls: 'text-sky-300' }
+                    };
+                    const meta = typeMap[t.type] || { label: t.type, sign: '', cls: 'text-white' };
+                    return `
+                    <div class="liquid-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
+                        <div class="min-w-0">
+                            <div class="font-bold text-white truncate">${meta.label}: <span class="font-normal text-slate-300">${t.desc}</span></div>
+                            <div class="text-[10px] text-slate-400">${t.date} ${t.time || ''}</div>
+                        </div>
+                        <span class="font-extrabold ${meta.cls} shrink-0">${meta.sign}${formatMoney(t.amount)}</span>
+                    </div>`;
+                }).join('') : `<div class="liquid-card rounded-2xl p-3 text-center text-xs text-slate-400">Hozircha pul amaliyotlari yo‘q</div>`;
             }
 
-            let totalDebt = 0;
-            const summaryHtml = appState.workers.map(w => {
-                const b = getWorkerBalance(w.id);
-                if (b.balance > 0) totalDebt += b.balance;
-                return `
-                <div class="liquid-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
-                    <div class="min-w-0">
-                        <div class="font-bold text-white">${w.name}</div>
-                        <div class="text-[11px] text-slate-400">Ishladi: ${b.totalDays} kun | Avans: ${formatShortMoney(b.advance)}</div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <div class="font-bold ${b.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(b.balance)}</div>
-                        <button type="button" onclick="openPayslipModal(${w.id})" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[11px] font-semibold">🧾 Chek</button>
-                    </div>
-                </div>`;
-            }).join('');
-
-            document.getElementById('totalCashAmount').textContent = formatMoney(cash);
-            document.getElementById('totalWorkerDebt').textContent = formatMoney(totalDebt);
-            document.getElementById('workerFinanceSummary').innerHTML = summaryHtml;
-            renderMonthlyProfitSummary();
-            renderWeeklyCashChart();
-        }
-
-        function renderMonthlyProfitSummary() {
-            const monthKey = getTodayStr().slice(0, 7);
-            const now = new Date();
-            const badge = document.getElementById('monthlyProfitBadge');
-            if (badge) badge.textContent = `${uzMonths[now.getMonth()]} ${now.getFullYear()}`;
-
-            let mInc = 0;
-            let mExp = 0;
-            (appState.transactions || []).forEach(t => {
-                if ((t.date || '').startsWith(monthKey)) {
-                    if (t.type === 'income') mInc += Number(t.amount || 0);
-                    if (t.type === 'expense' || t.type === 'advance') mExp += Number(t.amount || 0);
-                }
-            });
-            const mNet = mInc - mExp;
-            const elInc = document.getElementById('monthIncomeVal');
-            const elExp = document.getElementById('monthExpenseVal');
-            const elNet = document.getElementById('monthNetVal');
-            if (elInc) elInc.textContent = formatShortMoney(mInc);
-            if (elExp) elExp.textContent = formatShortMoney(mExp);
-            if (elNet) {
-                elNet.textContent = formatShortMoney(mNet);
-                elNet.className = `text-xs font-extrabold truncate ${mNet >= 0 ? 'text-sky-300' : 'text-rose-400'}`;
+            const sumBox = document.getElementById('workerFinanceSummary');
+            if (sumBox) {
+                sumBox.innerHTML = appState.workers.map(w => {
+                    const b = getWorkerBalance(w.id);
+                    return `
+                    <div class="liquid-card rounded-2xl p-3.5 flex justify-between items-center gap-2 text-xs">
+                        <div>
+                            <div class="font-bold text-sm text-white">${w.name}</div>
+                            <div class="text-[11px] text-slate-400">Ishladi: ${b.totalDays} kun • Avans: ${formatShortMoney(b.advance)}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="text-right">
+                                <div class="font-extrabold ${b.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(b.balance)}</div>
+                                <div class="text-[10px] text-slate-400">Qoldiq</div>
+                            </div>
+                            <button type="button" onclick="openPayslipModal(${w.id})" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[11px] font-bold">🧾 Chek</button>
+                        </div>
+                    </div>`;
+                }).join('');
             }
         }
 
