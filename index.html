@@ -45,7 +45,7 @@
             transform: scale(0.97);
         }
         .liquid-dock {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(15, 23, 42, 0.86) 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(15, 23, 42, 0.88) 100%);
             backdrop-filter: blur(28px) saturate(180%);
             -webkit-backdrop-filter: blur(28px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, 0.22);
@@ -190,9 +190,10 @@
                             <h3 class="text-sm font-bold text-white flex items-center gap-1.5">📅 Oylik davomat va hisob-kitob</h3>
                             <p class="text-[11px] text-slate-400">Kunni bosib kirish-chiqish vaqtini ko‘ring</p>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
                             <select id="adminCalWorkerSelect" onchange="renderAdminCalendarWidget()" class="liquid-input px-2.5 py-1.5 rounded-xl text-xs text-white bg-slate-900"></select>
                             <select id="adminCalMonthSelect" onchange="renderAdminCalendarWidget()" class="liquid-input px-2.5 py-1.5 rounded-xl text-xs text-white bg-slate-900"></select>
+                            <button type="button" onclick="exportMonthlyExcelCSV()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 text-xs font-bold">📥 Excel</button>
                         </div>
                     </div>
                     <div id="adminCalendarWidget"></div>
@@ -204,7 +205,7 @@
                 <div class="rounded-3xl p-4 bg-emerald-950/35 border-2 border-emerald-400/45 shadow-lg space-y-3">
                     <div>
                         <h3 class="text-sm font-extrabold text-emerald-300 flex items-center gap-1.5">📅 Davomatni qo‘lda kiritish</h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Internet o‘chgan yoki ishchi tugma bosmagan kun uchun vaqtni qo‘lda belgilang (hisoblangan kunni o‘zgartirib bo‘lmaydi).</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Internet o‘chgan yoki ishchi tugma bosmagan kun uchun vaqtni qo‘lda belgilang (kamida 2 soat = 0.5 kun; hisoblangan kunni o‘zgartirib bo‘lmaydi).</p>
                     </div>
                     <form id="manualAttendanceForm" class="space-y-3">
                         <div class="grid grid-cols-2 gap-2">
@@ -311,33 +312,59 @@
                     <h3 class="text-xs font-bold text-slate-300 px-1">📋 Zakazlar ro‘yxati:</h3>
                     <div id="ordersList" class="space-y-3"></div>
                 </div>
+
+                <!-- OMBOR VA MATERIALLAR NAZORATI (SKLAD) -->
+                <div class="liquid-card rounded-3xl p-4 space-y-3 border border-amber-400/30 mt-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-sm font-bold text-amber-300 flex items-center gap-1.5">📦 Ombor va Materiallar (Sklad)</h3>
+                            <p class="text-[11px] text-slate-400">Ustaxona zaxirasi va kam qolgan xomashyolar nazorati</p>
+                        </div>
+                    </div>
+                    <form id="addWarehouseItemForm" class="grid grid-cols-12 gap-1.5">
+                        <input type="text" id="whItemName" required placeholder="Material (Profil 40x40)" class="col-span-5 liquid-input px-3 py-2 rounded-xl text-xs text-white">
+                        <input type="number" step="0.1" id="whItemQty" required placeholder="Miqdor" class="col-span-3 liquid-input px-2.5 py-2 rounded-xl text-xs text-white">
+                        <select id="whItemUnit" class="col-span-2 liquid-input px-1.5 py-2 rounded-xl text-xs text-white bg-slate-900">
+                            <option value="metr">m</option>
+                            <option value="dona">dona</option>
+                            <option value="kg">kg</option>
+                            <option value="list">list</option>
+                            <option value="qop">qop</option>
+                        </select>
+                        <button type="submit" class="col-span-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">+</button>
+                    </form>
+                    <div id="warehouseItemsList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
             </div>
 
             <!-- TAB 5: ZAYAVKALAR -->
-            <div id="admin-zayavkalar" class="hidden space-y-4">
-                <h3 class="text-xs font-semibold text-slate-400 px-1">Ishchilardan kelgan Avans va Kunlik Zayavkalar:</h3>
+            <div id="admin-zayavkalar" class="hidden space-y-3">
+                <div class="flex justify-between items-center px-1">
+                    <h3 class="text-xs font-bold text-slate-300">📩 Ishchilardan kelgan zayavka va material so'rovlari:</h3>
+                </div>
                 <div id="adminRequestsList" class="space-y-3"></div>
             </div>
 
-            <!-- TAB 6: CHAT & E'LONLAR -->
+            <!-- TAB 6: CHAT VA E'LONLAR -->
             <div id="admin-chat" class="hidden space-y-4">
-                <div class="rounded-3xl p-4 bg-amber-950/35 border-2 border-amber-400/50 shadow-lg space-y-3">
-                    <h3 class="text-sm font-extrabold text-amber-300 flex items-center gap-1.5">🚨 Barcha ishchilarga e’lon / buyruq qo‘shish</h3>
+                <div class="rounded-3xl p-4 bg-amber-950/35 border-2 border-amber-400/45 shadow-lg space-y-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-amber-300 flex items-center gap-1.5">🚨 Barcha ishchilarga e’lon / buyruq qo‘shish</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">E’lon barcha ishchilar ekranining tepasida, Gruppada va Telegram kanalida chiqadi.</p>
+                    </div>
                     <form id="announcementForm" class="space-y-2.5">
-                        <input type="text" id="announcementTextInput" required placeholder="Masalan: Ertaga 07:30 da Registon yoniga kelsin!" class="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-xs text-white placeholder-slate-400">
+                        <input type="text" id="announcementTextInput" required placeholder="Masalan: Ertaga 07:30 da Registon yoniga kelsin!" class="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-xs text-white">
                         <div class="grid grid-cols-12 gap-2">
                             <select id="announcementDurationSelect" class="col-span-8 liquid-input px-3 py-2.5 rounded-2xl text-xs text-white bg-slate-900 font-semibold">
                                 <option value="today">⏳ Muddati: Bugun oxirigacha (23:59)</option>
                                 <option value="tomorrow">⏳ Muddati: Ertaga oxirigacha (23:59)</option>
                                 <option value="3days">⏳ Muddati: 3 kun davomida</option>
-                                <option value="permanent">⏳ Muddati: Doimiy (o‘chirilguncha)</option>
+                                <option value="forever">⏳ Muddati: Doimiy (o'chirilguncha)</option>
                             </select>
-                            <button type="submit" class="col-span-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/25 active:scale-95 transition flex items-center justify-center gap-1">
-                                📢 Yuborish
-                            </button>
+                            <button type="submit" class="col-span-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg">📢 Yuborish</button>
                         </div>
                     </form>
-                    <div id="adminAnnouncementsList" class="space-y-1.5"></div>
+                    <div id="adminAnnouncementsList" class="space-y-2"></div>
                 </div>
 
                 <div class="liquid-card rounded-3xl p-4 space-y-3">
@@ -350,11 +377,11 @@
                     </div>
                     <div id="adminChatBox" class="h-64 overflow-y-auto space-y-2 p-2.5 rounded-2xl bg-slate-950/50 border border-white/10"></div>
                     <div class="flex items-center gap-1.5">
-                        <label class="p-2.5 rounded-xl bg-slate-800 text-sky-300 cursor-pointer shrink-0" title="Rasm yoki Video yuborish">
+                        <label class="p-2.5 rounded-xl bg-slate-800 text-sky-300 cursor-pointer shrink-0">
                             📷
                             <input type="file" id="adminChatMediaInput" accept="image/*,video/*" class="hidden" onchange="sendChatMedia('admin')">
                         </label>
-                        <button type="button" id="adminVoiceBtn" onclick="toggleVoiceRecord('admin')" class="p-2.5 rounded-xl bg-slate-800 text-rose-300 shrink-0" title="Ovozli xabar">
+                        <button type="button" id="adminVoiceBtn" onclick="toggleVoiceRecord('admin')" class="p-2.5 rounded-xl bg-slate-800 text-rose-300 shrink-0">
                             🎤
                         </button>
                         <input type="text" id="adminChatInput" placeholder="Xabar yozing..." class="liquid-input flex-1 px-3 py-2.5 rounded-xl text-xs text-white">
@@ -437,6 +464,40 @@
                     </div>
                 </div>
 
+                <!-- OYLIK SOF FOYDA VA XARAJATLAR HISOBOTI -->
+                <div class="liquid-card rounded-3xl p-4 space-y-2.5 border border-emerald-400/25">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xs font-bold text-emerald-300">📈 Shu oylik Sof Foyda Tahlili</h3>
+                        <span id="monthlyProfitBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"></span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2 rounded-2xl bg-slate-900/60 border border-white/10">
+                            <div id="monthIncomeVal" class="text-xs font-extrabold text-emerald-400 truncate">0</div>
+                            <div class="text-[10px] text-slate-400">Tushum</div>
+                        </div>
+                        <div class="p-2 rounded-2xl bg-slate-900/60 border border-white/10">
+                            <div id="monthExpenseVal" class="text-xs font-extrabold text-rose-400 truncate">0</div>
+                            <div class="text-[10px] text-slate-400">Chiqim/Avans</div>
+                        </div>
+                        <div class="p-2 rounded-2xl bg-slate-900/60 border border-white/10">
+                            <div id="monthNetVal" class="text-xs font-extrabold text-sky-300 truncate">0</div>
+                            <div class="text-[10px] text-slate-400">Sof qoldiq</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7 KUNLIK MOLIYA GRAFIGI -->
+                <div class="liquid-card rounded-3xl p-4 space-y-2.5 border border-sky-400/25">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xs font-bold text-white flex items-center gap-1.5">📊 Oxirgi 7 kunlik Kassa oqimi</h3>
+                        <div class="flex items-center gap-2 text-[10px]">
+                            <span class="flex items-center gap-1 text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Tushum</span>
+                            <span class="flex items-center gap-1 text-rose-300"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Chiqim</span>
+                        </div>
+                    </div>
+                    <div id="weeklyCashChart" class="grid grid-cols-7 gap-1.5 items-end h-28 pt-3 px-1"></div>
+                </div>
+
                 <form id="financeForm" class="liquid-card rounded-3xl p-4 space-y-3">
                     <h3 class="text-sm font-semibold text-white">Pul amaliyoti</h3>
                     <select id="financeType" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white bg-slate-900">
@@ -460,7 +521,10 @@
                 </div>
 
                 <div class="space-y-2">
-                    <h3 class="text-xs font-semibold text-slate-400 px-1">Ishchilar hisob-kitobi:</h3>
+                    <div class="flex justify-between items-center px-1">
+                        <h3 class="text-xs font-semibold text-slate-400">Ishchilar hisob-kitobi:</h3>
+                        <button type="button" onclick="exportMonthlyExcelCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 text-[11px] font-bold">📥 Excel Hisobot Yuklash</button>
+                    </div>
                     <div id="workerFinanceSummary" class="space-y-2"></div>
                 </div>
             </div>
@@ -560,7 +624,7 @@
                 <div class="rounded-2xl p-3 bg-slate-900/60 border border-white/10 text-center space-y-1.5">
                     <div id="workerLiveClockHeader" class="text-xs font-bold text-white"></div>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] text-emerald-300 font-medium">
-                        🕒 Ish vaqti: 08:00 – 18:00 (Qo‘shimcha ish bo‘lsa 2-smena ochiladi)
+                        🕒 Ish vaqti: 08:00 – 18:00 (Kamida 2 soat ishlansa hisoblanadi)
                     </div>
                 </div>
 
@@ -573,15 +637,28 @@
                     </button>
                 </div>
 
+                <!-- JONLI TAYMER VA BUGUNGI KUNLIK HISOB -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="rounded-2xl p-3 bg-slate-900/55 border border-white/10 text-center">
-                        <div class="text-[10px] text-slate-400">Bugungi ish vaqti</div>
-                        <div id="workerLiveTimerText" class="text-base font-extrabold text-white tracking-wider mt-0.5 font-mono">00:00:00</div>
+                        <div class="text-[10px] text-slate-400">Ishlangan vaqt</div>
+                        <div id="workerLiveTimerText" class="text-sm font-extrabold text-emerald-400 mt-0.5 tracking-wider">00:00:00</div>
                     </div>
                     <div class="rounded-2xl p-3 bg-slate-900/55 border border-white/10 text-center">
                         <div class="text-[10px] text-slate-400">Bugungi kunlik hisob</div>
-                        <div id="workerTodayCalcText" class="text-xs font-bold text-slate-200 mt-1">Ish tugaganda ko‘rinadi</div>
+                        <div id="workerTodayCalcText" class="text-xs font-bold text-slate-200 mt-1">Kamida 2 soat ishlansa hisoblanadi</div>
                     </div>
+                </div>
+
+                <!-- BAJARILGAN ISH FOTOSI (PHOTO REPORT) -->
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-900/55 border border-sky-400/25">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-sky-300">📸 Bajarilgan ish fotosi (ixtiyoriy)</div>
+                        <div id="workerPhotoProofStatus" class="text-[10px] text-slate-400 truncate">Ish natijasi rasmini biriktirish mumkin</div>
+                    </div>
+                    <label class="px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 text-xs font-bold cursor-pointer shrink-0">
+                        📷 Rasm olish
+                        <input type="file" id="workerWorkPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handleWorkerPhotoProofSelect(this)">
+                    </label>
                 </div>
 
                 <div id="workerSessionsSummaryBox" class="hidden rounded-2xl p-2.5 bg-slate-900/50 border border-white/10 text-[11px] text-slate-300 space-y-1"></div>
@@ -616,6 +693,13 @@
 
             <!-- WORKER TAB 1: HISOBIM -->
             <div id="worker-hisob" class="space-y-4">
+                <div class="flex justify-between items-center px-1">
+                    <span class="text-xs font-semibold text-slate-300">📊 Oylik maosh va balans</span>
+                    <button type="button" onclick="openPayslipModal(currentUser.id)" class="px-3.5 py-2 rounded-2xl bg-sky-500/25 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 text-xs font-bold">
+                        🧾 Oylik Chekni ko‘rish
+                    </button>
+                </div>
+
                 <div class="grid grid-cols-2 gap-3">
                     <div class="liquid-card rounded-3xl p-4">
                         <div class="text-xs text-slate-400">Oylik stavka</div>
@@ -670,14 +754,15 @@
             <!-- WORKER TAB 3: ZAYAVKA -->
             <div id="worker-zayavka" class="hidden space-y-4">
                 <form id="workerRequestForm" class="liquid-card rounded-3xl p-4 space-y-3">
-                    <h3 class="text-sm font-semibold text-white">Boshliqqa zayavka / avans so'rovi</h3>
+                    <h3 class="text-sm font-semibold text-white">Boshliqqa zayavka / material so'rovi</h3>
                     <select id="wReqType" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white bg-slate-900">
                         <option value="avans">💸 Avans pul so'rash</option>
+                        <option value="material">🛠️ Obyektga material / asbob so'rash</option>
                         <option value="kun">⏱️ Qo'shimcha ish kuni / stavka so'rash</option>
                         <option value="javob">🏠 Ishdan javob so'rash</option>
                     </select>
-                    <input type="number" id="wReqAmount" placeholder="Summa (so'm) yoki kun (masalan: 0.5)" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                    <textarea id="wReqReason" required rows="2" placeholder="Sababini yozing..." class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white"></textarea>
+                    <input type="text" id="wReqAmount" placeholder="Summa (so'm), miqdor yoki kun" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
+                    <textarea id="wReqReason" required rows="2" placeholder="Sababi yoki kerakli materiallar ro'yxati..." class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white"></textarea>
                     <button type="submit" class="liquid-btn-primary w-full py-2.5 rounded-xl text-xs font-semibold text-white">Zayavka yuborish</button>
                 </form>
 
@@ -792,6 +877,27 @@
         </div>
     </div>
 
+    <!-- ISHCHI RASMIY OYLIK HISOB-KITOB VEDOMOSTI (PAYSLIP) MODALI -->
+    <div id="payslipModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-emerald-400/35 w-full max-w-sm rounded-3xl p-5 space-y-4 text-white shadow-2xl">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🧾</span>
+                    <div>
+                        <h3 class="font-extrabold text-sm text-emerald-300">SamRaf Oylik Vedomost</h3>
+                        <p class="text-[10px] text-slate-400" id="payslipSubTitle"></p>
+                    </div>
+                </div>
+                <button onclick="closePayslipModal()" class="w-8 h-8 rounded-full bg-white/10 text-slate-300">✕</button>
+            </div>
+            <div id="payslipBody" class="space-y-2 text-xs max-h-96 overflow-y-auto pr-1"></div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" id="payslipSendTgBtn" class="py-2.5 rounded-xl bg-sky-500/25 text-sky-200 border border-sky-400/40 font-bold text-xs">📨 Telegramga</button>
+                <button type="button" onclick="closePayslipModal()" class="py-2.5 rounded-xl bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 font-bold text-xs">Yopish</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -802,6 +908,7 @@
         const DEFAULT_FIREBASE_URL = 'https://samraf-davomat-default-rtdb.firebaseio.com';
         const DEFAULT_TG_TOKEN = '8742428311:AAG14bQ5e-G3D0pQ23t2T5H1p_aJ4a18h1I';
         const DEFAULT_TG_CHAT_ID = '@samraf_davomat';
+        const MIN_PAID_HOURS = 2.0;
 
         function getTodayStr() {
             const d = new Date();
@@ -894,7 +1001,9 @@
             requests: [],
             messages: [],
             adminNotifications: [],
-            workerNotifications: {}
+            workerNotifications: {},
+            warehouse: [],
+            workPhotos: []
         };
 
         let appState = JSON.parse(localStorage.getItem('samraf_davomat_v1')) || JSON.parse(JSON.stringify(defaultState));
@@ -934,6 +1043,8 @@
             if (!Array.isArray(appState.messages)) appState.messages = [];
             if (!Array.isArray(appState.adminNotifications)) appState.adminNotifications = [];
             if (!appState.workerNotifications) appState.workerNotifications = {};
+            if (!Array.isArray(appState.warehouse)) appState.warehouse = [];
+            if (!Array.isArray(appState.workPhotos)) appState.workPhotos = [];
         }
         ensureStateDefaults();
 
@@ -1004,7 +1115,7 @@
             t.textContent = msg;
             t.classList.remove('hidden');
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3800);
         }
 
         function saveState(skipCloud = false) {
@@ -1273,11 +1384,14 @@
                 renderManualAttHistory();
             } else if (tab === 'manzil') {
                 setTimeout(initAdminMap, 150);
+            } else if (tab === 'zayavkalar') {
+                renderAdminRequests();
             } else if (tab === 'chat') {
                 renderAdminAnnouncementsList();
                 renderAdminChatMessages();
             } else if (tab === 'zakazlar') {
                 renderOrdersList();
+                renderWarehouseList();
             } else if (tab === 'kassa') {
                 renderFinanceSection();
             }
@@ -1296,7 +1410,7 @@
             renderAdminChatWorkerSelect();
             populateManualAttWorkers();
             renderManualAttHistory();
-
+            renderWarehouseList();
             document.getElementById('firebaseUrlInput').value = appState.cloudSettings.firebaseUrl || '';
             document.getElementById('tgBotTokenInput').value = appState.cloudSettings.tgBotToken || '';
             document.getElementById('tgChatIdInput').value = appState.cloudSettings.tgChatId || '';
@@ -1409,7 +1523,7 @@
             `).join('');
         }
 
-        // SOAT FARQI VA STAVKA HISOBI (KO'P SMENA QO'LLAB-QUVVATLANADI)
+        // SOAT FARQI VA STAVKA HISOBI (KAMIDA 2 SOAT ISHLANSA HISOBLANADI)
         function calcMinutesBetween(timeIn, timeOut) {
             const [h1, m1] = timeIn.split(':').map(Number);
             const [h2, m2] = timeOut.split(':').map(Number);
@@ -1419,7 +1533,7 @@
         }
 
         function rateFromTotalHours(hours) {
-            if (hours <= 0) return 0;
+            if (hours < MIN_PAID_HOURS) return 0;
             if (hours <= 5.5) return 0.5;
             if (hours <= 10.5) return 1;
             if (hours <= 12.5) return 1.25;
@@ -1456,6 +1570,25 @@
             return sessions.find(s => s.timeIn && !s.timeOut) || null;
         }
 
+        function resetShortAttendance(workerId, dateStr) {
+            const rec = appState.attendance[dateStr] && appState.attendance[dateStr][workerId];
+            if (!rec) return;
+            const hrs = Number(rec.hours || 0);
+            if (hrs >= MIN_PAID_HOURS) {
+                showToast('🔒 2 soatdan ko‘p ishlangan kunni o‘zgartirib bo‘lmaydi!');
+                return;
+            }
+            const w = appState.workers.find(x => x.id === workerId);
+            const wName = w ? w.name : 'Ishchi';
+            delete appState.attendance[dateStr][workerId];
+            addAdminNotification(`🗑️ ${wName}ning ${dateStr} kungi ${hrs} soatlik (<2 soat) yozuvi 0 kun qilindi`);
+            saveState();
+            renderAttendanceList();
+            renderAdminCalendarWidget();
+            renderFinanceSection();
+            showToast('✅ 2 soatga yetmagan yozuv 0 kun qilindi!');
+        }
+
         // QO'LDA DAVOMAT KIRITISH
         function populateManualAttWorkers() {
             const sel = document.getElementById('manualAttWorkerSelect');
@@ -1480,7 +1613,7 @@
             if (!appState.attendance[dateStr]) appState.attendance[dateStr] = {};
             const existing = appState.attendance[dateStr][workerId];
 
-            if (existing && Number(existing.rate) > 0) {
+            if (existing && Number(existing.rate) > 0 && Number(existing.hours || 0) >= MIN_PAID_HOURS) {
                 showToast('🔒 Hisoblangan kunni o‘zgartirib bo‘lmaydi!');
                 return;
             }
@@ -1488,6 +1621,11 @@
             const worker = appState.workers.find(w => w.id === workerId);
             const wName = worker ? worker.name : 'Ishchi';
             const { hours, rate } = calcHoursAndRate(timeIn, timeOut);
+
+            if (hours < MIN_PAID_HOURS) {
+                showToast(`⚠️ Kamida ${MIN_PAID_HOURS} soat kiritilishi kerak (${hours} soat = 0 kun)!`);
+                return;
+            }
 
             appState.attendance[dateStr][workerId] = {
                 rate,
@@ -1566,7 +1704,10 @@
                 const sessions = getNormalizedSessions(rec);
                 const openSession = getActiveOpenSession(rec);
                 const isWorkingNow = Boolean(openSession);
-                if (rec.rate > 0 || sessions.length > 0) presentCount++;
+                const hrsVal = Number(rec.hours || 0);
+                const isShortEntry = sessions.length > 0 && !isWorkingNow && hrsVal < MIN_PAID_HOURS;
+
+                if (rec.rate > 0 || isWorkingNow) presentCount++;
 
                 const salForToday = getWorkerSalaryForDate(w, today);
                 const dailyRate = getDailyRate(salForToday, today);
@@ -1583,12 +1724,18 @@
                     ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">Ishda (${sessions.length}-smena)</span>`
                     : rec.rate > 0
                     ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold">${rec.rate} kun • 🔒</span>`
+                    : isShortEntry
+                    ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold">0 kun (&lt;2 soat)</span>`
                     : `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">Kelmadi</span>`;
 
                 const timeInfo = sessions.length > 0
                     ? `<div class="text-[11px] text-sky-300 mt-1 space-y-0.5">
                         ${sessions.map((s, idx) => `<div>⏰ ${sessions.length > 1 ? (idx + 1) + '-smena: ' : 'Kirish: '}${s.timeIn} ${s.timeOut ? '– ' + s.timeOut + ' (' + s.hours + ' soat)' : '(Ishlamoqda)'}</div>`).join('')}
                        </div>`
+                    : '';
+
+                const shortResetBtn = (rec.rate > 0 && hrsVal > 0 && hrsVal < MIN_PAID_HOURS)
+                    ? `<button type="button" onclick="resetShortAttendance(${w.id}, '${today}')" class="mt-1.5 px-2.5 py-1 rounded-xl bg-rose-500/25 text-rose-200 border border-rose-400/40 text-[10px] font-bold">🗑️ &lt;2 soat (0 kun qilish)</button>`
                     : '';
 
                 return `
@@ -1601,19 +1748,22 @@
                             </div>
                             <p class="text-xs text-slate-400 mt-0.5">Oylik: ${formatShortMoney(salForToday)} | Kunlik: ${formatMoney(dailyRate)}</p>
                             ${timeInfo}
+                            ${shortResetBtn}
                         </div>
                         <div class="text-right shrink-0">
                             ${statusBadge}
                             <div class="text-xs font-bold ${bal.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1.5">Qoldiq: ${formatMoney(bal.balance)}</div>
                         </div>
                     </div>
-                    <div class="p-2.5 rounded-2xl bg-slate-900/60 border border-white/10 flex items-center justify-between text-xs">
+                    <div class="p-2.5 rounded-2xl bg-slate-900/60 border border-white/10 flex items-center justify-between text-xs gap-2">
                         <span class="text-slate-400">Avtomatik stavka hisobi:</span>
-                        <span class="font-bold ${rec.rate > 0 ? 'text-emerald-300' : isWorkingNow ? 'text-amber-300' : 'text-slate-400'}">
+                        <span class="font-bold text-right ${rec.rate > 0 ? 'text-emerald-300' : isWorkingNow ? 'text-amber-300' : isShortEntry ? 'text-amber-300' : 'text-slate-400'}">
                             ${rec.rate > 0
-                                ? `🔒 ${rec.rate} kun (${rec.hours || +(rec.rate * 10).toFixed(1)} soat)${isWorkingNow ? ' + 2-smena ishlamoqda' : ' — O‘zgarmaydi'}`
+                                ? `🔒 ${rec.rate} kun (${hrsVal || +(rec.rate * 10).toFixed(1)} soat)${isWorkingNow ? ' + 2-smena' : ' — O‘zgarmaydi'}`
                                 : isWorkingNow
-                                ? '⏳ Ishlamoqda (tugaganda avtomatik belgilanadi)'
+                                ? '⏳ Ishlamoqda (kamida 2 soat = 0.5 kun)'
+                                : isShortEntry
+                                ? `⚠️ ${hrsVal} soat (2 soatga yetmagani uchun 0 kun)`
                                 : '❌ Kelmadi (0 kun)'}
                         </span>
                     </div>
@@ -1803,13 +1953,22 @@
                 const rate = Number(rec.rate || 0);
                 const hrs = rec.hours ? Number(rec.hours) : +(rate * 10).toFixed(1);
                 const earned = Math.round(rate * dailyRate);
-                const statusTxt = openSession ? `🟢 Hozir ishda (${sessions.length}-smena ochiq)` : `✅ Ishlagan (${rate} kun)`;
+                const statusTxt = openSession
+                    ? `🟢 Hozir ishda (${sessions.length}-smena ochiq)`
+                    : rate > 0
+                    ? `✅ Ishlagan (${rate} kun)`
+                    : `⚠️ 2 soatga yetmagan (${hrs} soat = 0 kun)`;
                 const sessionsHtml = sessions.map((s, idx) => `
                     <div class="flex justify-between text-[11px] bg-slate-900/50 px-2.5 py-1.5 rounded-xl">
                         <span class="text-slate-300">${sessions.length > 1 ? (idx + 1) + '-smena:' : 'Ish vaqti:'}</span>
                         <span class="font-bold text-white">⏰ ${s.timeIn} – ${s.timeOut || 'Ishlamoqda'} ${s.timeOut ? '(' + s.hours + ' soat)' : ''}</span>
                     </div>
                 `).join('');
+
+                const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'prorab');
+                const shortFixHtml = (isAdmin && rate > 0 && hrs > 0 && hrs < MIN_PAID_HOURS)
+                    ? `<button type="button" onclick="resetShortAttendance(${workerId}, '${dateStr}'); closeDayDetailModal();" class="w-full py-2 rounded-xl bg-rose-500/25 text-rose-200 border border-rose-400/40 font-bold text-xs">🗑️ 2 soatga yetmagan yozuvni 0 kun qilish</button>`
+                    : '';
 
                 body.innerHTML = `
                 <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 space-y-2">
@@ -1819,6 +1978,7 @@
                     <div class="flex justify-between"><span class="text-slate-400">Ishlangan kuni (stavka):</span><span class="font-bold text-amber-300">${rate} kun</span></div>
                     <div class="h-px bg-white/10"></div>
                     <div class="flex justify-between text-sm"><span class="text-slate-200 font-semibold">Shu kunlik maosh:</span><span class="font-extrabold text-emerald-400">${formatMoney(earned)}</span></div>
+                    ${shortFixHtml}
                 </div>`;
             }
 
@@ -2061,9 +2221,10 @@
                 <div class="liquid-card rounded-3xl p-4 space-y-2.5">
                     <div class="flex justify-between items-start gap-2">
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <h4 class="font-bold text-sm text-white">${o.title}</h4>
                                 <span class="text-[10px] px-2 py-0.5 rounded-full ${o.status === 'Tayyor' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${o.status}</span>
+                                ${o.status !== 'Tayyor' && o.deadline && o.deadline < getTodayStr() ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/40 font-bold">⚠️ Muddati o‘tgan</span>` : o.status !== 'Tayyor' && o.deadline === getTodayStr() ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40 font-bold">⏳ Bugun topshiriladi</span>` : ''}
                             </div>
                             <p class="text-[11px] text-slate-400">Klent: ${o.client} ${o.phone ? '(' + o.phone + ')' : ''} • Muddat: ${o.deadline}</p>
                         </div>
@@ -2268,6 +2429,7 @@
         // ZAYAVKALAR
         function renderAdminRequests() {
             const box = document.getElementById('adminRequestsList');
+            if (!box) return;
             if (appState.requests.length === 0) {
                 box.innerHTML = `<div class="liquid-card rounded-3xl p-4 text-center text-xs text-slate-400">Hozircha zayavkalar yo'q</div>`;
                 return;
@@ -2278,7 +2440,7 @@
                         <div>
                             <h4 class="font-bold text-sm text-white">${r.workerName} — <span class="text-sky-300 uppercase">${r.type}</span></h4>
                             <p class="text-xs text-slate-300 mt-0.5">${r.reason}</p>
-                            ${r.amount ? `<p class="text-xs font-bold text-amber-300 mt-1">Miqdor: ${r.type === 'avans' ? formatMoney(r.amount) : r.amount + ' kun'}</p>` : ''}
+                            ${r.amount ? `<p class="text-xs font-bold text-amber-300 mt-1">Miqdor: ${r.type === 'avans' ? formatMoney(r.amount) : r.amount}</p>` : ''}
                         </div>
                         <span class="text-[10px] px-2 py-0.5 rounded-full ${r.status === 'Tasdiqlandi' ? 'bg-emerald-500/20 text-emerald-300' : r.status === 'Rad etildi' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${r.status}</span>
                     </div>
@@ -2310,7 +2472,7 @@
             const tgMsg =
                 `${approved ? '✅' : '❌'} <b>ZAYAVKA ${req.status.toUpperCase()}</b>\n` +
                 `👤 <b>Ishchi:</b> ${req.workerName}\n` +
-                `📋 <b>Turi:</b> ${req.type.toUpperCase()} ${req.amount ? '(' + (req.type === 'avans' ? formatMoney(req.amount) : req.amount + ' kun') + ')' : ''}\n` +
+                `📋 <b>Turi:</b> ${req.type.toUpperCase()} ${req.amount ? '(' + (req.type === 'avans' ? formatMoney(req.amount) : req.amount) + ')' : ''}\n` +
                 `💬 <b>Sabab:</b> ${req.reason}`;
 
             addWorkerNotification(req.workerId, resMsg, approved ? 'bonus' : 'penalty');
@@ -2319,6 +2481,38 @@
             renderAdminRequests();
             renderFinanceSection();
         }
+
+        document.getElementById('workerRequestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const type = document.getElementById('wReqType').value;
+            const amount = document.getElementById('wReqAmount').value.trim();
+            const reason = document.getElementById('wReqReason').value.trim();
+            if (!reason) return;
+
+            appState.requests.unshift({
+                id: Date.now(),
+                workerId: currentUser.id,
+                workerName: currentUser.name,
+                type,
+                amount,
+                reason,
+                status: 'Kutilmoqda',
+                date: getTodayStr(),
+                time: getTimeStr()
+            });
+
+            const tgMsg =
+                `📩 <b>YANGI ZAYAVKA / SO‘ROV</b>\n` +
+                `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
+                `📋 <b>Turi:</b> ${type.toUpperCase()} ${amount ? '(' + amount + ')' : ''}\n` +
+                `💬 <b>Izoh:</b> ${reason}`;
+
+            addAdminNotification(`📩 ${currentUser.name} zayavka yubordi (${type}): ${reason}`, tgMsg);
+            saveState();
+            this.reset();
+            renderWorkerPanel();
+            showToast('✅ Zayavkangiz boshliqqa va Telegramga yuborildi!');
+        });
 
         // CHAT (GRUPPA VA SHAXSIY + TELEGRAM FORWARD)
         function setAdminChatMode(mode) {
@@ -2810,18 +3004,155 @@
                 const b = getWorkerBalance(w.id);
                 if (b.balance > 0) totalDebt += b.balance;
                 return `
-                <div class="liquid-card rounded-2xl p-3 flex justify-between items-center text-xs">
-                    <div>
+                <div class="liquid-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
+                    <div class="min-w-0">
                         <div class="font-bold text-white">${w.name}</div>
                         <div class="text-[11px] text-slate-400">Ishladi: ${b.totalDays} kun | Avans: ${formatShortMoney(b.advance)}</div>
                     </div>
-                    <div class="font-bold ${b.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(b.balance)}</div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="font-bold ${b.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(b.balance)}</div>
+                        <button type="button" onclick="openPayslipModal(${w.id})" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[11px] font-semibold">🧾 Chek</button>
+                    </div>
                 </div>`;
             }).join('');
 
             document.getElementById('totalCashAmount').textContent = formatMoney(cash);
             document.getElementById('totalWorkerDebt').textContent = formatMoney(totalDebt);
             document.getElementById('workerFinanceSummary').innerHTML = summaryHtml;
+            renderMonthlyProfitSummary();
+            renderWeeklyCashChart();
+        }
+
+        function renderMonthlyProfitSummary() {
+            const monthKey = getTodayStr().slice(0, 7);
+            const now = new Date();
+            const badge = document.getElementById('monthlyProfitBadge');
+            if (badge) badge.textContent = `${uzMonths[now.getMonth()]} ${now.getFullYear()}`;
+
+            let mInc = 0;
+            let mExp = 0;
+            (appState.transactions || []).forEach(t => {
+                if ((t.date || '').startsWith(monthKey)) {
+                    if (t.type === 'income') mInc += Number(t.amount || 0);
+                    if (t.type === 'expense' || t.type === 'advance') mExp += Number(t.amount || 0);
+                }
+            });
+            const mNet = mInc - mExp;
+            const elInc = document.getElementById('monthIncomeVal');
+            const elExp = document.getElementById('monthExpenseVal');
+            const elNet = document.getElementById('monthNetVal');
+            if (elInc) elInc.textContent = formatShortMoney(mInc);
+            if (elExp) elExp.textContent = formatShortMoney(mExp);
+            if (elNet) {
+                elNet.textContent = formatShortMoney(mNet);
+                elNet.className = `text-xs font-extrabold truncate ${mNet >= 0 ? 'text-sky-300' : 'text-rose-400'}`;
+            }
+        }
+
+        // 7 KUNLIK MOLIYA GRAFIGI
+        function renderWeeklyCashChart() {
+            const box = document.getElementById('weeklyCashChart');
+            if (!box) return;
+            const days = [];
+            const now = new Date();
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                const dateStr = `${y}-${m}-${day}`;
+                let inc = 0;
+                let exp = 0;
+                (appState.transactions || []).forEach(t => {
+                    if (t.date === dateStr) {
+                        if (t.type === 'income') inc += Number(t.amount || 0);
+                        if (t.type === 'expense' || t.type === 'advance') exp += Number(t.amount || 0);
+                    }
+                });
+                days.push({ label: `${day}.${m}`, inc, exp });
+            }
+
+            const maxVal = Math.max(1, ...days.map(d => Math.max(d.inc, d.exp)));
+            box.innerHTML = days.map(d => {
+                const incH = d.inc > 0 ? Math.max(12, Math.round((d.inc / maxVal) * 76)) : 4;
+                const expH = d.exp > 0 ? Math.max(12, Math.round((d.exp / maxVal) * 76)) : 4;
+                return `
+                <div class="flex flex-col items-center gap-1">
+                    <div class="flex items-end gap-1 h-20">
+                        <div title="Tushum: ${formatMoney(d.inc)}" style="height:${incH}px" class="w-2.5 rounded-t-md bg-emerald-400/85 transition-all"></div>
+                        <div title="Chiqim: ${formatMoney(d.exp)}" style="height:${expH}px" class="w-2.5 rounded-t-md bg-rose-400/85 transition-all"></div>
+                    </div>
+                    <span class="text-[9px] text-slate-400 font-medium">${d.label}</span>
+                </div>`;
+            }).join('');
+        }
+
+        // ISHCHI RASMIY OYLIK VEDOMOSTI (PAYSLIP)
+        function openPayslipModal(workerId) {
+            const w = appState.workers.find(x => x.id === workerId);
+            if (!w) return;
+            const monthKey = getTodayStr().slice(0, 7);
+            const now = new Date();
+            const monthLabel = `${uzMonths[now.getMonth()]} ${now.getFullYear()}`;
+            const b = getWorkerBalance(w.id);
+
+            let monthDays = 0;
+            let monthHours = 0;
+            let monthEarned = 0;
+            Object.entries(appState.attendance || {}).forEach(([dateKey, dayObj]) => {
+                if (dateKey.startsWith(monthKey) && dayObj && dayObj[w.id] && dayObj[w.id].rate > 0) {
+                    const r = Number(dayObj[w.id].rate);
+                    const hrs = Number(dayObj[w.id].hours || +(r * 10).toFixed(1));
+                    const salD = getWorkerSalaryForDate(w, dateKey);
+                    monthDays += r;
+                    monthHours += hrs;
+                    monthEarned += Math.round(r * getDailyRate(salD, dateKey));
+                }
+            });
+
+            document.getElementById('payslipSubTitle').textContent = `${w.name} • ${monthLabel}`;
+            document.getElementById('payslipBody').innerHTML = `
+                <div class="p-3 rounded-2xl bg-slate-800/70 border border-white/10 space-y-1.5">
+                    <div class="flex justify-between"><span class="text-slate-400">Ishchi:</span><span class="font-bold text-white">${w.name}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Oylik stavkasi:</span><span class="font-semibold">${formatMoney(w.monthlySalary)}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Shu oyda ishladi:</span><span class="font-bold text-sky-300">${+monthDays.toFixed(2)} kun (${+monthHours.toFixed(1)} soat)</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Shu oylik hisob:</span><span class="font-bold text-emerald-300">${formatMoney(monthEarned)}</span></div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-800/70 border border-white/10 space-y-1.5">
+                    <div class="text-[11px] font-bold text-slate-300">Umumiy Hisob-Kitob Balansi:</div>
+                    <div class="flex justify-between"><span class="text-slate-400">Jami ishlagan kun:</span><span class="font-semibold">${+b.totalDays.toFixed(2)} kun</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Jami ish haqi:</span><span class="text-emerald-400 font-semibold">+${formatMoney(b.earned)}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Bonuslar:</span><span class="text-sky-300 font-semibold">+${formatMoney(b.bonus)}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Olingan avanslar:</span><span class="text-amber-300 font-semibold">-${formatMoney(b.advance)}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Jarimalar:</span><span class="text-rose-400 font-semibold">-${formatMoney(b.penalty)}</span></div>
+                    <div class="h-px bg-white/10 my-1"></div>
+                    <div class="flex justify-between text-sm"><span class="font-bold text-white">Qo‘lga tegadigan pul:</span><span class="font-extrabold ${b.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(b.balance)}</span></div>
+                </div>
+            `;
+
+            const tgBtn = document.getElementById('payslipSendTgBtn');
+            if (tgBtn) {
+                tgBtn.onclick = async () => {
+                    const tgMsg =
+                        `🧾 <b>RASMIY OYLIK HISOB-KITOB VEDOMOSTI</b>\n` +
+                        `👤 <b>Ishchi:</b> ${w.name}\n` +
+                        `📅 <b>Davr:</b> ${monthLabel}\n` +
+                        `⏱️ <b>Shu oyda:</b> ${+monthDays.toFixed(2)} kun (${+monthHours.toFixed(1)} soat)\n` +
+                        `💰 <b>Jami ish haqi:</b> ${formatMoney(b.earned)}\n` +
+                        `🎁 <b>Bonus:</b> +${formatMoney(b.bonus)}\n` +
+                        `💸 <b>Avans:</b> -${formatMoney(b.advance)}\n` +
+                        `⚠️ <b>Jarima:</b> -${formatMoney(b.penalty)}\n` +
+                        `💵 <b>QO‘LGA TEGADIGAN QOLDIQ:</b> <b>${formatMoney(b.balance)}</b>`;
+                    await sendTelegramMessage(tgMsg);
+                    showToast(`📨 ${w.name}ning oylik cheki Telegramga yuborildi!`);
+                };
+            }
+
+            document.getElementById('payslipModal').classList.remove('hidden');
+        }
+
+        function closePayslipModal() {
+            document.getElementById('payslipModal').classList.add('hidden');
         }
 
         // WORKER PANEL FUNKSIYALARI
@@ -2939,7 +3270,6 @@
             workerLiveInterval = setInterval(updateWorkerLiveStatus, 1000);
         }
 
-        // SOAT 18:00 BO'LGANDA "ISHDAN KETDIM" BOSILMAGAN BO'LSA SMS OVOZI BILAN ESLATMA
         function checkEighteenReminder(now, today, rec) {
             const alertBanner = document.getElementById('workerCheckoutAlertBanner');
             const isWorkingUnfinished = Boolean(getActiveOpenSession(rec));
@@ -3029,7 +3359,7 @@
                     outBtn.classList.add('opacity-40', 'cursor-not-allowed');
                 }
                 if (timerEl) timerEl.textContent = '00:00:00';
-                if (calcEl) calcEl.textContent = 'Ish tugaganda ko‘rinadi';
+                if (calcEl) calcEl.textContent = 'Kamida 2 soat ishlansa hisoblanadi';
                 if (badgeEl) {
                     badgeEl.textContent = '⏳ Smena boshlanishi kutilmoqda';
                     badgeEl.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-800/80 border border-white/10 text-[11px] text-slate-300';
@@ -3053,12 +3383,14 @@
                 const s = String(totalSec % 60).padStart(2, '0');
                 if (timerEl) timerEl.textContent = `${h}:${m}:${s}`;
                 if (calcEl) {
-                    if (rec.rate > 0) {
+                    const liveHours = +(totalSec / 3600).toFixed(1);
+                    const liveRate = rateFromTotalHours(liveHours);
+                    if (liveRate > 0) {
                         const salForToday = getWorkerSalaryForDate(currentUser, today);
-                        const earnedSoFar = Math.round((Number(rec.rate) || 0) * getDailyRate(salForToday, today));
-                        calcEl.textContent = `Hozircha: ${rec.rate} kun (${formatShortMoney(earnedSoFar)})`;
+                        const earnedSoFar = Math.round(liveRate * getDailyRate(salForToday, today));
+                        calcEl.textContent = `Hozircha: ${liveRate} kun (${formatShortMoney(earnedSoFar)})`;
                     } else {
-                        calcEl.textContent = 'Ish tugaganda ko‘rinadi';
+                        calcEl.textContent = `2 soatga yetmagan (${liveHours} soat = 0 kun)`;
                     }
                 }
 
@@ -3084,13 +3416,19 @@
                     outBtn.disabled = true;
                     outBtn.classList.add('opacity-40', 'cursor-not-allowed');
                 }
-                const hrs = rec.hours || +(Number(rec.rate || 1) * 10).toFixed(1);
+                const hrs = Number(rec.hours || 0);
                 const salForToday = getWorkerSalaryForDate(currentUser, today);
                 const earnedToday = Math.round((Number(rec.rate) || 0) * getDailyRate(salForToday, today));
                 if (timerEl) timerEl.textContent = `Jami: ${hrs} soat`;
-                if (calcEl) calcEl.textContent = `${rec.rate} kun • ${formatMoney(earnedToday)}`;
+                if (calcEl) {
+                    calcEl.textContent = Number(rec.rate) > 0
+                        ? `${rec.rate} kun • ${formatMoney(earnedToday)}`
+                        : `0 kun (<2 soat ishlangan)`;
+                }
                 if (badgeEl) {
-                    badgeEl.textContent = `✅ ${sessions.length}-smena yakunlandi • Boshqa ish bo‘lsa qo‘shimcha boshlang`;
+                    badgeEl.textContent = Number(rec.rate) > 0
+                        ? `✅ ${sessions.length}-smena yakunlandi • Boshqa ish bo‘lsa qo‘shimcha boshlang`
+                        : `⚠️ 2 soatga yetmagani uchun pul yozilmadi • Ishni davom ettirish mumkin`;
                     badgeEl.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/35 text-[11px] text-sky-200 font-medium';
                 }
             }
@@ -3236,7 +3574,7 @@
             rec.timeOut = nowTime;
             rec.hours = totalHours;
             rec.rate = totalRate;
-            rec.locked = true;
+            rec.locked = totalRate > 0;
 
             const activeAfterMe = Object.entries(appState.attendance[today] || {}).some(([wid, r]) => {
                 return Number(wid) !== Number(currentUser.id) && Boolean(getActiveOpenSession(r));
@@ -3245,17 +3583,24 @@
 
             const salForToday = getWorkerSalaryForDate(currentUser, today);
             const earnedToday = Math.round(totalRate * getDailyRate(salForToday, today));
+            const shortWarn = totalRate === 0
+                ? `\n⚠️ <b>Eslatma:</b> Jami ish vaqti ${totalHours} soat (2 soatga yetmagani uchun 0 kun hisoblandi).`
+                : '';
             const tgMsg =
                 `🔴 <b>ISHDAN KETDI (${shiftNum}-SMENA YAKUNLANDI)</b>\n` +
                 `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
                 `📅 <b>Sana:</b> ${today}\n` +
                 `⏰ <b>Smena vaqti:</b> ${openSession.timeIn} – ${nowTime} (${openSession.hours} soat)\n` +
                 `⏱️ <b>Bugungi jami:</b> ${totalHours} soat (${totalRate} kun)\n` +
-                `💰 <b>Bugungi hisob:</b> ${formatMoney(earnedToday)}\n` +
+                `💰 <b>Bugungi hisob:</b> ${formatMoney(earnedToday)}` +
+                (pendingWorkPhotoData ? `\n📸 <b>Bajarilgan ish fotosi biriktirildi!</b>` : '') +
+                shortWarn +
                 (isLastWorkerToday ? `\n🏁 <b>Oxirgi ishchi ishini tugatdi — BUGUNGI ISH TUGATILDI!</b>` : '');
 
             addAdminNotification(
-                shiftNum > 1
+                totalRate === 0
+                    ? `⚠️ ${currentUser.name} chiqdi (${nowTime}) — Jami ${totalHours} soat (<2 soat, 0 kun)`
+                    : shiftNum > 1
                     ? `🔴 ${currentUser.name} ${shiftNum}-smenani tugatdi (${nowTime}) — Jami: ${totalHours} soat (${totalRate} kun)`
                     : isLastWorkerToday
                     ? `🏁 ${currentUser.name} ishni tugatdi (${nowTime}, ${totalRate} kun) — BUGUNGI ISH TUGATILDI!`
@@ -3263,13 +3608,43 @@
                 tgMsg
             );
 
+            if (pendingWorkPhotoData) {
+                const photoCaption = `📸 ${currentUser.name} — Bajarilgan ish fotosi (${today} ${nowTime})`;
+                appState.workPhotos.unshift({
+                    id: Date.now(),
+                    workerId: currentUser.id,
+                    workerName: currentUser.name,
+                    date: today,
+                    time: nowTime,
+                    image: pendingWorkPhotoData
+                });
+                if (appState.workPhotos.length > 30) appState.workPhotos.length = 30;
+                appState.messages.push({
+                    id: Date.now() + 3,
+                    channel: 'group',
+                    senderRole: 'worker',
+                    senderId: currentUser.id,
+                    senderName: currentUser.name,
+                    type: 'image',
+                    content: pendingWorkPhotoData,
+                    time: nowTime
+                });
+                sendTelegramPhoto(pendingWorkPhotoData, photoCaption);
+                pendingWorkPhotoData = null;
+                const stEl = document.getElementById('workerPhotoProofStatus');
+                if (stEl) stEl.textContent = 'Ish natijasi rasmini biriktirish mumkin';
+            }
+
             saveState();
             const alertBanner = document.getElementById('workerCheckoutAlertBanner');
             if (alertBanner) alertBanner.classList.add('hidden');
-            document.getElementById('workerGpsResult').textContent =
-                `🏁 ${shiftNum}-smena tugatildi (${openSession.hours} soat). Bugungi jami: ${totalHours} soat (${totalRate} kun).`;
+            document.getElementById('workerGpsResult').textContent = totalRate === 0
+                ? `⚠️ ${shiftNum}-smena tugatildi (${totalHours} soat). Kamida 2 soat bo‘lmagani uchun 0 kun hisoblandi.`
+                : `🏁 ${shiftNum}-smena tugatildi (${openSession.hours} soat). Bugungi jami: ${totalHours} soat (${totalRate} kun).`;
             renderWorkerPanel();
-            showToast(`✅ ${shiftNum}-smena yakunlandi! Jami: ${totalRate} kun`);
+            showToast(totalRate === 0
+                ? `⚠️ ${totalHours} soat — 2 soatga yetmagani uchun 0 kun!`
+                : `✅ ${shiftNum}-smena yakunlandi! Jami: ${totalRate} kun`);
         }
 
         function renderWorkerPanel() {
@@ -3347,35 +3722,200 @@
             `).join('') : `<div class="text-xs text-slate-400 text-center">Zayavkalar yo'q</div>`;
         }
 
-        document.getElementById('workerRequestForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const type = document.getElementById('wReqType').value;
-            const amount = document.getElementById('wReqAmount').value;
-            const reason = document.getElementById('wReqReason').value.trim();
-            if (!reason) return;
+        // 1. EXCEL (CSV) OYLIK HISOBOTNI YUKLAB OLISH
+        function exportMonthlyExcelCSV() {
+            const mSel = document.getElementById('adminCalMonthSelect');
+            const monthKey = (mSel && mSel.value) ? mSel.value : getTodayStr().slice(0, 7);
+            const rows = [
+                ['Ishchi ismi', 'Oylik stavka (so\'m)', 'Shu oyda ishlagan kun', 'Shu oyda ishlagan soat', 'Shu oylik hisob (so\'m)', 'Avanslar (so\'m)', 'Jarimalar (so\'m)', 'Bonuslar (so\'m)', 'Yakuniy qoldiq (so\'m)']
+            ];
 
-            appState.requests.unshift({
-                id: Date.now(),
-                workerId: currentUser.id,
-                workerName: currentUser.name,
-                type,
-                amount,
-                reason,
-                status: 'Kutilmoqda',
-                date: getTodayStr()
+            (appState.workers || []).forEach(w => {
+                let mDays = 0;
+                let mHours = 0;
+                let mEarned = 0;
+                Object.entries(appState.attendance || {}).forEach(([dateKey, dayObj]) => {
+                    if (dateKey.startsWith(monthKey) && dayObj && dayObj[w.id] && dayObj[w.id].rate > 0) {
+                        const r = Number(dayObj[w.id].rate);
+                        const hrs = Number(dayObj[w.id].hours || +(r * 10).toFixed(1));
+                        const salD = getWorkerSalaryForDate(w, dateKey);
+                        mDays += r;
+                        mHours += hrs;
+                        mEarned += Math.round(r * getDailyRate(salD, dateKey));
+                    }
+                });
+                const mAdv = (appState.transactions || []).filter(t => t.workerId === w.id && t.type === 'advance' && (t.date || '').startsWith(monthKey)).reduce((s, t) => s + Number(t.amount || 0), 0);
+                const mPen = (appState.transactions || []).filter(t => t.workerId === w.id && t.type === 'penalty' && (t.date || '').startsWith(monthKey)).reduce((s, t) => s + Number(t.amount || 0), 0);
+                const mBon = (appState.transactions || []).filter(t => t.workerId === w.id && t.type === 'bonus' && (t.date || '').startsWith(monthKey)).reduce((s, t) => s + Number(t.amount || 0), 0);
+                const mBal = mEarned + mBon - mAdv - mPen;
+
+                rows.push([
+                    w.name,
+                    w.monthlySalary,
+                    +mDays.toFixed(2),
+                    +mHours.toFixed(1),
+                    mEarned,
+                    mAdv,
+                    mPen,
+                    mBon,
+                    mBal
+                ]);
             });
-            const tgMsg =
-                `📩 <b>YANGI ZAYAVKA KELDI</b>\n` +
-                `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
-                `📋 <b>Turi:</b> ${type.toUpperCase()} ${amount ? '(' + (type === 'avans' ? formatMoney(amount) : amount + ' kun') + ')' : ''}\n` +
-                `💬 <b>Sabab:</b> ${reason}`;
 
-            addAdminNotification(`📩 Yangi zayavka (${currentUser.name}): ${type} - ${reason}`, tgMsg);
+            const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SamRaf_Hisobot_${monthKey}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`📥 ${monthKey} oylik Excel hisoboti yuklab olindi!`);
+        }
+
+        // 2. OMBOR VA MATERIALLAR NAZORATI (SKLAD)
+        document.getElementById('addWarehouseItemForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('whItemName').value.trim();
+            const qty = Number(document.getElementById('whItemQty').value) || 0;
+            const unit = document.getElementById('whItemUnit').value;
+            if (!name || qty <= 0) return;
+
+            const existing = appState.warehouse.find(i => i.name.toLowerCase() === name.toLowerCase() && i.unit === unit);
+            if (existing) {
+                existing.qty = +(existing.qty + qty).toFixed(2);
+                existing.updatedAt = `${getTodayStr()} ${getTimeStr()}`;
+            } else {
+                appState.warehouse.unshift({
+                    id: Date.now(),
+                    name,
+                    qty,
+                    unit,
+                    updatedAt: `${getTodayStr()} ${getTimeStr()}`
+                });
+            }
+            sendTelegramMessage(`📦 <b>OMBORGA MATERIAL KIRITILDI</b>\n🧱 <b>Material:</b> ${name}\n➕ <b>Miqdor:</b> +${qty} ${unit}`);
             saveState();
             this.reset();
-            renderWorkerPanel();
-            showToast('✅ Zayavka Boshliqqa va Telegramga yuborildi!');
+            renderWarehouseList();
+            showToast(`✅ Ombor yangilandi: ${name}`);
         });
+
+        function adjustWarehouseQty(itemId, delta) {
+            const item = appState.warehouse.find(i => i.id === itemId);
+            if (!item) return;
+            item.qty = Math.max(0, +(item.qty + delta).toFixed(2));
+            item.updatedAt = `${getTodayStr()} ${getTimeStr()}`;
+            if (item.qty <= 3) {
+                sendTelegramMessage(`⚠️ <b>OMBORDAGI MATERIAL KAM QOLDI!</b>\n🧱 <b>Material:</b> ${item.name}\n📉 <b>Qoldiq:</b> ${item.qty} ${item.unit}`);
+            }
+            saveState();
+            renderWarehouseList();
+        }
+
+        function deleteWarehouseItem(itemId) {
+            appState.warehouse = appState.warehouse.filter(i => i.id !== itemId);
+            saveState();
+            renderWarehouseList();
+        }
+
+        function renderWarehouseList() {
+            const box = document.getElementById('warehouseItemsList');
+            if (!box) return;
+            if (!appState.warehouse || appState.warehouse.length === 0) {
+                box.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-2">Omborda hali materiallar kiritilmagan</div>`;
+                return;
+            }
+            box.innerHTML = appState.warehouse.map(item => {
+                const isLow = Number(item.qty) <= 3;
+                return `
+                <div class="p-2.5 rounded-2xl bg-slate-900/60 border ${isLow ? 'border-rose-400/50' : 'border-white/10'} flex justify-between items-center gap-2 text-xs">
+                    <div class="min-w-0">
+                        <div class="font-bold text-white truncate">${item.name} ${isLow ? '<span class="text-[10px] text-rose-300 font-semibold">(Kam qoldi!)</span>' : ''}</div>
+                        <div class="text-[10px] text-slate-400">Yangilandi: ${item.updatedAt || ''}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="adjustWarehouseQty(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-rose-500/25 text-rose-200 font-bold">-</button>
+                        <span class="px-2 py-0.5 rounded-lg bg-slate-800 font-extrabold ${isLow ? 'text-rose-300' : 'text-emerald-300'}">${item.qty} ${item.unit}</span>
+                        <button type="button" onclick="adjustWarehouseQty(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-emerald-500/25 text-emerald-200 font-bold">+</button>
+                        <button type="button" onclick="deleteWarehouseItem(${item.id})" class="px-1.5 py-0.5 rounded-lg bg-white/10 text-slate-400 text-[10px]">✕</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // 3. BAJARILGAN ISH FOTOSI (PHOTO REPORT) VA TELEGRAMGA RASM YUBORISH
+        let pendingWorkPhotoData = null;
+
+        function handleWorkerPhotoProofSelect(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 900;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    pendingWorkPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+                    const stEl = document.getElementById('workerPhotoProofStatus');
+                    if (stEl) stEl.textContent = '✅ Rasm tayyor! "Ishdan ketdim" bosilganda yoki hozir yuboriladi';
+
+                    const today = getTodayStr();
+                    const rec = appState.attendance[today] && appState.attendance[today][currentUser.id];
+                    if (!getActiveOpenSession(rec)) {
+                        const nowTime = getTimeStr();
+                        const cap = `📸 ${currentUser.name} — Bajarilgan ish fotosi (${today} ${nowTime})`;
+                        appState.messages.push({
+                            id: Date.now(),
+                            channel: 'group',
+                            senderRole: 'worker',
+                            senderId: currentUser.id,
+                            senderName: currentUser.name,
+                            type: 'image',
+                            content: pendingWorkPhotoData,
+                            time: nowTime
+                        });
+                        addAdminNotification(cap, false);
+                        sendTelegramPhoto(pendingWorkPhotoData, cap);
+                        pendingWorkPhotoData = null;
+                        if (stEl) stEl.textContent = '✅ Rasm Boshliqqa va Telegramga yuborildi!';
+                        saveState();
+                        showToast('📸 Bajarilgan ish fotosi yuborildi!');
+                    } else {
+                        showToast('📷 Rasm biriktirildi! "Ishdan ketdim" bosilganda yuboriladi.');
+                    }
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function sendTelegramPhoto(base64DataUrl, caption) {
+            const token = (appState.cloudSettings.tgBotToken || DEFAULT_TG_TOKEN).trim();
+            const chatId = (appState.cloudSettings.tgChatId || DEFAULT_TG_CHAT_ID).trim();
+            if (!token || !chatId || !base64DataUrl) return;
+            try {
+                const res = await fetch(base64DataUrl);
+                const blob = await res.blob();
+                const fd = new FormData();
+                fd.append('chat_id', chatId);
+                fd.append('photo', blob, 'work-report.jpg');
+                fd.append('caption', caption);
+                await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+                    method: 'POST',
+                    body: fd
+                });
+            } catch (e) {
+                await sendTelegramMessage(caption);
+            }
+        }
 
         // STARTUP
         if (currentUser) {
