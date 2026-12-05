@@ -368,7 +368,7 @@
                 <div class="rounded-3xl p-4 bg-amber-950/35 border-2 border-amber-400/45 shadow-lg space-y-3">
                     <div>
                         <h3 class="text-sm font-extrabold text-amber-300 flex items-center gap-1.5">🚨 Barcha ishchilarga e’lon / buyruq qo‘shish</h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">E’lon barcha ishchilar ekranining tepasida, Gruppada va Telegram kanalida chiqadi.</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">E’lon barcha ishchilar ekranining tepasida va Gruppa chatida chiqadi.</p>
                     </div>
                     <form id="announcementForm" class="space-y-2.5">
                         <input type="text" id="announcementTextInput" required placeholder="Masalan: Ertaga 07:30 da Registon yoniga kelsin!" class="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-xs text-white">
@@ -412,19 +412,12 @@
             <div id="admin-sozlamalar" class="hidden space-y-4">
                 <div class="liquid-card rounded-3xl p-4 space-y-3 border border-emerald-400/25">
                     <div class="flex justify-between items-center">
-                        <h3 class="text-sm font-semibold text-white">🔄 Online Sinxronizatsiya va Telegram</h3>
+                        <h3 class="text-sm font-semibold text-white">🔄 Online Sinxronizatsiya (Bulutli baza)</h3>
                         <span id="fbStatusText" class="text-[11px] text-emerald-300 font-medium">Ulangan</span>
                     </div>
-                    <p class="text-[11px] text-slate-300">Barcha qurilmalar (Boshliq, Prorab, Ishchilar) avtomatik sinxronlanadi va barcha hodisalar Telegram kanalingizga boradi.</p>
+                    <p class="text-[11px] text-slate-300">Barcha qurilmalar (Boshliq, Prorab, Ishchilar) avtomatik sinxronlanadi.</p>
                     <input type="text" id="firebaseUrlInput" placeholder="Firebase URL" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="tgBotTokenInput" placeholder="Telegram Bot Token" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                        <input type="text" id="tgChatIdInput" placeholder="Kanal yoki Chat ID" class="liquid-input w-full px-3.5 py-2.5 rounded-xl text-xs text-white">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="saveCloudAndTgSettings()" class="liquid-btn-primary py-2.5 rounded-xl text-xs font-semibold text-white">Saqlash va Ulash</button>
-                        <button onclick="testTelegramSend()" class="py-2.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/30 text-xs font-semibold">TG Test</button>
-                    </div>
+                    <button onclick="saveCloudAndTgSettings()" class="liquid-btn-primary w-full py-2.5 rounded-xl text-xs font-semibold text-white">Saqlash va Ulash</button>
                 </div>
 
                 <div class="liquid-card rounded-3xl p-4 space-y-3">
@@ -909,9 +902,8 @@
                 <button onclick="closePayslipModal()" class="w-8 h-8 rounded-full bg-white/10 text-slate-300">✕</button>
             </div>
             <div id="payslipBody" class="space-y-2 text-xs max-h-96 overflow-y-auto pr-1"></div>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" id="payslipSendTgBtn" class="py-2.5 rounded-xl bg-sky-500/25 text-sky-200 border border-sky-400/40 font-bold text-xs">📨 Telegramga</button>
-                <button type="button" onclick="closePayslipModal()" class="py-2.5 rounded-xl bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 font-bold text-xs">Yopish</button>
+            <div class="pt-1">
+                <button type="button" onclick="closePayslipModal()" class="w-full py-2.5 rounded-xl bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 font-bold text-xs">Yopish</button>
             </div>
         </div>
     </div>
@@ -924,8 +916,6 @@
         }
 
         const DEFAULT_FIREBASE_URL = 'https://samraf-davomat-default-rtdb.firebaseio.com';
-        const DEFAULT_TG_TOKEN = '8742428311:AAG14bQ5e-G3D0pQ23t2T5H1p_aJ4a18h1I';
-        const DEFAULT_TG_CHAT_ID = '@samraf_davomat';
         const MIN_PAID_HOURS = 2.0;
 
         function getTodayStr() {
@@ -991,9 +981,7 @@
                 prorabPass: '555'
             },
             cloudSettings: {
-                firebaseUrl: DEFAULT_FIREBASE_URL,
-                tgBotToken: DEFAULT_TG_TOKEN,
-                tgChatId: DEFAULT_TG_CHAT_ID
+                firebaseUrl: DEFAULT_FIREBASE_URL
             },
             workLocation: {
                 lat: null,
@@ -1034,10 +1022,6 @@
             if (!appState.authSettings.prorabPass) appState.authSettings.prorabPass = '555';
             if (!appState.cloudSettings) appState.cloudSettings = { ...defaultState.cloudSettings };
             if (!appState.cloudSettings.firebaseUrl) appState.cloudSettings.firebaseUrl = DEFAULT_FIREBASE_URL;
-            if (!appState.cloudSettings.tgBotToken || !appState.cloudSettings.tgBotToken.includes(':')) {
-                appState.cloudSettings.tgBotToken = DEFAULT_TG_TOKEN;
-            }
-            if (!appState.cloudSettings.tgChatId) appState.cloudSettings.tgChatId = DEFAULT_TG_CHAT_ID;
             if (!appState.workLocation) appState.workLocation = { lat: null, lng: null, radius: 150 };
             if (!Array.isArray(appState.workers)) {
                 appState.workers = appState.workersCleared ? [] : JSON.parse(JSON.stringify(defaultState.workers));
@@ -1175,15 +1159,12 @@
                 const res = await fetch(`${url}/samrafData.json`);
                 const remote = await res.json();
                 if (remote && typeof remote === 'object') {
-                    const localSettings = { ...appState.cloudSettings };
                     appState = { ...appState, ...remote };
                     if (remote.workersCleared && (!remote.workers || remote.workers.length === 0)) {
                         appState.workers = [];
                         appState.workersCleared = true;
                     }
                     ensureStateDefaults();
-                    if (!appState.cloudSettings.tgBotToken) appState.cloudSettings.tgBotToken = localSettings.tgBotToken || DEFAULT_TG_TOKEN;
-                    if (!appState.cloudSettings.tgChatId) appState.cloudSettings.tgChatId = localSettings.tgChatId || DEFAULT_TG_CHAT_ID;
                     localStorage.setItem('samraf_davomat_v1', JSON.stringify(appState));
 
                     const newNotifs = appState.adminNotifications || [];
@@ -1254,53 +1235,7 @@
             }
         }
 
-        async function sendTelegramMessage(text, showDebugToast = false) {
-            const token = (appState.cloudSettings.tgBotToken || DEFAULT_TG_TOKEN).trim();
-            const chatId = (appState.cloudSettings.tgChatId || DEFAULT_TG_CHAT_ID).trim();
-            if (!token || !chatId) {
-                if (showDebugToast) showToast('❌ Telegram Token yoki Kanal ID kiritilmagan!');
-                return false;
-            }
-            try {
-                let res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        chat_id: chatId,
-                        text: text,
-                        parse_mode: 'HTML',
-                        disable_web_page_preview: true
-                    })
-                });
-                let data = await res.json().catch(() => ({}));
-                if (!data.ok) {
-                    const plainText = text.replace(/<[^>]*>/g, '');
-                    res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            chat_id: chatId,
-                            text: plainText,
-                            disable_web_page_preview: true
-                        })
-                    });
-                    data = await res.json().catch(() => ({}));
-                }
-                if (!data.ok) {
-                    const errDesc = data.description || 'Nomaʼlum Telegram xatosi';
-                    console.warn('Telegram API error:', errDesc);
-                    if (showDebugToast) showToast(`❌ Telegram xatosi: ${errDesc}`);
-                    return false;
-                }
-                return true;
-            } catch (e) {
-                console.warn('Telegram send error:', e);
-                if (showDebugToast) showToast('❌ Internet yoki Telegram bloklangan (VPN kerak bo‘lishi mumkin)');
-                return false;
-            }
-        }
-
-        function addAdminNotification(text, tgFormattedText = null) {
+        function addAdminNotification(text) {
             appState.adminNotifications.unshift({
                 id: Date.now() + Math.random(),
                 time: `${getTodayStr()} ${getTimeStr()}`,
@@ -1308,12 +1243,6 @@
             });
             if (appState.adminNotifications.length > 50) appState.adminNotifications.length = 50;
             lastNotifCount = appState.adminNotifications.length;
-            if (tgFormattedText !== false) {
-                const msgToTg = typeof tgFormattedText === 'string'
-                    ? tgFormattedText
-                    : `🔔 <b>SamRaf Davomat</b>\n${text}\n🕒 <i>${getTodayStr()} ${getTimeStr()}</i>`;
-                sendTelegramMessage(msgToTg);
-            }
         }
 
         function addWorkerNotification(workerId, text, type = 'info') {
@@ -1472,8 +1401,6 @@
             renderManualAttHistory();
             renderWarehouseList();
             document.getElementById('firebaseUrlInput').value = appState.cloudSettings.firebaseUrl || '';
-            document.getElementById('tgBotTokenInput').value = appState.cloudSettings.tgBotToken || '';
-            document.getElementById('tgChatIdInput').value = appState.cloudSettings.tgChatId || '';
             document.getElementById('setAdminLogin').value = appState.authSettings.adminLogin || 'admin';
             document.getElementById('setAdminPass').value = appState.authSettings.adminPass || '777';
             document.getElementById('setProrabLogin').value = appState.authSettings.prorabLogin || 'prorab';
@@ -1544,12 +1471,11 @@
                 addWorkerNotification(w.id, `🚨 Boshliq e'loni: ${text}`, 'announcement');
             });
 
-            sendTelegramMessage(`🚨 <b>BARCHA ISHCHILARGA E'LON / BUYRUQ</b>\n\n📢 ${text}\n⏳ Muddati: ${exp.label}\n👤 Yubordi: ${senderName}`);
             saveState();
             this.reset();
             renderAdminAnnouncementsList();
             renderAdminChatMessages();
-            showToast("📢 E'lon barcha ishchilarga va Telegramga yuborildi!");
+            showToast("📢 E'lon barcha ishchilarga yuborildi!");
         });
 
         function deleteAnnouncement(id) {
@@ -1698,21 +1624,14 @@
             };
 
             const msg = `📅 ${wName} uchun ${dateStr} davomati qo‘lda kiritildi: ${timeIn} – ${timeOut} (${hours} soat, ${rate} kun)`;
-            const tgMsg =
-                `📅 <b>DAVOMAT QO‘LDA KIRITILDI</b>\n` +
-                `👤 <b>Ishchi:</b> ${wName}\n` +
-                `🗓️ <b>Sana:</b> ${dateStr}\n` +
-                `⏰ <b>Vaqt:</b> ${timeIn} – ${timeOut} (${hours} soat)\n` +
-                `📊 <b>Stavka:</b> ${rate} kun 🔒\n` +
-                `✍️ <b>Kiritdi:</b> ${currentUser ? currentUser.name : 'Boshliq'}`;
 
-            addAdminNotification(msg, tgMsg);
+            addAdminNotification(msg);
             addWorkerNotification(workerId, msg, 'info');
             saveState();
             renderAttendanceList();
             renderAdminCalendarWidget();
             renderManualAttHistory();
-            showToast('✅ Davomat saqlandi va Telegramga yuborildi!');
+            showToast('✅ Davomat saqlandi!');
         });
 
         function renderManualAttHistory() {
@@ -2150,7 +2069,6 @@
             saveState();
             drawWorkMarker(appState.workLocation.lat, appState.workLocation.lng, appState.workLocation.radius || 150);
             drawAllOrdersAndWorkersOnMap();
-            sendTelegramMessage(`📍 <b>ISH JOYI (OBYEKT) GPS BELGILANDI</b>\n🌐 Koordinata: <code>${appState.workLocation.lat}, ${appState.workLocation.lng}</code>\n📏 Ruxsat etilgan radius: ${appState.workLocation.radius || 150} metr\n🗺️ <a href="https://maps.google.com/?q=${appState.workLocation.lat},${appState.workLocation.lng}">Xaritada ko‘rish</a>`);
             showToast('📍 Ish joyi nuqtasi belgilandi!');
         }
 
@@ -2357,21 +2275,7 @@
                         time: getTimeStr()
                     });
                 }
-                const wNames = assignedIds.map(id => (appState.workers.find(x => x.id === id) || {}).name).filter(Boolean).join(', ');
-                const gpsLine = orderCoords
-                    ? `\n📍 <b>Obyekt GPS:</b> <a href="https://maps.google.com/?q=${orderCoords.lat},${orderCoords.lng}">Xaritada ko‘rish</a>`
-                    : '';
-                const tgMsg =
-                    `🏗️ <b>YANGI ZAKAZ QO‘SHILDI</b>\n` +
-                    `📌 <b>Nomi:</b> ${title}\n` +
-                    `👤 <b>Klent:</b> ${client} ${phone ? '(' + phone + ')' : ''}\n` +
-                    `📅 <b>Muddat:</b> ${deadline}\n` +
-                    `💰 <b>Kelishilgan summa:</b> ${formatMoney(totalPrice)}\n` +
-                    `💵 <b>1-avans:</b> ${formatMoney(advance)}\n` +
-                    `👷 <b>Ishchilar:</b> ${wNames || 'Biriktirilmagan'}` +
-                    gpsLine;
-
-                addAdminNotification(`🏗️ Yangi zakaz: ${title} (${client}) - ${formatMoney(totalPrice)}`, tgMsg);
+                addAdminNotification(`🏗️ Yangi zakaz: ${title} (${client}) - ${formatMoney(totalPrice)}`);
                 saveState();
                 this.reset();
                 clearOrderSelectedGps();
@@ -2539,7 +2443,7 @@
             o.materialCost = Number(document.getElementById('editOrderMaterialCost').value) || 0;
             o.desc = document.getElementById('editOrderDesc').value.trim();
 
-            addAdminNotification(`✏️ Zakaz tahrirlandi: ${o.title} (${o.client})`, `✏️ <b>ZAKAZ TAHRIRLANDI</b>\n📌 <b>Nomi:</b> ${o.title}\n👤 <b>Klent:</b> ${o.client}\n💰 <b>Summa:</b> ${formatMoney(o.totalPrice)}`);
+            addAdminNotification(`✏️ Zakaz tahrirlandi: ${o.title} (${o.client})`);
             saveState();
             closeEditOrderModal();
             renderOrdersList();
@@ -2580,14 +2484,7 @@
                 time: getTimeStr()
             });
 
-            const tgMsg =
-                `💵 <b>ZAKAZ UCHUN KEYINGI TO‘LOV (${payNum}-AVANS)</b>\n` +
-                `📌 <b>Zakaz:</b> ${o.title} (${o.client})\n` +
-                `➕ <b>Berilgan pul:</b> ${formatMoney(amount)}\n` +
-                `✅ <b>Jami to‘langan:</b> ${formatMoney(o.advance)}\n` +
-                `⏳ <b>Mijozdan qoldiq:</b> ${formatMoney(remaining)}`;
-
-            addAdminNotification(`💵 ${o.title} (${o.client}) — ${payNum}-avans: +${formatMoney(amount)} (Qoldiq: ${formatMoney(remaining)})`, tgMsg);
+            addAdminNotification(`💵 ${o.title} (${o.client}) — ${payNum}-avans: +${formatMoney(amount)} (Qoldiq: ${formatMoney(remaining)})`);
             saveState();
             renderOrdersList();
             renderFinanceSection();
@@ -2598,7 +2495,7 @@
             const o = appState.orders.find(x => x.id === id);
             if (!o) return;
             o.status = 'Tayyor';
-            addAdminNotification(`✅ Zakaz tayyor bo'ldi: ${o.title} (${o.client})`, `✅ <b>ZAKAZ TAYYOR BO‘LDI!</b>\n📌 <b>Zakaz:</b> ${o.title}\n👤 <b>Klent:</b> ${o.client}`);
+            addAdminNotification(`✅ Zakaz tayyor bo'ldi: ${o.title} (${o.client})`);
             saveState();
             renderOrdersList();
         }
@@ -2692,14 +2589,9 @@
                 });
             }
             const resMsg = `📩 Zayavka (${req.type}) ${req.status.toLowerCase()}: ${req.reason}`;
-            const tgMsg =
-                `${approved ? '✅' : '❌'} <b>ZAYAVKA ${req.status.toUpperCase()}</b>\n` +
-                `👤 <b>Ishchi:</b> ${req.workerName}\n` +
-                `📋 <b>Turi:</b> ${req.type.toUpperCase()} ${req.amount ? '(' + (req.type === 'avans' ? formatMoney(req.amount) : req.amount) + ')' : ''}\n` +
-                `💬 <b>Sabab:</b> ${req.reason}`;
 
             addWorkerNotification(req.workerId, resMsg, approved ? 'bonus' : 'penalty');
-            addAdminNotification(`${approved ? '✅' : '❌'} ${req.workerName} zayavkasi ${req.status.toLowerCase()}`, tgMsg);
+            addAdminNotification(`${approved ? '✅' : '❌'} ${req.workerName} zayavkasi ${req.status.toLowerCase()}`);
             saveState();
             renderAdminRequests();
             renderFinanceSection();
@@ -2724,20 +2616,14 @@
                 time: getTimeStr()
             });
 
-            const tgMsg =
-                `📩 <b>YANGI ZAYAVKA / SO‘ROV</b>\n` +
-                `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
-                `📋 <b>Turi:</b> ${type.toUpperCase()} ${amount ? '(' + amount + ')' : ''}\n` +
-                `💬 <b>Izoh:</b> ${reason}`;
-
-            addAdminNotification(`📩 ${currentUser.name} zayavka yubordi (${type}): ${reason}`, tgMsg);
+            addAdminNotification(`📩 ${currentUser.name} zayavka yubordi (${type}): ${reason}`);
             saveState();
             this.reset();
             renderWorkerPanel();
-            showToast('✅ Zayavkangiz boshliqqa va Telegramga yuborildi!');
+            showToast('✅ Zayavkangiz boshliqqa yuborildi!');
         });
 
-        // CHAT (GRUPPA VA SHAXSIY + TELEGRAM FORWARD)
+        // CHAT (GRUPPA VA SHAXSIY)
         function setAdminChatMode(mode) {
             adminChatMode = mode;
             document.getElementById('adminChatModeGroup').className = mode === 'group'
@@ -2864,7 +2750,6 @@
             const isAdmin = who === 'admin';
             const channel = isAdmin ? adminChatMode : workerChatMode;
             const workerId = isAdmin ? Number(document.getElementById('adminChatWorkerSelect').value) : currentUser.id;
-            const targetWorker = appState.workers.find(w => w.id === workerId);
             const senderName = currentUser.name;
 
             appState.messages.push({
@@ -2879,18 +2764,14 @@
                 time: getTimeStr()
             });
 
-            const channelLabel = channel === 'group'
-                ? '👥 Gruppa chat'
-                : `💬 Shaxsiy chat (${isAdmin ? 'Boshliq ➔ ' + (targetWorker ? targetWorker.name : 'Ishchi') : senderName + ' ➔ Boshliq'})`;
             const bodyPreview = type === 'text'
                 ? content
                 : type === 'image' ? '📷 Rasm yuborildi'
                 : type === 'video' ? '🎥 Video yuborildi'
                 : '🎤 Ovozli xabar yuborildi';
 
-            sendTelegramMessage(`💬 <b>${channelLabel}</b>\n👤 <b>${senderName}:</b> ${bodyPreview}`);
             if (!isAdmin) {
-                addAdminNotification(`💬 ${senderName}: ${bodyPreview}`, false);
+                addAdminNotification(`💬 ${senderName}: ${bodyPreview}`);
             }
 
             saveState();
@@ -2901,20 +2782,9 @@
         // SOZLAMALAR
         function saveCloudAndTgSettings() {
             appState.cloudSettings.firebaseUrl = document.getElementById('firebaseUrlInput').value.trim() || DEFAULT_FIREBASE_URL;
-            appState.cloudSettings.tgBotToken = document.getElementById('tgBotTokenInput').value.trim() || DEFAULT_TG_TOKEN;
-            appState.cloudSettings.tgChatId = document.getElementById('tgChatIdInput').value.trim() || DEFAULT_TG_CHAT_ID;
             localStorage.setItem('samraf_davomat_v1', JSON.stringify(appState));
             pushStateToFirebase(true);
-            showToast('✅ Online baza va Telegram sozlamalari saqlandi!');
-        }
-
-        async function testTelegramSend() {
-            saveCloudAndTgSettings();
-            showToast('⏳ Telegramga yuborilmoqda...');
-            const ok = await sendTelegramMessage('✅ <b>SamRaf Davomat</b>: Telegram kanali muvaffaqiyatli ulandi!', true);
-            if (ok) {
-                showToast('📨 Telegram kanaliga test xabar yuborildi!');
-            }
+            showToast('✅ Online baza sozlamalari saqlandi!');
         }
 
         function saveRoleCredentials() {
@@ -2957,13 +2827,7 @@
             appState.workers.push(newWorker);
             appState.workersCleared = false;
 
-            const tgMsg =
-                `👷 <b>YANGI ISHCHI QO‘SHILDI</b>\n` +
-                `👤 <b>Ismi:</b> ${name}\n` +
-                `🔑 <b>Login:</b> <code>${login}</code> | <b>Parol:</b> <code>${password}</code>\n` +
-                `💰 <b>Oylik stavka:</b> ${formatMoney(monthlySalary)} (${today} dan)`;
-
-            addAdminNotification(`👷 Yangi ishchi qo‘shildi: ${name} (${formatMoney(monthlySalary)})`, tgMsg);
+            addAdminNotification(`👷 Yangi ishchi qo‘shildi: ${name} (${formatMoney(monthlySalary)})`);
             saveState();
             this.reset();
             renderAdminPanel();
@@ -3012,13 +2876,7 @@
             w.salaryHistory.push({ effectiveDate: effDate, salary: newSal });
             w.monthlySalary = newSal;
 
-            const tgMsg =
-                `💵 <b>ISHCHI OYLIGI YANGILANDI</b>\n` +
-                `👤 <b>Ishchi:</b> ${w.name}\n` +
-                `💰 <b>Yangi oylik:</b> ${formatMoney(newSal)}\n` +
-                `📅 <b>Kuchga kirish sanasi:</b> ${effDate}`;
-
-            addAdminNotification(`💵 ${w.name}ning oyligi ${effDate} dan ${formatMoney(newSal)} qilindi`, tgMsg);
+            addAdminNotification(`💵 ${w.name}ning oyligi ${effDate} dan ${formatMoney(newSal)} qilindi`);
             saveState();
             renderAdminPanel();
             showToast(`✅ ${w.name}ning oyligi ${effDate} dan yangilandi!`);
@@ -3031,7 +2889,7 @@
             if (appState.workers.length === 0) {
                 appState.workersCleared = true;
             }
-            addAdminNotification(`🗑️ Ishchi o‘chirildi: ${w.name}`, `🗑️ <b>ISHCHI O‘CHIRILDI</b>\n👤 <b>Ismi:</b> ${w.name}`);
+            addAdminNotification(`🗑️ Ishchi o‘chirildi: ${w.name}`);
             saveState();
             renderAdminPanel();
             showToast(`🗑️ ${w.name} o‘chirildi`);
@@ -3071,24 +2929,18 @@
                 time: nowTime
             });
 
-            let tgMsg = '';
             if (type === 'income') {
-                tgMsg = `💰 <b>KASSAGA PUL TUSHDI</b>\n➕ <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Izoh:</b> ${desc}`;
-                addAdminNotification(`💰 Kassaga tushum: +${formatMoney(amount)} (${desc})`, tgMsg);
+                addAdminNotification(`💰 Kassaga tushum: +${formatMoney(amount)} (${desc})`);
             } else if (type === 'expense') {
-                tgMsg = `💸 <b>KASSADAN XARAJAT / CHIQIM</b>\n➖ <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Izoh:</b> ${desc}`;
-                addAdminNotification(`💸 Kassa xarajati: -${formatMoney(amount)} (${desc})`, tgMsg);
+                addAdminNotification(`💸 Kassa xarajati: -${formatMoney(amount)} (${desc})`);
             } else if (type === 'advance') {
-                tgMsg = `💸 <b>ISHCHIGA AVANS BERILDI</b>\n👤 <b>Ishchi:</b> ${worker.name}\n💵 <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Izoh:</b> ${desc}`;
-                addAdminNotification(`💸 ${worker.name}ga avans: ${formatMoney(amount)} (${desc})`, tgMsg);
+                addAdminNotification(`💸 ${worker.name}ga avans: ${formatMoney(amount)} (${desc})`);
                 addWorkerNotification(worker.id, `💸 Sizga ${formatMoney(amount)} avans berildi (${desc})`, 'advance');
             } else if (type === 'penalty') {
-                tgMsg = `⚠️ <b>ISHCHIGA JARIMA YOZILDI</b>\n👤 <b>Ishchi:</b> ${worker.name}\n➖ <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Sabab:</b> ${desc}`;
-                addAdminNotification(`⚠️ ${worker.name}ga jarima: -${formatMoney(amount)} (${desc})`, tgMsg);
+                addAdminNotification(`⚠️ ${worker.name}ga jarima: -${formatMoney(amount)} (${desc})`);
                 addWorkerNotification(worker.id, `⚠️ Sizga ${formatMoney(amount)} jarima yozildi: ${desc}`, 'penalty');
             } else if (type === 'bonus') {
-                tgMsg = `🎁 <b>ISHCHIGA BONUS YOZILDI</b>\n👤 <b>Ishchi:</b> ${worker.name}\n➕ <b>Summa:</b> ${formatMoney(amount)}\n📝 <b>Sabab:</b> ${desc}`;
-                addAdminNotification(`🎁 ${worker.name}ga bonus: +${formatMoney(amount)} (${desc})`, tgMsg);
+                addAdminNotification(`🎁 ${worker.name}ga bonus: +${formatMoney(amount)} (${desc})`);
                 addWorkerNotification(worker.id, `🎁 Sizga ${formatMoney(amount)} bonus yozildi: ${desc}`, 'bonus');
             }
 
@@ -3097,7 +2949,7 @@
             document.getElementById('workerSelectContainer').classList.add('hidden');
             renderFinanceSection();
             renderAttendanceList();
-            showToast('✅ Pul amaliyoti saqlandi va Telegramga yuborildi!');
+            showToast('✅ Pul amaliyoti saqlandi!');
         });
 
         function getWorkerBalance(workerId) {
@@ -3312,24 +3164,6 @@
                 </div>
             `;
 
-            const tgBtn = document.getElementById('payslipSendTgBtn');
-            if (tgBtn) {
-                tgBtn.onclick = async () => {
-                    const tgMsg =
-                        `🧾 <b>RASMIY OYLIK HISOB-KITOB VEDOMOSTI</b>\n` +
-                        `👤 <b>Ishchi:</b> ${w.name}\n` +
-                        `📅 <b>Davr:</b> ${monthLabel}\n` +
-                        `⏱️ <b>Shu oyda:</b> ${+monthDays.toFixed(2)} kun (${+monthHours.toFixed(1)} soat)\n` +
-                        `💰 <b>Jami ish haqi:</b> ${formatMoney(b.earned)}\n` +
-                        `🎁 <b>Bonus:</b> +${formatMoney(b.bonus)}\n` +
-                        `💸 <b>Avans:</b> -${formatMoney(b.advance)}\n` +
-                        `⚠️ <b>Jarima:</b> -${formatMoney(b.penalty)}\n` +
-                        `💵 <b>QO‘LGA TEGADIGAN QOLDIQ:</b> <b>${formatMoney(b.balance)}</b>`;
-                    await sendTelegramMessage(tgMsg);
-                    showToast(`📨 ${w.name}ning oylik cheki Telegramga yuborildi!`);
-                };
-            }
-
             document.getElementById('payslipModal').classList.remove('hidden');
         }
 
@@ -3397,13 +3231,8 @@
 
             appState.dailyPlans[today][currentUser.id] = choice;
             const label = choice === 'yes' ? '✅ Ha, bugun ishga chiqaman' : "❌ Yo'q, bugun ishga chiqmayman";
-            const tgMsg =
-                `☀️ <b>BUGUNGI ISH REJASI</b>\n` +
-                `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
-                `📋 <b>Javob:</b> ${label}\n` +
-                `📅 <b>Sana:</b> ${today} (${getTimeStr()})`;
 
-            addAdminNotification(`☀️ ${currentUser.name}: ${label}`, tgMsg);
+            addAdminNotification(`☀️ ${currentUser.name}: ${label}`);
             saveState();
 
             const card = document.getElementById('workerPlanCard');
@@ -3479,7 +3308,6 @@
                         '⏰ Soat 18:00 bo‘ldi! Ishni tugatgan bo‘lsangiz "Ishdan ketdim" tugmasini bosing.',
                         'advance'
                     );
-                    sendTelegramMessage(`⏰ <b>18:00 ESLATMA</b>\n👤 <b>${currentUser.name}</b> hali "Ishdan ketdim" tugmasini bosmadi!`);
                     saveState();
                     renderWorkerNotificationsList();
                 }
@@ -3708,26 +3536,12 @@
                 const wObj = appState.workers.find(w => w.id === currentUser.id);
                 if (wObj) wObj.lastGps = { lat, lng, time: `${today} ${nowTime}`, distance: dist };
 
-                const locNote = isExtraShift
-                    ? `Qo‘shimcha obyekt (${shiftNum}-smena)`
-                    : allowedPoints.length > 0 ? `${matchedPlaceName} (${dist} m)` : 'Obyekt nuqtasi belgilanmagan';
-                const mapLink = `https://maps.google.com/?q=${lat},${lng}`;
-                const tgMsg =
-                    `${isExtraShift ? '🔄 <b>QO‘SHIMCHA ISH BOSHLANDI (' + shiftNum + '-SMENA)</b>' : '🟢 <b>ISHGA KELDI</b>'}\n` +
-                    `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
-                    `📅 <b>Sana:</b> ${today}\n` +
-                    `⏰ <b>Vaqt:</b> ${nowTime} (${punctualityTxt})\n` +
-                    `📍 <b>Joylashuv:</b> ${locNote}\n` +
-                    `🗺️ <a href="${mapLink}">Xaritada ko‘rish</a>` +
-                    (isFirstToday ? `\n🚀 <b>Bugun birinchi bo‘lib ishga keldi — ISH BOSHLANDI!</b>` : '');
-
                 addAdminNotification(
                     isExtraShift
                         ? `🔄 ${currentUser.name} qo‘shimcha ${shiftNum}-smenani boshladi (${nowTime})`
                         : isFirstToday
                         ? `🚀 ${currentUser.name} birinchi bo‘lib keldi (${nowTime}, ${punctualityTxt}) — ISH BOSHLANDI!`
-                        : `🟢 ${currentUser.name} ishga keldi (${nowTime}, ${punctualityTxt})`,
-                    tgMsg
+                        : `🟢 ${currentUser.name} ishga keldi (${nowTime}, ${punctualityTxt})`
                 );
                 saveState();
                 resBox.textContent = isExtraShift
@@ -3892,22 +3706,6 @@
             });
             const isLastWorkerToday = !activeAfterMe;
 
-            const salForToday = getWorkerSalaryForDate(currentUser, today);
-            const earnedToday = Math.round(totalRate * getDailyRate(salForToday, today));
-            const shortWarn = totalRate === 0
-                ? `\n⚠️ <b>Eslatma:</b> Jami ish vaqti ${totalHours} soat (2 soatga yetmagani uchun 0 kun hisoblandi).`
-                : '';
-            const tgMsg =
-                `🔴 <b>ISHDAN KETDI (${shiftNum}-SMENA YAKUNLANDI)</b>\n` +
-                `👤 <b>Ishchi:</b> ${currentUser.name}\n` +
-                `📅 <b>Sana:</b> ${today}\n` +
-                `⏰ <b>Smena vaqti:</b> ${openSession.timeIn} – ${nowTime} (${openSession.hours} soat)\n` +
-                `⏱️ <b>Bugungi jami:</b> ${totalHours} soat (${totalRate} kun)\n` +
-                `💰 <b>Bugungi hisob:</b> ${formatMoney(earnedToday)}` +
-                (pendingWorkPhotoData ? `\n📸 <b>Bajarilgan ish fotosi biriktirildi!</b>` : '') +
-                shortWarn +
-                (isLastWorkerToday ? `\n🏁 <b>Oxirgi ishchi ishini tugatdi — BUGUNGI ISH TUGATILDI!</b>` : '');
-
             addAdminNotification(
                 totalRate === 0
                     ? `⚠️ ${currentUser.name} chiqdi (${nowTime}) — Jami ${totalHours} soat (<2 soat, 0 kun)`
@@ -3915,12 +3713,10 @@
                     ? `🔴 ${currentUser.name} ${shiftNum}-smenani tugatdi (${nowTime}) — Jami: ${totalHours} soat (${totalRate} kun)`
                     : isLastWorkerToday
                     ? `🏁 ${currentUser.name} ishni tugatdi (${nowTime}, ${totalRate} kun) — BUGUNGI ISH TUGATILDI!`
-                    : `🔴 ${currentUser.name} ishni tugatdi (${nowTime}, ${totalHours} soat, ${totalRate} kun)`,
-                tgMsg
+                    : `🔴 ${currentUser.name} ishni tugatdi (${nowTime}, ${totalHours} soat, ${totalRate} kun)`
             );
 
             if (pendingWorkPhotoData) {
-                const photoCaption = `📸 ${currentUser.name} — Bajarilgan ish fotosi (${today} ${nowTime})`;
                 appState.workPhotos.unshift({
                     id: Date.now(),
                     workerId: currentUser.id,
@@ -3940,7 +3736,6 @@
                     content: pendingWorkPhotoData,
                     time: nowTime
                 });
-                sendTelegramPhoto(pendingWorkPhotoData, photoCaption);
                 pendingWorkPhotoData = null;
                 const stEl = document.getElementById('workerPhotoProofStatus');
                 if (stEl) stEl.textContent = 'Ish natijasi rasmini biriktirish mumkin';
@@ -4054,7 +3849,6 @@
                     updatedAt: `${getTodayStr()} ${getTimeStr()}`
                 });
             }
-            sendTelegramMessage(`📦 <b>OMBORGA MATERIAL KIRITILDI</b>\n🧱 <b>Material:</b> ${name}\n➕ <b>Miqdor:</b> +${qty} ${unit}`);
             saveState();
             this.reset();
             renderWarehouseList();
@@ -4067,7 +3861,7 @@
             item.qty = Math.max(0, +(item.qty + delta).toFixed(2));
             item.updatedAt = `${getTodayStr()} ${getTimeStr()}`;
             if (item.qty <= 3) {
-                sendTelegramMessage(`⚠️ <b>OMBORDAGI MATERIAL KAM QOLDI!</b>\n🧱 <b>Material:</b> ${item.name}\n📉 <b>Qoldiq:</b> ${item.qty} ${item.unit}`);
+                addAdminNotification(`⚠️ Ombordagi material kam qoldi: ${item.name} (${item.qty} ${item.unit})`);
             }
             saveState();
             renderWarehouseList();
@@ -4140,10 +3934,9 @@
                             content: pendingWorkPhotoData,
                             time: nowTime
                         });
-                        addAdminNotification(cap, false);
-                        sendTelegramPhoto(pendingWorkPhotoData, cap);
+                        addAdminNotification(cap);
                         pendingWorkPhotoData = null;
-                        if (stEl) stEl.textContent = '✅ Rasm Boshliqqa va Telegramga yuborildi!';
+                        if (stEl) stEl.textContent = '✅ Rasm Boshliqqa yuborildi!';
                         saveState();
                         showToast('📸 Bajarilgan ish fotosi yuborildi!');
                     } else {
@@ -4153,26 +3946,6 @@
                 img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
-        }
-
-        async function sendTelegramPhoto(base64DataUrl, caption) {
-            const token = (appState.cloudSettings.tgBotToken || DEFAULT_TG_TOKEN).trim();
-            const chatId = (appState.cloudSettings.tgChatId || DEFAULT_TG_CHAT_ID).trim();
-            if (!token || !chatId || !base64DataUrl) return;
-            try {
-                const res = await fetch(base64DataUrl);
-                const blob = await res.blob();
-                const fd = new FormData();
-                fd.append('chat_id', chatId);
-                fd.append('photo', blob, 'work-report.jpg');
-                fd.append('caption', caption);
-                await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
-                    method: 'POST',
-                    body: fd
-                });
-            } catch (e) {
-                await sendTelegramMessage(caption);
-            }
         }
 
         // STARTUP
