@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -72,6 +73,19 @@
         @keyframes float {
             0% { transform: translate(0, 0) scale(1); }
             100% { transform: translate(25px, 35px) scale(1.1); }
+        }
+
+        .plan-card-exit {
+            opacity: 0 !important;
+            transform: scale(0.92) translateY(-10px) !important;
+            max-height: 0 !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            overflow: hidden !important;
+            pointer-events: none !important;
+            transition: all 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -750,8 +764,8 @@
             <button onclick="logout()" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium active:scale-95 transition shrink-0">Chiqish</button>
         </div>
 
-        <!-- BUGUN ISHGA CHIQASIZMI? REJA TANLASH -->
-        <div class="liquid-glass rounded-3xl p-4 space-y-2.5 border-amber-400/25">
+        <!-- BUGUN ISHGA CHIQASIZMI? (KUNIGA 1 MARTA BOSILADI VA ANIMATSIYA BILAN YO'QOLADI) -->
+        <div id="workerTodayPlanCard" class="liquid-glass rounded-3xl p-4 space-y-2.5 border-amber-400/25 transition-all duration-300">
             <div>
                 <h3 class="text-sm font-bold text-white flex items-center gap-1.5">☀️ Bugun ishga chiqasizmi?</h3>
                 <p class="text-[11px] text-slate-400">Asosiy ish vaqti: 08:00 – 18:00. Rejangizni tanlang:</p>
@@ -865,7 +879,7 @@
         </div>
 
         <div id="workerNoticesSection" class="space-y-2.5">
-            <h3 class="text-sm font-semibold text-slate-200 px-1">Rahbariyat bildirishnomalari:</h3>
+            <h3 class="text-sm font-semibold text-slate-200 px-1">Rahbariyat bildirishnomalari (Jarima / Bonus / SMS):</h3>
             <div id="workerNoticesList" class="space-y-2"></div>
         </div>
 
@@ -1032,14 +1046,22 @@
             if (!worker) return;
 
             if (!dailyPlans[todayStr]) dailyPlans[todayStr] = {};
-            if (dailyPlans[todayStr][worker.id] === choice) return;
+            if (dailyPlans[todayStr][worker.id]) return;
 
             dailyPlans[todayStr][worker.id] = choice;
             saveData();
             const label = choice === 'yes' ? '✅ Ha, bugun ishga chiqaman' : '❌ Yo‘q, bugun ishga chiqmayman';
             addAdminNotification(`📋 <b>${worker.name}</b> rejasini bildirdi: ${label}`);
             showToast(`Rejangiz saqlandi: ${label}`);
-            showWorkerPanel(worker.id);
+
+            const planCard = document.getElementById('workerTodayPlanCard');
+            if (planCard) {
+                planCard.classList.add('plan-card-exit');
+                setTimeout(() => {
+                    planCard.classList.add('hidden');
+                    planCard.classList.remove('plan-card-exit');
+                }, 430);
+            }
         }
 
         function getMonthOptionsList() {
@@ -1266,30 +1288,25 @@
 
         function setAdminAttendanceMultiplier(workerId, mult) {
             if (!attendance[todayStr]) attendance[todayStr] = {};
-            if (mult === 0) {
-                delete attendance[todayStr][workerId];
-            } else {
-                const prev = attendance[todayStr][workerId] || {};
-                attendance[todayStr][workerId] = {
-                    ...prev,
-                    checkInTime: prev.checkInTime || '08:00',
-                    multiplier: mult,
-                    locked: false
-                };
+            const existing = attendance[todayStr][workerId];
+            if (existing && (existing.locked || existing.checkInTime || existing.multiplier > 0)) {
+                return showToast("🔒 Hisoblangan kunni o'zgartirib bo'lmaydi!");
             }
+            if (mult === 0) {
+                return;
+            }
+            attendance[todayStr][workerId] = {
+                checkInTime: '08:00',
+                checkOutTime: '18:00',
+                multiplier: mult,
+                locked: true,
+                markedByAdmin: true
+            };
             saveData();
             renderAttendance();
             renderAdminCalendarWidget();
             if (currentUserRole !== 'prorab') renderCashAndDebt();
-        }
-
-        function unlockWorkerAttendance(workerId) {
-            if (attendance[todayStr] && attendance[todayStr][workerId]) {
-                attendance[todayStr][workerId].locked = false;
-                saveData();
-                renderAttendance();
-                showToast("Qulf ochildi, endi stavkani o'zgartirishingiz mumkin.");
-            }
+            showToast(`✅ ${mult} kun sifatida belgilandi va saqlandi.`);
         }
 
         function renderAdminLiveMap() {
@@ -1487,6 +1504,7 @@
                         lastKnownDirectIds[session.id] = lastM.id;
                         if (lastM.role !== 'worker') {
                             sendSystemDeviceNotification(`💬 ${lastM.sender}`, lastM.text || '📎 Media / Ovozli xabar');
+                            showToast(`💬 ${lastM.sender}: ${(lastM.text || 'Yangi xabar').slice(0, 60)}`);
                         }
                     }
                 }
@@ -2033,6 +2051,7 @@
                 const rec = (attendance[todayStr] && attendance[todayStr][w.id]) || null;
                 const plan = dailyPlans[todayStr] && dailyPlans[todayStr][w.id];
                 const currentMult = rec ? (rec.multiplier || (rec.checkInTime ? 1 : 0)) : 0;
+                const isLocked = Boolean(rec && (rec.locked || rec.checkInTime || currentMult > 0));
                 if (rec && (rec.checkInTime || currentMult > 0)) presentCount++;
                 const stats = getWorkerMonthlyStats(w);
 
@@ -2041,7 +2060,9 @@
                     const cls = active
                         ? (r.val === 0 ? 'bg-rose-500/40 border-rose-400 text-white' : 'bg-emerald-500/40 border-emerald-400 text-white')
                         : 'bg-white/5 border-white/10 text-slate-400';
-                    return `<button onclick="setAdminAttendanceMultiplier('${w.id}', ${r.val})" class="py-1.5 rounded-lg border text-xs font-medium transition ${cls}">${r.label}</button>`;
+                    const disabledAttr = isLocked ? 'disabled' : '';
+                    const lockOpacity = isLocked ? 'opacity-65 cursor-not-allowed' : '';
+                    return `<button ${disabledAttr} onclick="setAdminAttendanceMultiplier('${w.id}', ${r.val})" class="py-1.5 rounded-lg border text-xs font-medium transition ${cls} ${lockOpacity}">${r.label}</button>`;
                 }).join('');
 
                 container.innerHTML += `
@@ -2053,7 +2074,7 @@
                                     ${plan === 'yes' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">✅ Chiqaman</span>` : (plan === 'no' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">❌ Chiqmayman</span>` : '')}
                                 </div>
                                 ${!isProrab ? `<p class="text-[11px] text-slate-400">Oylik: ${w.monthlySalary.toLocaleString()} | Kunlik: ${getDailyRate(w).toLocaleString()} so'm</p>` : ''}
-                                ${rec && rec.checkInTime ? `<p class="text-[11px] text-sky-300 mt-0.5">⏰ Kirish: ${rec.checkInTime} ${rec.checkOutTime ? '| Chiqish: ' + rec.checkOutTime : '(Ishlamoqda)'}</p>` : ''}
+                                ${rec && rec.checkInTime ? `<p class="text-[11px] text-sky-300 mt-0.5">⏰ Kirish: ${rec.checkInTime} ${rec.checkOutTime ? '| Chiqish: ' + rec.checkOutTime : '(Ishlamoqda)'}</p>` : `<p class="text-[11px] text-amber-300/80 mt-0.5">📝 Ishchi kiritmagan — Boshliq o‘zi belgilashi mumkin</p>`}
                                 ${rec && rec.gpsWarning ? `<p class="text-[11px] text-rose-400 mt-0.5">⚠️ ${rec.gpsWarning}</p>` : ''}
                             </div>
                             <div class="text-right space-y-1 shrink-0">
@@ -2061,7 +2082,7 @@
                                     ${rec ? (rec.checkOutTime ? `Yopildi (${currentMult})` : 'Ishda') : 'Kelmadi'}
                                 </span>
                                 ${!isProrab ? `<p class="text-xs font-bold text-emerald-400">Qoldiq: ${stats.net.toLocaleString()} so'm</p>` : ''}
-                                ${rec && rec.locked ? `<button onclick="unlockWorkerAttendance('${w.id}')" class="block ml-auto text-[10px] text-amber-300 underline">🔓 Qulfni ochish</button>` : ''}
+                                ${isLocked ? `<span class="block text-[10px] text-slate-400">🔒 Hisoblangan (o‘zgarmaydi)</span>` : ''}
                             </div>
                         </div>
                         <div class="grid grid-cols-5 gap-1.5 pt-1">${buttonsHtml}</div>
@@ -2878,13 +2899,30 @@
             const date = document.getElementById('advanceDate').value || todayStr;
 
             advances.unshift({ id: 'adv_' + Date.now(), workerId: wId, workerName: w.name, type, amount, note, date });
+
+            const senderLabel = currentUserRole === 'prorab' ? 'Prorab' : 'Boshliq';
+            if (type === 'jarima') {
+                pushChatMessage('direct', senderLabel, currentUserRole, {
+                    text: `⚠️ JARIMA YOZILDI: -${amount.toLocaleString()} so'm (${date}). Sababi: ${note}`
+                }, wId);
+                sendTelegramChannelMessage(`⚠️ <b>JARIMA YOZILDI</b>\n👤 <b>Ishchi:</b> ${w.name}\n💸 <b>Summa:</b> -${amount.toLocaleString()} so'm\n📝 <b>Sababi:</b> ${note}`);
+            } else if (type === 'bonus') {
+                pushChatMessage('direct', senderLabel, currentUserRole, {
+                    text: `🎁 BONUS YOZILDI: +${amount.toLocaleString()} so'm (${date}). Izoh: ${note}`
+                }, wId);
+            } else {
+                pushChatMessage('direct', senderLabel, currentUserRole, {
+                    text: `💸 AVANS BERILDI: ${amount.toLocaleString()} so'm (${date}). Izoh: ${note}`
+                }, wId);
+            }
+
             saveData();
             this.reset();
             document.getElementById('advanceDate').value = todayStr;
             renderAdvances();
             renderAttendance();
             renderAdminCalendarWidget();
-            showToast("Yozuv saqlandi!");
+            showToast(type === 'jarima' ? "Jarima yozildi va ishchiga SMS yuborildi!" : "Yozuv saqlandi va ishchiga SMS yuborildi!");
         });
 
         function renderAdvances() {
@@ -3083,21 +3121,12 @@
             if (rateSub) rateSub.innerText = `Kuniga: ${getDailyRate(worker).toLocaleString()} so'm • Oylik: ${worker.monthlySalary.toLocaleString()} so'm`;
 
             const todayPlan = dailyPlans[todayStr] && dailyPlans[todayStr][worker.id];
-            const btnPlanYes = document.getElementById('btnPlanYes');
-            const btnPlanNo = document.getElementById('btnPlanNo');
-            const planStatusEl = document.getElementById('workerPlanStatusText');
-            if (btnPlanYes && btnPlanNo && planStatusEl) {
-                btnPlanYes.className = todayPlan === 'yes'
-                    ? 'py-2.5 px-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/30 transition'
-                    : 'py-2.5 px-3 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold active:scale-95 transition';
-                btnPlanNo.className = todayPlan === 'no'
-                    ? 'py-2.5 px-3 rounded-xl bg-rose-500 text-white font-extrabold text-xs shadow-lg shadow-rose-500/30 transition'
-                    : 'py-2.5 px-3 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 text-xs font-bold active:scale-95 transition';
+            const planCard = document.getElementById('workerTodayPlanCard');
+            if (planCard) {
                 if (todayPlan) {
-                    planStatusEl.classList.remove('hidden');
-                    planStatusEl.innerText = todayPlan === 'yes' ? 'Tanlangan reja: ✅ Bugun ishga chiqasiz' : 'Tanlangan reja: ❌ Bugun ishga chiqmaysiz';
+                    planCard.classList.add('hidden');
                 } else {
-                    planStatusEl.classList.add('hidden');
+                    planCard.classList.remove('hidden', 'plan-card-exit');
                 }
             }
 
@@ -3199,15 +3228,25 @@
                 </div>
             `).join('');
 
-            const myNotices = advances.filter(a => a.workerId === worker.id && (a.type === 'bonus' || a.type === 'jarima'));
+            const myNotices = advances.filter(a => a.workerId === worker.id);
             document.getElementById('workerNoticesList').innerHTML = myNotices.length === 0
                 ? `<p class="text-xs text-slate-400 liquid-glass rounded-2xl p-3.5 text-center">Yangi bildirishnomalar yo'q</p>`
-                : myNotices.map(n => `
-                    <div class="liquid-glass rounded-xl p-3 text-xs border-l-4 ${n.type === 'bonus' ? 'border-l-emerald-400' : 'border-l-rose-400'}">
-                        <span class="font-bold ${n.type === 'bonus' ? 'text-emerald-300' : 'text-rose-300'}">${n.type === 'bonus' ? '🎁 Rag‘batlantirish' : '⚠️ Ogohlantirish'} (${n.date}):</span>
-                        <p class="text-slate-200 mt-0.5">${n.note}</p>
-                    </div>
-                `).join('');
+                : myNotices.map(n => {
+                    const isBonus = n.type === 'bonus';
+                    const isFine = n.type === 'jarima';
+                    const borderCls = isBonus ? 'border-l-emerald-400' : (isFine ? 'border-l-rose-500 bg-rose-950/20' : 'border-l-amber-400');
+                    const titleCls = isBonus ? 'text-emerald-300' : (isFine ? 'text-rose-400' : 'text-amber-300');
+                    const titleTxt = isBonus ? `🎁 Bonus: +${n.amount.toLocaleString()} so'm` : (isFine ? `⚠️ Jarima: -${n.amount.toLocaleString()} so'm` : `💸 Avans: -${n.amount.toLocaleString()} so'm`);
+                    return `
+                        <div class="liquid-glass rounded-xl p-3 text-xs border-l-4 ${borderCls}">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold ${titleCls}">${titleTxt}</span>
+                                <span class="text-[10px] text-slate-400">${n.date}</span>
+                            </div>
+                            <p class="text-slate-200 mt-1">${n.note}</p>
+                        </div>
+                    `;
+                }).join('');
 
             renderWorkerChat();
         }
@@ -3235,4 +3274,4 @@
         }
     </script>
 </body>
-</html
+</html>
