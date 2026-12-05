@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -317,7 +318,7 @@
                 <p class="text-xs text-slate-400 mt-1">Ishlab chiqarish va obyekt nazorati</p>
             </div>
 
-            <form id="loginForm" class="space-y-4">
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1.5 ml-1">Login</label>
                     <input type="text" id="loginInput" required autocomplete="username" autocapitalize="none" placeholder="Loginni kiriting" class="liquid-input w-full px-4 py-3 rounded-2xl text-sm text-white placeholder-slate-500">
@@ -327,7 +328,7 @@
                     <input type="password" id="passwordInput" required autocomplete="current-password" placeholder="••••••••" class="liquid-input w-full px-4 py-3 rounded-2xl text-sm text-white placeholder-slate-500">
                 </div>
                 <p id="loginError" class="text-xs text-rose-400 text-center hidden">Login yoki parol noto'g'ri!</p>
-                <button type="submit" class="liquid-btn w-full py-3.5 rounded-2xl font-semibold text-sm text-white mt-2">
+                <button type="submit" onclick="handleLoginSubmit(event)" class="liquid-btn w-full py-3.5 rounded-2xl font-semibold text-sm text-white mt-2">
                     Kirish
                 </button>
             </form>
@@ -336,7 +337,6 @@
 
     <!-- 2. BOSHLIQ / PRORAB EKRANI -->
     <div id="adminScreen" class="hidden max-w-2xl mx-auto space-y-4">
-        <!-- Header -->
         <div class="liquid-glass rounded-2xl p-3 flex justify-between items-center gap-2 no-print">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-10 h-10 rounded-xl shadow-md overflow-hidden shrink-0">
@@ -829,10 +829,8 @@
                 <div id="workerCalendarGrid" class="grid grid-cols-7 gap-1"></div>
             </div>
 
-            <!-- Tanlangan kun tafsilotlari -->
             <div id="workerCalendarDayDetail" class="hidden bg-sky-500/15 border border-sky-400/30 rounded-2xl p-3 text-xs space-y-1"></div>
 
-            <!-- Oylik hisob-kitob kartasi -->
             <div id="workerCalendarSummaryBox" class="rounded-2xl p-3.5 bg-gradient-to-br from-emerald-950/70 to-teal-950/60 border border-emerald-400/25 space-y-2.5"></div>
         </div>
 
@@ -903,7 +901,8 @@
     <script>
         const WORK_DAYS_PER_MONTH = 26;
         const todayStr = new Date().toISOString().split('T')[0];
-        document.getElementById('currentDateDisplay').innerText = `Sana: ${todayStr}`;
+        const dateHeaderEl = document.getElementById('currentDateDisplay');
+        if (dateHeaderEl) dateHeaderEl.innerText = `Sana: ${todayStr}`;
 
         const DEFAULT_AUTH = {
             adminLogin: 'admin',
@@ -1501,4 +1500,5 @@
             if (snap.advances) advances = snap.advances;
             if (snap.generalExpenses) generalExpenses = snap.generalExpenses;
             if (snap.archives) archives = snap.archives;
-            if (snap.tgSettings) tgSettings = sn
+            if (snap.tgSettings) tg
+</html>
