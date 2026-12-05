@@ -1037,8 +1037,8 @@
             if (!appState.cloudSettings.tgBotToken) appState.cloudSettings.tgBotToken = DEFAULT_TG_TOKEN;
             if (!appState.cloudSettings.tgChatId) appState.cloudSettings.tgChatId = DEFAULT_TG_CHAT_ID;
             if (!appState.workLocation) appState.workLocation = { lat: null, lng: null, radius: 150 };
-            if (!Array.isArray(appState.workers) || appState.workers.length === 0) {
-                appState.workers = JSON.parse(JSON.stringify(defaultState.workers));
+            if (!Array.isArray(appState.workers)) {
+                appState.workers = appState.workersCleared ? [] : JSON.parse(JSON.stringify(defaultState.workers));
             }
             appState.workers.forEach(w => {
                 if (!Array.isArray(w.salaryHistory) || w.salaryHistory.length === 0) {
@@ -1084,6 +1084,7 @@
         let workerLiveInterval = null;
         let sharedAudioCtx = null;
         let initialSyncDone = false;
+        let lastLocalMutationTs = 0;
 
         function unlockAudioContext() {
             try {
@@ -1141,9 +1142,10 @@
         }
 
         function saveState(skipCloud = false) {
+            lastLocalMutationTs = Date.now();
             localStorage.setItem('samraf_davomat_v1', JSON.stringify(appState));
             if (!skipCloud) {
-                pushStateToFirebase();
+                pushStateToFirebase(true);
             }
         }
 
@@ -1164,6 +1166,7 @@
         }
 
         async function pullStateFromFirebase() {
+            if (Date.now() - lastLocalMutationTs < 4500) return true;
             const url = (appState.cloudSettings.firebaseUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/$/, '');
             if (!url) return false;
             try {
@@ -1175,6 +1178,9 @@
                     const localCloud = { ...appState.cloudSettings };
                     const localAuth = { ...appState.authSettings };
                     appState = { ...defaultState, ...remote };
+                    if (remote.workersCleared && !Array.isArray(remote.workers)) {
+                        appState.workers = [];
+                    }
                     ensureStateDefaults();
                     if (!remote.cloudSettings || !remote.cloudSettings.firebaseUrl) appState.cloudSettings = localCloud;
                     if (!remote.authSettings || !remote.authSettings.adminLogin) appState.authSettings = localAuth;
@@ -2895,6 +2901,7 @@
 
             const today = getTodayStr();
             const dailyRate = getDailyRate(monthlySalary, today);
+            appState.workersCleared = false;
             appState.workers.push({
                 id: Date.now(),
                 name,
@@ -2992,11 +2999,15 @@
         function deleteWorker(id) {
             const w = appState.workers.find(x => x.id === id);
             appState.workers = appState.workers.filter(x => x.id !== id);
+            if (appState.workers.length === 0) {
+                appState.workersCleared = true;
+            }
             if (w) {
                 addAdminNotification(`🗑️ Ishchi ro‘yxatdan o‘chirildi: ${w.name}`, `🗑️ <b>ISHCHI O‘CHIRILDI</b>\n👤 <b>Ismi:</b> ${w.name}\n📅 <b>Sana:</b> ${getTodayStr()} ${getTimeStr()}`);
             }
             saveState();
             renderAdminPanel();
+            showToast(w ? `🗑️ ${w.name} o‘chirildi!` : 'Ishchi o‘chirildi!');
         }
 
         // KASSA & MOLIYA
