@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -320,11 +321,11 @@
             <form id="loginForm" class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1.5 ml-1">Login</label>
-                    <input type="text" id="loginInput" required placeholder="Loginni kiriting" class="liquid-input w-full px-4 py-3 rounded-2xl text-sm text-white placeholder-slate-500">
+                    <input type="text" id="loginInput" required autocomplete="username" autocapitalize="none" placeholder="Loginni kiriting" class="liquid-input w-full px-4 py-3 rounded-2xl text-sm text-white placeholder-slate-500">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1.5 ml-1">Parol</label>
-                    <input type="password" id="passwordInput" required placeholder="••••••••" class="liquid-input w-full px-4 py-3 rounded-2xl text-sm text-white placeholder-slate-500">
+                    <input type="password" id="passwordInput" required autocomplete="current-password" placeholder="••••••••" class="liquid-input w-full px-4 py-3 rounded-2xl text-sm text-white placeholder-slate-500">
                 </div>
                 <p id="loginError" class="text-xs text-rose-400 text-center hidden">Login yoki parol noto'g'ri!</p>
                 <button type="submit" class="liquid-btn w-full py-3.5 rounded-2xl font-semibold text-sm text-white mt-2">
@@ -905,12 +906,14 @@
         const todayStr = new Date().toISOString().split('T')[0];
         document.getElementById('currentDateDisplay').innerText = `Sana: ${todayStr}`;
 
-        let authSettings = JSON.parse(localStorage.getItem('sr_auth_v4')) || {
+        const DEFAULT_AUTH = {
             adminLogin: 'admin',
             adminPass: '777',
             prorabLogin: 'prorab',
             prorabPass: '555'
         };
+
+        let authSettings = { ...DEFAULT_AUTH, ...(JSON.parse(localStorage.getItem('sr_auth_v4')) || {}) };
         let currentUserRole = 'admin';
         let workerRequests = JSON.parse(localStorage.getItem('sr_requests_v4')) || [];
         let activeReceiptText = '';
@@ -921,6 +924,10 @@
         let workers = JSON.parse(localStorage.getItem('sr_workers_v4')) || [
             { id: 'w1', name: 'Jasur', login: 'jasur', pass: '111', monthlySalary: 3900000 }
         ];
+        if (!Array.isArray(workers) || workers.length === 0) {
+            workers = [{ id: 'w1', name: 'Jasur', login: 'jasur', pass: '111', monthlySalary: 3900000 }];
+        }
+
         let attendance = JSON.parse(localStorage.getItem('sr_attendance_v4')) || {};
         let dailyPlans = JSON.parse(localStorage.getItem('sr_daily_plans_v4')) || {};
         let notifications = JSON.parse(localStorage.getItem('sr_notifications_v4')) || [];
@@ -1488,16 +1495,11 @@
                 }
             }
 
-            if (snap.workers) workers = snap.workers;
+            if (Array.isArray(snap.workers) && snap.workers.length > 0) workers = snap.workers;
             if (snap.attendance) attendance = snap.attendance;
             if (snap.dailyPlans) dailyPlans = snap.dailyPlans;
             if (snap.notifications) notifications = snap.notifications;
             if (snap.advances) advances = snap.advances;
             if (snap.generalExpenses) generalExpenses = snap.generalExpenses;
             if (snap.archives) archives = snap.archives;
-            if (snap.tgSettings) tgSettings = snap.tgSettings;
-            if (snap.workshopGPS !== undefined) workshopGPS = snap.workshopGPS;
-            if (snap.inventory) inventory = snap.inventory;
-            if (snap.tools) tools = snap.tools;
-            if (snap.groupChatMessages) groupChatMessages = snap.groupChatMessages;
-            if (snap.directChats) directChats = snap.directChats;
+            if (snap.tgSettings) tgSettings = sn
