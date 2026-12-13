@@ -1,7 +1,10 @@
-const CACHE_NAME = 'samraf-davomat-v53';
+// Kesh versiyasi va oflayn saqlanadigan asosiy fayllar
+const CACHE_NAME = 'samraf-davomat-v55';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './style.css',
+  './app.js',
   './manifest.json'
 ];
 
