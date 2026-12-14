@@ -65,7 +65,9 @@ let currentWorkerTab = 'hisob';
 
 function ensureStateDefaults(obj) {
     if (!obj || typeof obj !== 'object') return JSON.parse(JSON.stringify(defaultState));
-    if (!obj.credentials) obj.credentials = JSON.parse(JSON.stringify(defaultState.credentials));
+    if (!obj.credentials || typeof obj.credentials !== 'object') {
+        obj.credentials = JSON.parse(JSON.stringify(defaultState.credentials));
+    }
     if (!obj.credentials.admin) obj.credentials.admin = { ...defaultState.credentials.admin };
     if (!obj.credentials.prorab) obj.credentials.prorab = { ...defaultState.credentials.prorab };
     if (!obj.workLocation) obj.workLocation = { ...defaultState.workLocation };
@@ -113,8 +115,8 @@ function saveState(skipCloud = false) {
 }
 
 async function pushStateToFirebase(force = false) {
-    if (!appState.firebaseUrl || isSyncing) return;
-    if (!initialSyncDone && !force) return;
+    if (!appState.firebaseUrl || isSyncing) return false;
+    if (!initialSyncDone && !force) return false;
     const baseUrl = appState.firebaseUrl.replace(/\/+$/, '');
     try {
         isSyncing = true;
@@ -128,23 +130,29 @@ async function pushStateToFirebase(force = false) {
         if (res.ok) {
             initialSyncDone = true;
             updateSyncBadge('● Online', true);
+            return true;
         } else {
             updateSyncBadge('● Lokal', false);
+            return false;
         }
     } catch (e) {
         updateSyncBadge('● Offline', false);
+        return false;
     } finally {
         isSyncing = false;
     }
 }
 
 async function pullStateFromFirebase(rerender = false, forcePull = false) {
-    if (!appState.firebaseUrl || isSyncing) return;
-    if (!forcePull && Date.now() - lastSavedAt < 4500) return;
+    if (!appState.firebaseUrl || isSyncing) return false;
+    if (!forcePull && Date.now() - lastSavedAt < 4500) return false;
     const baseUrl = appState.firebaseUrl.replace(/\/+$/, '');
     try {
-        const res = await fetch(`${baseUrl}/samrafData.json`);
-        if (!res.ok) return;
+        const res = await fetch(`${baseUrl}/samrafData.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+            updateSyncBadge('● Lokal', false);
+            return false;
+        }
         const remote = await res.json();
         if (remote && typeof remote === 'object') {
             const prevNotifs = (appState.adminNotifications || []).length;
@@ -167,12 +175,15 @@ async function pullStateFromFirebase(rerender = false, forcePull = false) {
                     renderWorkerAll();
                 }
             }
+            return true;
         } else {
             initialSyncDone = true;
-            pushStateToFirebase(true);
+            await pushStateToFirebase(true);
+            return true;
         }
     } catch (e) {
         updateSyncBadge('● Offline', false);
+        return false;
     }
 }
 
@@ -318,27 +329,46 @@ function pushAdminNotification(type, workerName, message) {
 // LOGIN / LOGOUT
 document.getElementById('loginForm').addEventListener('submit', async function (e) {
     e.preventDefault();
-    const u = document.getElementById('loginUsername').value.trim();
-    const p = document.getElementById('loginPassword').value.trim();
+    const uRaw = document.getElementById('loginUsername').value.trim();
+    const pRaw = document.getElementById('loginPassword').value.trim();
+    const uLower = uRaw.toLowerCase();
 
-    if (!initialSyncDone) {
-        showToast('⏳ Ma’lumotlar yuklanmoqda...');
-        await pullStateFromFirebase(false, true);
+    if (!uRaw || !pRaw) {
+        showToast('⚠️ Login va parolni kiriting!');
+        return;
     }
 
-    if (u === appState.credentials.admin.login && p === appState.credentials.admin.pass) {
-        currentUser = { role: 'admin', name: appState.credentials.admin.name };
-    } else if (u === appState.credentials.prorab.login && p === appState.credentials.prorab.pass) {
-        currentUser = { role: 'prorab', name: appState.credentials.prorab.name };
+    showToast('⏳ Ma’lumotlar bazadan tekshirilmoqda...');
+    await pullStateFromFirebase(false, true);
+
+    const adminCred = appState.credentials?.admin || defaultState.credentials.admin;
+    const prorabCred = appState.credentials?.prorab || defaultState.credentials.prorab;
+
+    currentUser = null;
+    if (
+        (uRaw === adminCred.login || uLower === String(adminCred.login || '').toLowerCase()) &&
+        pRaw === String(adminCred.pass || '').trim()
+    ) {
+        currentUser = { role: 'admin', name: adminCred.name || 'Boshliq' };
+    } else if (
+        (uRaw === prorabCred.login || uLower === String(prorabCred.login || '').toLowerCase()) &&
+        pRaw === String(prorabCred.pass || '').trim()
+    ) {
+        currentUser = { role: 'prorab', name: prorabCred.name || 'Prorab' };
     } else {
-        const w = appState.workers.find(item => item.login === u && item.pass === p);
+        const w = (appState.workers || []).find(item => {
+            const wLogin = String(item.login || '').trim();
+            const wPass = String(item.pass || '').trim();
+            return (wLogin === uRaw || wLogin.toLowerCase() === uLower) && wPass === pRaw;
+        });
         if (w) currentUser = { role: 'worker', ...w };
     }
 
     if (!currentUser) {
-        showToast('❌ Login yoki parol noto‘g‘ri!');
+        showToast('❌ Login yoki parol noto‘g‘ri! (Internet yoki Firebase sozlamasini ham tekshiring)');
         return;
     }
+
     localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
     if ('Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission();
@@ -1489,7 +1519,7 @@ function clearAdminNotifications() {
     showToast('🧹 Bildirishnomalar tozalandi');
 }
 
-// E'LONLAR VA TELEGRAM USLUBIDAGI CHAT
+// E'LONLAR VA ICHKI CHAT
 function publishAnnouncement() {
     const inp = document.getElementById('adminAnnouncementInput');
     const text = inp.value.trim();
@@ -1907,7 +1937,12 @@ document.getElementById('addWorkerForm').addEventListener('submit', function (e)
     const pass = document.getElementById('newWorkerPass').value.trim();
     const monthlySalary = Number(document.getElementById('newWorkerSalary').value) || 0;
 
-    if (appState.workers.some(w => w.login === login)) {
+    if (!name || !login || !pass) {
+        showToast('⚠️ Ism, login va parolni kiriting!');
+        return;
+    }
+
+    if (appState.workers.some(w => String(w.login || '').toLowerCase() === login.toLowerCase())) {
         showToast('❌ Bu login band! Boshqa login yozing.');
         return;
     }
